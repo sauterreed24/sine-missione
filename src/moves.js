@@ -108,6 +108,8 @@ export const POSES = {
   planted: { hYaw: -.12, hy: -.01, cPitch: -.02, look: 0, lf: [.15, .06, .3], rf: [.15, -.04, .35], two: 0, r: [.55, -.30, .28], rd: [.02, 1, .02], rk: [.1, 0, 1], l: [.26, -.92, .12], ld: [-.6, .1, .7], lcurl: .6 },
   armsCrossed: { hYaw: 0, hy: -.01, cPitch: -.05, look: 0, lf: [.15, .04, .3], rf: [.15, -.02, .3], two: 0, r: [-.25, -.42, .38], rd: [.2, 1, .2], l: [-.22, -.46, .46], ld: [.2, 1, .2], rcurl: .5, lcurl: .5 },
 };
+// Red blows go through a raised guard and have to be dodged. Close blows need the bodies to meet.
+for (const k in E) { const m = E[k]; if (m.hit.some(h => h[4]?.down || h[4]?.open) || k === 'netThrow') m.red = 1; if (m.hit.some(h => ['shield', 'head', 'foot'].includes(h[2]))) m.close = 1; }
 export const MOVES = E;
 // ---- playback: Hermite through the keys, from wherever the body is to wherever the stance is
 export class Player {

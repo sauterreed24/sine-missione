@@ -14,14 +14,24 @@ The link opens only for the owner's claude.ai account until the page is shared f
 
 ## Controls
 
-| Action | Keyboard and mouse | Gamepad |
-| --- | --- | --- |
-| Move | WASD | Left stick |
-| Light / heavy attack | Left / right click | X / Y |
-| Block (tap late to parry) | Shift | LB |
-| Dodge | Space | A |
-| Skill / special / signature | E / R / F | B / RB / RT |
-| Taunt | Q | D-pad |
+No mouse needed, in fights or menus. Left hand moves, right hand fights.
+
+| Action | Keyboard | Or | Gamepad |
+| --- | --- | --- | --- |
+| Move | WASD | | Left stick |
+| Quick attack (hold for a combo) | J | Left arrow | X |
+| Heavy attack (hold to charge) | K | Up arrow | Y |
+| Guard (tap in time to parry) | L | Down arrow | LB |
+| Dodge | Space | Right arrow | A |
+| Skill / special / finisher | I / O / U | | B / RB / RT |
+| Taunt | T | | D-pad |
+| Pause | Esc | | |
+
+The number pad works too: 4 quick, 8 heavy, 5 guard, 0 dodge, 6 skill, 9 special, 7 finisher.
+
+Watch the ring over your opponent. Gold: guard as it closes. Red: dodge, it goes through a guard. Green: hit back now.
+
+In menus: WASD or arrows to move, Enter to choose, Q and E to switch tabs, Esc to go back.
 
 Touch controls appear on phones and tablets.
 
@@ -37,7 +47,9 @@ python3 -m http.server 8000
 
 | File | What it does |
 | --- | --- |
-| `src/main.js` | Career flow, scene changes, HUD, rewards |
+| `src/main.js` | Career flow, scene changes, menu keys, rewards |
+| `src/hud.js`, `src/coach.js`, `src/info.js` | Fight display, practice lessons, plain-language stats |
+| `src/input.js` | Keys, gamepad, touch |
 | `src/ui.js`, `style.css` | Panels and styling |
 | `src/match.js` | One bout: intro, camera, referee, verdict |
 | `src/fighter.js`, `src/ai.js`, `src/moves.js` | Combat, opponents, key-pose animation |
