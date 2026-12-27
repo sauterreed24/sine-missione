@@ -2,7 +2,7 @@
 
 A gladiator fighting game set in AD 79 to 80. One fighter, eight classes, ten arenas.
 
-[![Two bouts from the game: click to play](docs/fight.webp)](https://claude.ai/artifact/QgDqi675ESvsnSrRixpLPm)
+[![A duel, a lion hunt and three against one: click to play](docs/fight.webp)](https://claude.ai/artifact/QgDqi675ESvsnSrRixpLPm)
 
 ## [Play it in your browser](https://claude.ai/artifact/QgDqi675ESvsnSrRixpLPm)
 
@@ -11,6 +11,10 @@ The link opens only for the owner's claude.ai account until the page is shared f
 | The school | The tour map |
 | --- | --- |
 | ![Choosing a class at the school](docs/school.jpg) | ![The map at Alexandria, with the list of opponents](docs/map.jpg) |
+
+| A hunt at Leptis Magna | |
+| --- | --- |
+| ![A murmillo facing a lion in the arena](docs/hunt.jpg) | **What is in it**<br>40 opponents and 10 special shows across ten cities: group fights, three in a row, and hunts against a leopard, a bear and a lion.<br>Eight classes you can switch between, each with its own mastery.<br>Side bets, school events, returning rivals, forging, training and trophies.<br>Four difficulty levels, a practice lesson and an endless mode. |
 
 ## Controls
 
@@ -21,6 +25,7 @@ No mouse needed, in fights or menus. Left hand moves, right hand fights.
 | Move | WASD | | Left stick |
 | Quick attack (hold for a combo) | J | Left arrow | X |
 | Heavy attack (hold to charge) | K | Up arrow | Y |
+| Leap in, step back and stab, or sweep | K with W, S, or A / D | | Y with the stick |
 | Guard (tap in time to parry) | L | Down arrow | LB |
 | Dodge | Space | Right arrow | A |
 | Skill / special / finisher | I / O / U | | B / RB / RT |
@@ -30,6 +35,8 @@ No mouse needed, in fights or menus. Left hand moves, right hand fights.
 The number pad works too: 4 quick, 8 heavy, 5 guard, 0 dodge, 6 skill, 9 special, 7 finisher.
 
 Watch the ring over your opponent. Gold: guard as it closes. Red: dodge, it goes through a guard. Green: hit back now.
+
+When blades lock, hammer J. If your weapon is knocked away, run over it to pick it up.
 
 In menus: WASD or arrows to move, Enter to choose, Q and E to switch tabs, Esc to go back.
 
@@ -53,6 +60,8 @@ python3 -m http.server 8000
 | `src/ui.js`, `style.css` | Panels and styling |
 | `src/match.js` | One bout: intro, camera, referee, verdict |
 | `src/fighter.js`, `src/ai.js`, `src/moves.js` | Combat, opponents, key-pose animation |
+| `src/beast.js` | Lion, leopard and bear: shape, fur, movement and behaviour |
+| `src/career.js` | Special shows, bets, events, rivals, mastery, trophies |
 | `src/figure.js`, `src/body.js`, `src/gear.js` | Bodies, faces, armour |
 | `src/arena.js`, `src/ludus.js`, `src/map.js` | Places |
 | `src/physics.js`, `src/fx.js` | Cloth, nets, ragdolls, props, blood, dust |
