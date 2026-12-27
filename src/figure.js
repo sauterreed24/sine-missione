@@ -126,6 +126,7 @@ export class Figure {
     if (this.bl && !this.ragdoll) { const b = this.bl; b.t += dt; const k = smooth(0, 1, b.t / b.d); if (k >= 1) this.bl = null; else for (let i = 0; i < this.nb; i++) { this.wp[i].lerpVectors(b.p[i], this.wp[i], k); q1.copy(this.wq[i]); this.wq[i].copy(b.q[i]).slerp(q1, k); } }
     const a = this.skeleton.boneMatrices, W = this.wp, Q = this.wq, J = this.J;
     for (let i = 0; i < this.nb; i++) { const q = Q[i], x = q.x, y = q.y, z = q.z, w = q.w, p = W[i], b = J[i], o = i * 16; const m0 = 1 - 2 * (y * y + z * z), m1 = 2 * (x * y + z * w), m2 = 2 * (x * z - y * w), m4 = 2 * (x * y - z * w), m5 = 1 - 2 * (x * x + z * z), m6 = 2 * (y * z + x * w), m8 = 2 * (x * z + y * w), m9 = 2 * (y * z - x * w), m10 = 1 - 2 * (x * x + y * y); a[o] = m0; a[o + 1] = m1; a[o + 2] = m2; a[o + 3] = 0; a[o + 4] = m4; a[o + 5] = m5; a[o + 6] = m6; a[o + 7] = 0; a[o + 8] = m8; a[o + 9] = m9; a[o + 10] = m10; a[o + 11] = 0; a[o + 12] = p.x - (m0 * b.x + m4 * b.y + m8 * b.z); a[o + 13] = p.y - (m1 * b.x + m5 * b.y + m9 * b.z); a[o + 14] = p.z - (m2 * b.x + m6 * b.y + m10 * b.z); a[o + 15] = 1; }
+    if (this.cut) { const h = this.D.bi.head, o = h * 16, c = this.pointOn('neck_01', t2.subVectors(J[h], J[this.D.bi.neck_01]).multiplyScalar(.18).clone(), t1), b = J[h]; for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) a[o + i * 4 + k] *= .02; for (let k = 0; k < 3; k++) a[o + 12 + k] = (k ? k > 1 ? c.z : c.y : c.x) - (a[o + k] * b.x + a[o + 4 + k] * b.y + a[o + 8 + k] * b.z); }
     for (const o of this.att) { M.fromArray(a, o.userData.bone * 16); o.matrix.multiplyMatrices(M, o.userData.local); o.matrixWorldNeedsUpdate = true; }
     const p = this.pose, mi = this.skin.morphTargetInfluences; this.blink -= dt; if (this.blink < -.13) this.blink = 1.5 + Math.random() * 4; const bl = this.dead ? .85 : this.blink < 0 ? Math.sin(-this.blink / .13 * Math.PI) : 0; const pain = this.pain || 0; if (this.pain) this.pain = Math.max(0, this.pain - dt * 1.6);
     this.expr[1] = damp(this.expr[1], clamp(p[F.snarl] + pain), 14, dt); this.expr[2] = damp(this.expr[2], clamp(p[F.shout] + pain * .5), 16, dt); if (mi) { mi[0] = clamp(bl); mi[1] = this.expr[1]; mi[2] = this.expr[2]; }
@@ -133,11 +134,23 @@ export class Figure {
   }
   bone(n, out = V()) { return out.copy(this.wp[this.D.bi[n]]); }
   pointOn(n, off, out = V()) { const i = this.D.bi[n]; return out.copy(off).applyQuaternion(this.wq[i]).add(this.wp[i]); }
-  wound(world, size) { // world position to reference-body space, so blood sticks to the skin
+  // the head comes off: this body keeps a closed stump, and a loose head is handed back for the world to throw about
+  sever() {
+    if (this.cut) return null; const bi = this.D.bi, H = bi.head, N = bi.neck_01, J = this.J, at = J[N].clone().lerp(J[H], .55), c = this.shape.j.crown.clone().add(J[H]).multiplyScalar(.5), n = this.nb, bones = Array.from({ length: n }, () => new THREE.Bone()), sk = new THREE.Skeleton(bones, bones.map(() => new THREE.Matrix4())); sk.update = () => { if (sk.boneTexture) sk.boneTexture.needsUpdate = true; };
+    const cut2 = J[N].clone().lerp(J[H], 1.02), m = new THREE.Matrix4(); for (let i = 0; i < n; i++) { if (i === H) m.makeTranslation(-c.x, -c.y, -c.z); else m.makeScale(.02, .02, .02).setPosition(cut2.x - c.x - J[i].x * .02, cut2.y - c.y - J[i].y * .02, cut2.z - c.z - J[i].z * .02); m.toArray(sk.boneMatrices, i * 16); }
+    const g = new THREE.Group(), src = this.skin, mats = src.material.slice(), u0 = this.uSkin; mats[0] = skinMaterial(this.look); mats[0].color.copy(src.material[0].color); Object.assign(mats[0].userData.u, u0, { uCut: { value: new THREE.Vector2(-1, 0) } });
+    const put = (ge, mt) => { const s = new THREE.SkinnedMesh(ge, mt); s.bindMode = 'detached'; s.bind(sk, new THREE.Matrix4()); s.castShadow = s.receiveShadow = true; g.add(s); return s; }; const s = put(src.geometry, mats); s.morphTargetInfluences = src.morphTargetInfluences.slice(); s.morphTargetInfluences[0] = .55; s.morphTargetInfluences[2] = .45;
+    for (const h of this.hair) { if (h.isSkinnedMesh) { this.group.remove(h); h.bind(sk, new THREE.Matrix4()); g.add(h); } } const T = new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z); for (const o of this.att.filter(x => x.userData.bone === H)) { this.detach(o); m.multiplyMatrices(T, o.userData.local); m.decompose(o.position, o.quaternion, o.scale); o.matrixAutoUpdate = true; g.add(o); } this.hair = [];
+    const y0 = this.refOf(this.pointOn('neck_01', V().subVectors(at, J[N]))).y; u0.uCut.value.set(1, y0); mats[0].userData.u.uCut.value.set(-1, y0 + .008); this.cut = { at }; const M0 = new THREE.Matrix4().compose(this.pointOn('head', V().subVectors(c, J[H])), this.wq[H], V(1, 1, 1)); return { obj: g, matrix: M0, skeleton: sk };
+  }
+  stump(out = V()) { return this.pointOn('neck_01', out.subVectors(this.cut.at, this.J[this.D.bi.neck_01]).clone(), out); }
+  gash(world, dir, len, wd) { const p = this.refOf(world), q = this.refOf(V().copy(world).addScaledVector(dir, .06)), d = q.sub(p); if (d.lengthSq() < 1e-6) d.set(1, 0, 0); d.normalize(); const u = this.uSkin, k = this.gi = ((this.gi ?? -1) + 1) % 6; u.uG.value[k].set(p.x, p.y, p.z, len); u.uGd.value[k].set(d.x, d.y, d.z, wd); }
+  wound(world, size) { const r = this.refOf(world), u = this.uSkin.uW.value, k = this.wi = ((this.wi ?? -1) + 1) % u.length; u[k].set(r.x, r.y, r.z, size); return r; }
+  refOf(world) { // world position to reference-body space, so blood sticks to the skin
     let best = null, bd = 1e9; const P = V(); for (const n of ['head', 'spine_03', 'spine_01', 'pelvis', 'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r']) { const i = this.D.bi[n]; const d = P.copy(world).distanceTo(this.wp[i]) + (n === 'head' ? -.05 : 0); if (d < bd) { bd = d; best = i; } }
     const loc = P.copy(world).sub(this.wp[best]).applyQuaternion(q1.copy(this.wq[best]).invert()).add(this.J[best]); const S = this.shape, D = this.D; let bi = 0, b2 = 1e9; for (let v = 0; v < 13380; v += 2) { const d = (S.P[v * 3] - loc.x) ** 2 + (S.P[v * 3 + 1] - loc.y) ** 2 + (S.P[v * 3 + 2] - loc.z) ** 2; if (d < b2) { b2 = d; bi = v; } }
-    const r = V(D.ref[bi * 3], D.ref[bi * 3 + 1], D.ref[bi * 3 + 2]); const u = this.uSkin.uW.value, k = this.wi = ((this.wi ?? -1) + 1) % u.length; u[k].set(r.x, r.y, r.z, size); return r; }
-  clean() { this.uSkin.uW.value.forEach(w => w.set(0, -9, 0, 0)); this.uSkin.uDirt.value = .12; this.wi = -1; }
+    return V(D.ref[bi * 3], D.ref[bi * 3 + 1], D.ref[bi * 3 + 2]); }
+  clean() { this.uSkin.uW.value.forEach(w => w.set(0, -9, 0, 0)); this.uSkin.uG.value.forEach(w => w.set(0, -9, 0, 0)); this.uSkin.uDirt.value = .12; this.wi = -1; }
   dispose() { this.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); this.skeleton.dispose(); this.group.removeFromParent(); }
 }
 const M = new THREE.Matrix4();
