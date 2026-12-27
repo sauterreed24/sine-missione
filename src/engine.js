@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import { clamp, damp, lerp } from './util.js';
 export const QUALITY = {
-  low: { px: .9, msaa: 0, ao: 0, shadow: 1536, crowd: .28, bloom: 3, shafts: 0, dof: 0, dust: .4, shells: 5 },
-  medium: { px: 1, msaa: 2, ao: 9, shadow: 2048, crowd: .6, bloom: 5, shafts: 1, dof: 1, dust: .75, shells: 9 },
-  high: { px: 1.5, msaa: 4, ao: 14, shadow: 4096, crowd: 1, bloom: 6, shafts: 1, dof: 1, dust: 1, shells: 14 },
+  low: { px: .9, msaa: 0, ao: 0, shadow: 1536, crowd: .28, bloom: 3, shafts: 0, dof: 0, dust: .4, shells: 5, hair: .4, fine: 0 },
+  medium: { px: 1, msaa: 2, ao: 9, shadow: 2048, crowd: .6, bloom: 5, shafts: 1, dof: 1, dust: .75, shells: 9, hair: .7, fine: 1 },
+  high: { px: 1.5, msaa: 4, ao: 14, shadow: 4096, crowd: 1, bloom: 6, shafts: 1, dof: 1, dust: 1, shells: 14, hair: 1, fine: 1 },
 };
 const quadVS = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }';
 class Engine {

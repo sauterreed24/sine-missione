@@ -1,7 +1,8 @@
 // A posable human: numeric pose in, analytic IK, foot planting, additive springs, skin matrices out.
 import * as THREE from 'three';
 import { V, clamp, lerp, damp, smooth, aimQuat, wrapPi, TAU, DEG } from './util.js';
-import { bodyData, buildShape, skinGeometry, skinMaterial, eyeMaterial, hairGeometry, hairMaterial } from './body.js';
+import { bodyData, buildShape, skinGeometry, skinMaterial, eyeMaterial } from './body.js';
+import { hairCards, faceHair, hairMat } from './hair.js';
 import { engine } from './engine.js';
 // ---- pose layout. Hands are given relative to their own shoulder, x outward, in arm lengths. d = where the blade points, k = where the knuckles (edge / shield face) point.
 export const F = {}; let _n = 0;
@@ -22,19 +23,20 @@ export class Figure {
     this.setLook(look);
   }
   setLook(look) {
-    this.look = look; const D = this.D, sh = this.shape = buildShape(look), j = sh.j, first = !this.skin; if (this.skin) { this.skin.geometry.dispose(); }
+    this.look = look; const D = this.D, sh = this.shape = buildShape(look, this.opt.hi ?? (engine.q?.fine && !this.opt.lo)), j = sh.j, first = !this.skin; if (this.skin) { this.skin.geometry.dispose(); }
     const geo = skinGeometry(sh); if (first) { this.skin = this.addSkinned(geo, [skinMaterial(look), eyeMaterial(look.eyeCol), new THREE.MeshStandardMaterial({ color: '#cbbd9c', roughness: .35 })]); this.skin.castShadow = this.skin.receiveShadow = true; } else { this.skin.geometry = geo; this.skin.updateMorphTargets(); }
-    const M = this.skin.material, u = M[0].userData.u; M[0].color.set(look.skin); M[1].userData.u.uIris.value.set(look.eyeCol || '#4a2f18'); this.uSkin = u; u.uHair.value.set(look.hairCol); u.uTat.value = look.tattoo || 0; u.uTatC.value.set(look.tatCol || '#1c2f3f'); u.uSweat.value = look.oil ?? .35;
+    const M = this.skin.material, u = M[0].userData.u; M[0].color.set(look.skin); M[1].userData.u.uIris.value.set(look.eyeCol || '#4a2f18'); this.uSkin = u; u.uHair.value.set(look.hairCol); u.uTat.value = look.tattoo || 0; u.uTatC.value.set(look.tatCol || '#1c2f3f'); u.uSweat.value = look.oil ?? .35; { const c = M[0].color, dark = c.r * .3 + c.g * .59 + c.b * .11 < .075, D = this.D; u.tC.value = dark ? D.texD : D.texC; u.uKC.value = 1 / (dark ? .22 : .42); u.uRel.value = (look.sex === 'f' ? .34 : .62) + (look.definition ?? .6) * (look.sex === 'f' ? .28 : .55); }
     (look.scars || []).slice(0, 10).forEach((s, i) => { u.uS.value[i].set(s[0], s[1], s[2], s[6]); u.uSd.value[i].set(s[3], s[4], s[5], s[7]); });
     this.setHair(look); this.bind();
   }
   addSkinned(geo, mat) { const m = new THREE.SkinnedMesh(geo, mat); m.bindMode = 'detached'; m.bind(this.skeleton, new THREE.Matrix4()); m.frustumCulled = false; m.matrixAutoUpdate = false; m.castShadow = true; m.receiveShadow = true; this.group.add(m); return m; }
   setHair(look) {
-    for (const h of this.hair || []) { this.group.remove(h); h.geometry.dispose(); h.material.dispose(); } this.hair = []; const u = this.uSkin, L = engine.q?.shells || 9, st = HAIR[look.hair] || HAIR.cropped, bd = BEARD[look.beard] || BEARD.none;
-    u.uScalp.value = st.paint; u.uBeard.value = bd.paint; u.uMus.value = bd.mus ? .9 : 0; if (this.opt.noHair) return;
-    if (st.len) { const m = this.addSkinned(hairGeometry(this.shape, 'hair', Math.ceil(L * (st.lay || 1))), hairMaterial({ ...st, col: look.hairCol, which: 'hair' })); m.castShadow = false; m.isHair = true; this.hair.push(m); }
-    if (bd.len) { const m = this.addSkinned(hairGeometry(this.shape, 'beard', Math.ceil(L * .8)), hairMaterial({ ...bd, col: look.hairCol, which: 'beard' })); m.castShadow = false; m.isBeard = true; this.hair.push(m); }
-    if (st.knot) { const g = new THREE.TorusKnotGeometry(.017, .0095, 64, 8, 2, 3); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: look.hairCol, roughness: .7 })); const c = this.shape.j.crown; m.position.set(st.knot[0], st.knot[1], st.knot[2]).add(c); this.attach(m, 'head'); m.isHair = true; this.hair.push(m); }
+    for (const h of this.hair || []) { this.group.remove(h); h.geometry.dispose(); h.material.dispose(); } this.hair = []; const u = this.uSkin, st = HAIR[look.hair] || HAIR.cropped, bd = BEARD[look.beard] || BEARD.none, k = engine.q?.hair ?? .6, a2c = !!engine.q?.msaa;
+    u.uScalp.value = st.paint; u.uBeard.value = bd.paint; u.uMus.value = bd.mus ? .9 : 0; const put = (g, o, f) => { const m = this.addSkinned(g, hairMat({ ...o, a2c })); m.castShadow = false; Object.assign(m, f); this.hair.push(m); return m; };
+    put(faceHair(this.shape, look), { col: look.hairCol, face: 1 }, { isFace: true }); if (this.opt.noHair) return;
+    const mk = (o, w) => { const kk = o.n * k; return hairCards(this.shape, { ...o, n: kk, w: o.w * Math.min(1.7, k ** -.5) }, w); };
+    if (st.len) put(mk(st, 'hair'), { col: look.hairCol, tip: st.tip }, { isHair: true }); if (bd.len) put(mk(bd, 'beard'), { col: look.hairCol }, { isBeard: true });
+    if (st.knot) { const g = new THREE.TorusKnotGeometry(.017, .0105, 96, 12, 2, 3); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, .02 + .2 * uv.getY(i), .05 + .5 * (uv.getX(i) * 6 % 1)); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: new THREE.Color(look.hairCol).multiplyScalar(.7), roughness: .5 })); const c = this.shape.j.crown; m.position.set(st.knot[0], st.knot[1], st.knot[2]).add(c); this.attach(m, 'head'); m.isHair = true; this.hair.push(m); }
   }
   attach(obj, bone) { obj.userData.bone = this.D.bi[bone]; obj.userData.local = null; obj.updateMatrix(); obj.userData.local = obj.matrix.clone(); obj.matrixAutoUpdate = false; this.group.add(obj); this.att.push(obj); obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } }); return obj; }
   detach(obj) { this.group.remove(obj); this.att = this.att.filter(x => x !== obj); }
@@ -130,7 +132,7 @@ export class Figure {
     for (const o of this.att) { M.fromArray(a, o.userData.bone * 16); o.matrix.multiplyMatrices(M, o.userData.local); o.matrixWorldNeedsUpdate = true; }
     const p = this.pose, mi = this.skin.morphTargetInfluences; this.blink -= dt; if (this.blink < -.13) this.blink = 1.5 + Math.random() * 4; const bl = this.dead ? .85 : this.blink < 0 ? Math.sin(-this.blink / .13 * Math.PI) : 0; const pain = this.pain || 0; if (this.pain) this.pain = Math.max(0, this.pain - dt * 1.6);
     this.expr[1] = damp(this.expr[1], clamp(p[F.snarl] + pain), 14, dt); this.expr[2] = damp(this.expr[2], clamp(p[F.shout] + pain * .5), 16, dt); if (mi) { mi[0] = clamp(bl); mi[1] = this.expr[1]; mi[2] = this.expr[2]; }
-    for (const h of this.hair) if (h.isBeard) h.visible = this.expr[2] < .55 && !this.hideBeard; else if (h.isHair) h.visible = !this.hideHair;
+    for (const h of this.hair) { if (h.isBeard) h.visible = !this.hideBeard; else if (h.isHair) h.visible = !this.hideHair; if (mi && h.morphTargetInfluences) for (let i = 0; i < 3; i++) h.morphTargetInfluences[i] = mi[i]; }
   }
   bone(n, out = V()) { return out.copy(this.wp[this.D.bi[n]]); }
   pointOn(n, off, out = V()) { const i = this.D.bi[n]; return out.copy(off).applyQuaternion(this.wq[i]).add(this.wp[i]); }
@@ -140,7 +142,7 @@ export class Figure {
     const cut2 = J[N].clone().lerp(J[H], 1.02), m = new THREE.Matrix4(); for (let i = 0; i < n; i++) { if (i === H) m.makeTranslation(-c.x, -c.y, -c.z); else m.makeScale(.02, .02, .02).setPosition(cut2.x - c.x - J[i].x * .02, cut2.y - c.y - J[i].y * .02, cut2.z - c.z - J[i].z * .02); m.toArray(sk.boneMatrices, i * 16); }
     const g = new THREE.Group(), src = this.skin, mats = src.material.slice(), u0 = this.uSkin; mats[0] = skinMaterial(this.look); mats[0].color.copy(src.material[0].color); Object.assign(mats[0].userData.u, u0, { uCut: { value: new THREE.Vector2(-1, 0) } });
     const put = (ge, mt) => { const s = new THREE.SkinnedMesh(ge, mt); s.bindMode = 'detached'; s.bind(sk, new THREE.Matrix4()); s.castShadow = s.receiveShadow = true; g.add(s); return s; }; const s = put(src.geometry, mats); s.morphTargetInfluences = src.morphTargetInfluences.slice(); s.morphTargetInfluences[0] = .55; s.morphTargetInfluences[2] = .45;
-    for (const h of this.hair) { if (h.isSkinnedMesh) { this.group.remove(h); h.bind(sk, new THREE.Matrix4()); g.add(h); } } const T = new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z); for (const o of this.att.filter(x => x.userData.bone === H)) { this.detach(o); m.multiplyMatrices(T, o.userData.local); m.decompose(o.position, o.quaternion, o.scale); o.matrixAutoUpdate = true; g.add(o); } this.hair = [];
+    for (const h of this.hair) { if (h.isSkinnedMesh) { this.group.remove(h); h.bind(sk, new THREE.Matrix4()); if (h.morphTargetInfluences) { h.morphTargetInfluences[0] = .55; h.morphTargetInfluences[2] = .45; } g.add(h); } } const T = new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z); for (const o of this.att.filter(x => x.userData.bone === H)) { this.detach(o); m.multiplyMatrices(T, o.userData.local); m.decompose(o.position, o.quaternion, o.scale); o.matrixAutoUpdate = true; g.add(o); } this.hair = [];
     const y0 = this.refOf(this.pointOn('neck_01', V().subVectors(at, J[N]))).y; u0.uCut.value.set(1, y0); mats[0].userData.u.uCut.value.set(-1, y0 + .008); this.cut = { at }; const M0 = new THREE.Matrix4().compose(this.pointOn('head', V().subVectors(c, J[H])), this.wq[H], V(1, 1, 1)); return { obj: g, matrix: M0, skeleton: sk };
   }
   stump(out = V()) { return this.pointOn('neck_01', out.subVectors(this.cut.at, this.J[this.D.bi.neck_01]).clone(), out); }
@@ -148,14 +150,14 @@ export class Figure {
   wound(world, size) { const r = this.refOf(world), u = this.uSkin.uW.value, k = this.wi = ((this.wi ?? -1) + 1) % u.length; u[k].set(r.x, r.y, r.z, size * (this.goreK ?? 1)); return r; }
   refOf(world) { // world position to reference-body space, so blood sticks to the skin
     let best = null, bd = 1e9; const P = V(); for (const n of ['head', 'spine_03', 'spine_01', 'pelvis', 'upperarm_l', 'upperarm_r', 'lowerarm_l', 'lowerarm_r', 'thigh_l', 'thigh_r', 'calf_l', 'calf_r']) { const i = this.D.bi[n]; const d = P.copy(world).distanceTo(this.wp[i]) + (n === 'head' ? -.05 : 0); if (d < bd) { bd = d; best = i; } }
-    const loc = P.copy(world).sub(this.wp[best]).applyQuaternion(q1.copy(this.wq[best]).invert()).add(this.J[best]); const S = this.shape, D = this.D; let bi = 0, b2 = 1e9; for (let v = 0; v < 13380; v += 2) { const d = (S.P[v * 3] - loc.x) ** 2 + (S.P[v * 3 + 1] - loc.y) ** 2 + (S.P[v * 3 + 2] - loc.z) ** 2; if (d < b2) { b2 = d; bi = v; } }
+    const loc = P.copy(world).sub(this.wp[best]).applyQuaternion(q1.copy(this.wq[best]).invert()).add(this.J[best]); const S = this.shape, D = S.D; let bi = 0, b2 = 1e9; for (let v = 0; v < 13380; v += 2) { const d = (S.P[v * 3] - loc.x) ** 2 + (S.P[v * 3 + 1] - loc.y) ** 2 + (S.P[v * 3 + 2] - loc.z) ** 2; if (d < b2) { b2 = d; bi = v; } }
     return V(D.ref[bi * 3], D.ref[bi * 3 + 1], D.ref[bi * 3 + 2]); }
   clean() { this.uSkin.uW.value.forEach(w => w.set(0, -9, 0, 0)); this.uSkin.uG.value.forEach(w => w.set(0, -9, 0, 0)); this.uSkin.uDirt.value = .12; this.wi = -1; }
   dispose() { this.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); this.skeleton.dispose(); this.group.removeFromParent(); }
 }
 const M = new THREE.Matrix4();
-export const HAIR = {
-  bald: { name: 'Shaved', paint: .28, len: 0 }, cropped: { name: 'Cropped', paint: 1, len: .009, freq: 620, comb: [0, -.2, .5] }, caesar: { name: 'Combed forward', paint: 1, len: .02, freq: 520, comb: [0, -.55, .75], curl: .25 }, curled: { name: 'Curled', paint: 1, len: .03, curl: 1, freq: 420, comb: [0, -.1, 0] },
-  limed: { name: 'Limed mane', paint: 1, len: .05, curl: .3, freq: 300, comb: [0, -.55, -1.9], tip: '#e8dcc0', lay: 1.5 }, knot: { name: 'Suebian knot', paint: 1, len: .014, freq: 560, comb: [-.7, .15, -.2], knot: [-.062, -.045, .012] }, long: { name: 'Long, tied back', paint: 1, len: .05, curl: .35, freq: 380, comb: [0, -.95, -.7], lay: 1.3, knot: [0, -.10, -.105] }, wool: { name: 'Dense coils', paint: 1, len: .036, curl: 1, freq: 520, comb: [0, 0, 0] },
+export const HAIR = { // n: locks, w: width of a lock, dir: which way it is combed
+  bald: { name: 'Shaved', paint: .30, len: 0 }, cropped: { name: 'Cropped', paint: .96, len: .013, n: 3400, w: .012, seg: 2, dir: 'crop', lift: .55, mess: .55, grav: .1, cards: [0, 1, 0, 2] }, caesar: { name: 'Combed forward', paint: 1, len: .034, n: 3000, w: .013, seg: 4, dir: 'forward', lift: .34, mess: .5, grav: .5, top: .6, cards: [1, 0, 1, 2] }, curled: { name: 'Curled', paint: 1, len: .042, n: 2900, w: .014, seg: 6, dir: 'crop', curl: 1.0, lift: .55, mess: 1.1, grav: .15, top: .7, cards: [3, 3, 1] },
+  limed: { name: 'Limed mane', paint: 1, len: .085, n: 2600, w: .015, seg: 5, dir: 'back', lift: .75, mess: .45, grav: .15, tip: '#e8dcc0', top: .5, cards: [1, 0, 2] }, knot: { name: 'Suebian knot', paint: 1, len: .062, n: 2600, w: .014, seg: 5, dir: 'side', lift: .10, mess: .22, grav: .1, cards: [0, 0, 1], knot: [-.062, -.045, .012] }, long: { name: 'Long, tied back', paint: 1, len: .105, n: 2600, w: .016, seg: 7, dir: 'back', lift: .12, mess: .25, grav: .55, cards: [0, 1, 0], knot: [0, -.10, -.105] }, wool: { name: 'Dense coils', paint: 1, len: .030, n: 3600, w: .012, seg: 5, dir: 'radial', curl: 1.9, lift: 1.0, mess: 1.4, grav: 0, cards: [3] },
 };
-export const BEARD = { none: { name: 'Clean shaven', paint: .18 }, stubble: { name: 'Stubble', paint: .62 }, short: { name: 'Short beard', paint: 1, len: .009, freq: 620, comb: [0, -.5, .2] }, full: { name: 'Full beard', paint: 1, len: .028, curl: .8, freq: 480, comb: [0, -.9, .25] }, moustache: { name: 'Gallic moustache', paint: .3, mus: 1, len: .018, freq: 560, comb: [0, -1.1, .3] } };
+export const BEARD = { none: { name: 'Clean shaven', paint: .14 }, stubble: { name: 'Stubble', paint: .55 }, short: { name: 'Short beard', paint: .9, len: .013, n: 1300, w: .010, seg: 2, dir: 'beard', lift: .4, mess: .6, cards: [0, 1, 2] }, full: { name: 'Full beard', paint: 1, len: .042, n: 1300, w: .014, seg: 5, dir: 'beard', lift: .35, mess: .7, grav: .3, curl: .35, cards: [1, 3, 1] }, moustache: { name: 'Gallic moustache', paint: .3, mus: 1, len: .040, n: 420, w: .010, seg: 5, dir: 'tache', lift: .3, mess: .25, grav: .8, cards: [1, 0] } };
