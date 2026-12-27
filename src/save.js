@@ -14,8 +14,8 @@ export const wipe = () => { S = null; try { localStorage.removeItem(KEY); } catc
 export const applyVol = () => { vol.master = opt.master; vol.sfx = opt.sfx; vol.crowd = opt.crowd; vol.music = opt.music; };
 export const code = () => btoa(unescape(encodeURIComponent(JSON.stringify(S)))); export const decode = t => { try { return norm(JSON.parse(decodeURIComponent(escape(atob(t.trim()))))); } catch { return null; } };
 const LOOKS = { capua: { metalW: 'steel' }, lugdunum: { metalW: 'black' }, alexandria: { metalW: 'silver' }, roma: { metalW: 'gold' }, londinium: { metalB: 'black', metalG: 'black' }, emerita: { metalH: 'brass' }, leptis: { metalS: 'steel' } }; // how a champion's prize looks when worn
-const worn = s => Object.assign({}, ...Object.values(s.prize || {}).map(id => LOOKS[id] || {}));
-export const kitOf = (s = S, cls = s.cls) => { const k = baseKit(cls, { ...s.kit, ...worn(s) }); if (s.kit.bare && CLASSES[cls].helm !== 'none') k.helm = 'none'; if (!k.clothPat) k.clothPat = undefined; return k; };
+export const wear = id => { if (LOOKS[id]) Object.assign(S.kit, LOOKS[id]); }; // put on once: Style can still change it
+export const kitOf = (s = S, cls = s.cls) => { const k = baseKit(cls, { ...s.kit }); if (s.kit.bare && CLASSES[cls].helm !== 'none') k.helm = 'none'; if (!k.clothPat) k.clothPat = undefined; return k; };
 export const statOf = (s = S) => { const o = { ...s.stat }, a = ORIGINS[s.origin].add; for (const k in a) o[k] = (o[k] || 0) + a[k]; return o; };
 export const RANKS = [[0, 'Novice', 'a novice'], [120, 'Veteran', 'has survived'], [320, 'Fourth sword', 'fourth best in the school'], [640, 'Third sword', 'third best in the school'], [1100, 'Second sword', 'second best in the school'], [1700, 'First sword', 'best in the school, the primus palus'], [2600, 'Legend', 'known in every city']];
 export const rank = (f = S.fama) => { let r = RANKS[0], n = null; for (const x of RANKS) if (f >= x[0]) r = x; else { n = x; break; } return { name: r[1], gloss: r[2], from: r[0], next: n }; };

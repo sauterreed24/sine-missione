@@ -136,7 +136,7 @@ export function hairMaterial(o) { // o: {col,len,curl,comb,which,mus}
       vec3 mB=texture2D(tB,vU).rgb; float k=uB>.5?mB.g:mB.r; if(uMus>.5) k*=smoothstep(.7545,.7575,vRef.y);
       vec2 q=vU+(texture2D(tN,vU*22.).rg-.5)*uCurl*.02*(.3+vL); vec2 c=floor(q*uFreq); float h=fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453); float h2=fract(h*57.31); vec2 f=fract(q*uFreq)-.5; float cl=texture2D(tN,vU*30.).r;
       float lim=mix(h,cl*1.35-.15,uCurl*.75)*.75+.3; if(vL>lim*smoothstep(.15,.7,k)*1.05||length(f)>.72-.45*vL||k<.12) discard;
-      diffuseColor.rgb=mix(diffuseColor.rgb*(.35+.4*h2),mix(diffuseColor.rgb,uTip,vL)*(.8+.5*h2),vL)*mix(.55,1.1,vL);`); }; return m;
+      diffuseColor.rgb=mix(diffuseColor.rgb*(.35+.4*h2),mix(diffuseColor.rgb,uTip,vL)*(.8+.5*h2),vL)*mix(.55,1.1,vL);`).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectSpecular*=.22; reflectedLight.directSpecular*=.7;'); }; return m;
 }
 const GP = {
   linen: 'float w=sin(vG.y*900.)*sin(vG.z*180.); vec3 n0=texture2D(tN,vec2(vG.z*.6,vG.y*3.)).rgb; H=n0.r*.004+w*.0002; diffuseColor.rgb*=.72+.5*n0.r; rough=.95;',
