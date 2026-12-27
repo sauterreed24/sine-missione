@@ -135,8 +135,8 @@ export const POSES = {
   roar: { hYaw: -.05, hy: -.10, cPitch: -.30, hPitch: -.06, nPitch: -.35, look: .1, lf: [.17, .22, .3], rf: [.18, -.20, .5], two: 0, r: [.95, -.25, .20], rd: [.55, .70, .3], l: [.95, -.30, .20], ld: [-.2, .3, .9], lk: [.9, .1, .3], shout: 1, snarl: 1 },
   pick: { hYaw: -.35, hy: -.46, hPitch: .42, cPitch: .60, nPitch: -.1, look: 0, lf: [.15, .30, .1], rf: [.15, -.28, .7], two: 0, r: [.12, -.95, .42], rd: [-.4, -.1, .9], l: [.3, -.5, .3], ld: [-.8, 0, .5], rcurl: .3 },
   victory: { hYaw: 0, hy: .0, cPitch: -.16, nPitch: -.26, look: 0, lf: [.14, .04, .25], rf: [.14, -.03, .3], two: 0, r: [.42, .95, .15], rd: [.1, 1, 0], l: [.62, .55, .20], ld: [-.5, .3, .6], lk: [.6, .5, .4], shout: .9 },
-  idleA: { hYaw: -.18, hy: -.02, hRoll: .05, cRoll: -.07, cPitch: .0, look: 0, lf: [.15, .10, .35], rf: [.12, -.05, .35], two: 0, r: [.26, -.92, .10], rd: [.12, -.70, .7], l: [.20, -.72, .38], ld: [-.95, 0, .1], lk: [.25, -.05, .95] },
-  planted: { hYaw: -.12, hy: -.01, cPitch: -.02, look: 0, lf: [.15, .06, .3], rf: [.15, -.04, .35], two: 0, r: [.55, -.30, .28], rd: [.02, 1, .02], rk: [.1, 0, 1], l: [.26, -.92, .12], ld: [-.6, .1, .7], lcurl: .6 },
+  idleA: { hYaw: -.18, hy: -.02, hRoll: .05, cRoll: -.07, cPitch: .0, look: 0, lf: [.20, .10, .42], rf: [.17, -.06, .42], two: 0, r: [.26, -.92, .10], rd: [.12, -.70, .7], l: [.20, -.72, .38], ld: [-.95, 0, .1], lk: [.25, -.05, .95] },
+  planted: { hYaw: -.12, hy: -.01, cPitch: -.02, look: 0, lf: [.20, .08, .40], rf: [.19, -.05, .42], two: 0, r: [.55, -.30, .28], rd: [.02, 1, .02], rk: [.1, 0, 1], l: [.26, -.92, .12], ld: [-.6, .1, .7], lcurl: .6 },
   armsCrossed: { hYaw: 0, hy: -.01, cPitch: -.05, look: 0, lf: [.15, .04, .3], rf: [.15, -.02, .3], two: 0, r: [-.25, -.42, .38], rd: [.2, 1, .2], l: [-.22, -.46, .46], ld: [.2, 1, .2], rcurl: .5, lcurl: .5 },
 };
 // Red blows go through a raised guard and have to be dodged. Close blows need the bodies to meet.

@@ -22,9 +22,11 @@ class Cloth {
   sync() { this.attr.needsUpdate = true; this.geo.computeVertexNormals(); }
 }
 // ---- loincloth panels hung from the belt
+const c_ = new THREE.Vector3(), d_ = new THREE.Vector3();
 export class Flap {
   constructor(fig, o) { // o {back, col, trim, w, len, tex}
     const nx = 13, ny = 8; this.nx = nx; this.fig = fig; const sh = fig.shape, y = sh.j.pelvis.y + .055, rad = new Float32Array(64); for (let v = 0; v < 13380; v++) { const Y = sh.P[v * 3 + 1]; if (Math.abs(Y - y) < .03 && Math.abs(sh.P[v * 3]) < .26) { const i = Math.floor((Math.atan2(sh.P[v * 3], sh.P[v * 3 + 2]) / TAU + .5) * 63.99); rad[i] = Math.max(rad[i], Math.hypot(sh.P[v * 3], sh.P[v * 3 + 2])); } } for (let k = 0; k < 3; k++) for (let i = 0; i < 64; i++) if (!rad[i]) rad[i] = Math.max(rad[(i + 1) % 64], rad[(i + 63) % 64]);
+    this.thR = ['l', 'r'].map(s => { const A = sh.j['thigh_' + s], B = sh.j['calf_' + s], sg = Math.sign(A.x), n = []; d_.subVectors(B, A); const L2 = d_.lengthSq(); for (let v = 0; v < 13380; v++) { const x = sh.P[v * 3], Y = sh.P[v * 3 + 1]; if (x * sg < .015 || Y > A.y - .10 || Y < A.y - .32 || Math.abs(x) > .28) continue; c_.set(x, Y, sh.P[v * 3 + 2]); const u = c_.sub(A).dot(d_) / L2; n.push(c_.addScaledVector(d_, -u).length()); } n.sort((p, q) => p - q); return Math.min(.15, n[Math.floor(n.length * .96)] || .1); }); // how thick this man's thighs really are
     const R = ang => rad[Math.floor(((ang / TAU + .5) % 1 + 1) % 1 * 63.99)] || .15; this.c = new Cloth(nx, ny, clothMaterial(o)); this.c.grav = 2.2; this.anch = []; const wa = o.w || 1.32, len = (o.len || .37) * sh.scale; for (let x = 0; x < nx; x++) { const t = x / (nx - 1) * 2 - 1, ang = (o.back ? Math.PI : 0) + t * wa * (o.back ? -1 : 1); const r = R(ang) + .030 + (x % 2) * .006; this.anch.push(V(Math.sin(ang) * r, y, Math.cos(ang) * r)); }
     const P = []; for (let yy = 0; yy < ny; yy++) for (let x = 0; x < nx; x++) { const t = yy / (ny - 1), s = x / (nx - 1) * 2 - 1, A = this.anch[x], nar = 1 - (o.taper ?? -.06) * t; P.push(V(A.x * nar, y - len * t * (1 - (o.point ?? .30) * s * s), A.z + (o.back ? -1 : 1) * .02 * t)); }
     this.rest = P; this.c.link((i, j) => P[i].distanceTo(P[j]) * (Math.floor(i / nx) === Math.floor(j / nx) ? 1.05 : 1)); for (let x = 0; x < nx; x++) this.c.w[x] = 0; this.m = new THREE.Matrix4(); this.reset(); fig.group.add(this.c.mesh);
@@ -32,8 +34,9 @@ export class Flap {
   reset() { this.need = true; }
   update(dt) { const f = this.fig, i = f.D.bi.pelvis, m = this.m.fromArray(f.skeleton.boneMatrices, i * 16), c0 = this.c; if (this.need) { this.need = false; this.rest.forEach((r, k) => { a.copy(r).applyMatrix4(m); a.toArray(c0.p, k * 3); a.toArray(c0.o, k * 3); }); }
     this.anch.forEach((r, k) => { a.copy(r).applyMatrix4(m); if (a.distanceToSquared(b.fromArray(c0.p, k * 3)) > 1) this.need = true; a.toArray(c0.p, k * 3); a.toArray(c0.o, k * 3); });
-    const cp = (f.caps || capsules(f)).filter(x => x.part[0] === 'l').concat(f.caps[1]); if (!this.cp) { this.cp = cp.map(x => ({ a: x.a, b: x.b, r: x.r * (x.part === 'torso' ? .85 : 1.16) })); } c0.acc = Math.min(c0.acc + dt, .05); const h = 1 / 90; while (c0.acc > h) { c0.sim(h, this.cp, .014, 1.6, 4); c0.acc -= h; }
-    for (let k = this.nx; k < this.rest.length; k++) { a.copy(this.rest[k]).applyMatrix4(m); b.fromArray(c0.p, k * 3); const L = .04 + .25 * Math.floor(k / this.nx) / 7, d = a.distanceTo(b); if (d > L) { b.sub(a).multiplyScalar(L / d).add(a); b.toArray(c0.p, k * 3); } } // it swings, but never balloons away from the hips
+    const cp = (f.caps || capsules(f)).filter(x => x.part[0] === 'l').concat(f.caps[1]); if (!this.cp) { this.cp = cp.map(x => ({ a: x.a, b: x.b, r: x.part === 'torso' ? x.r * .85 : x.r > .07 ? this.thR[x.part === 'legL' ? 0 : 1] + .006 : x.r * 1.16 })); } c0.acc = Math.min(c0.acc + dt, .05); const h = 1 / 90; while (c0.acc > h) { c0.sim(h, this.cp, .014, 1.6, 4); c0.acc -= h; }
+    for (let k = this.nx; k < this.rest.length; k++) { a.copy(this.rest[k]).applyMatrix4(m); b.fromArray(c0.p, k * 3); const L = .04 + .25 * Math.floor(k / this.nx) / 7, d = a.distanceTo(b); if (d > L) { b.sub(a).multiplyScalar(L / d).add(a); b.toArray(c0.p, k * 3); }
+      for (const s of this.cp) { d_.subVectors(s.b, s.a); const u = Math.max(0, Math.min(1, c_.subVectors(b, s.a).dot(d_) / (d_.lengthSq() || 1))); c_.copy(s.a).addScaledVector(d_, u); d_.subVectors(b, c_); const l = d_.length(), R = s.r + .012; if (l < R && l > 1e-5) { b.copy(c_).addScaledVector(d_, R / l); b.toArray(c0.p, k * 3); } } } // it swings, but never balloons away from the hips or sinks into a thigh
     c0.sync(); }
   dispose() { this.fig.group.remove(this.c.mesh); this.c.geo.dispose(); this.c.mesh.material.map?.dispose(); this.c.mesh.material.dispose(); }
 }
