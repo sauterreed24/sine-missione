@@ -1,4 +1,17 @@
-# Sound credits
+# Credits
+
+## Models and textures
+
+| Used for | Source | Licence |
+| --- | --- | --- |
+| Bodies, skin, eyes, brows, lashes | [MakeHuman](https://static.makehumancommunity.org) base mesh and skins, adapted: relit, re-baked, detailed | CC0 |
+| Pores and fine facial relief | "Infinite, 3D Head Scan" by Lee Perry-Smith, [Infinite-Realities / triplegangers.com](https://www.triplegangers.com), adapted: only the fine relief is kept, re-projected on another face | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| Sand, grit, leather, linen, wood, cracked plaster | [Poly Haven](https://polyhaven.com): playground_sand, gravelly_sand, brown_leather, rough_linen, dark_wood, clay_plaster, cracked_concrete | CC0 |
+| Beaten metal and scratches | [ambientCG](https://ambientcg.com): Metal024, Metal008, SurfaceImperfections014 | CC0 |
+
+Muscle relief, hair strands and all armour are made for this game. `tools/graphics` has the scripts.
+
+## Sound
 
 The score was written for this game and is played by recordings of real instruments. The sound effects are layered from real recordings. `tools/audio` has the scores, the recipes and how to rebuild them.
 
