@@ -33,7 +33,7 @@ export const perk = k => trophies().reduce((a, t) => a + (t[1] === k ? t[2] : 0)
 export const PERK = { hp: 'health', dmg: 'damage', spd: 'speed', fav: 'crowd bar speed' };
 // ---- side bets on the next title fight
 const BETS = { quick: ['Win within 75 seconds', (r, M) => r.time <= 75], half: ['Win with half your health left', (r, M) => M.p.hp >= M.p.maxHp * .5], parry: ['Parry 3 blows', (r, M) => M.p.stats.parry >= 3], crowd: ['Answer 2 shouts from the crowd', (r, M) => M.demWon >= 2], combo: ['Land 5 hits in a row', (r, M) => M.p.stats.best >= 5], wall: ['Drive him into the wall', (r, M) => M.walls > 0], dodge: ['Dodge 3 blows at the last moment', (r, M) => M.p.stats.evade >= 3] };
-export const bets = (city, k) => { const r = rng(hash(city.id + k + ':' + S.V + S.M)), a = Object.keys(BETS), o = []; while (o.length < 3) { const b = a[Math.floor(r() * a.length)]; if (!o.includes(b)) o.push(b); } const st = Math.max(20, r5(city.purse * .4)); return o.map(b => ({ b, t: BETS[b][0], st })); };
+export const bets = (city, k) => { const r = rng(hash(city.id + k + ':' + S.V + S.M)), a = Object.keys(BETS), o = []; while (o.length < 3) { const b = a[Math.floor(r() * a.length)]; if (!o.includes(b)) o.push(b); } if (S.bet?.id === city.id + k && !o.includes(S.bet.b)) o[0] = S.bet.b; const st = Math.max(20, r5(city.purse * .4)); return o.map(b => ({ b, t: BETS[b][0], st })); };
 export const betText = b => BETS[b]?.[0] || ''; export const betWon = (b, r, M) => r.result === 'win' && !!BETS[b]?.[1](r, M);
 // ---- mastery: win with a class and it becomes yours
 export const MAST = ['New to it', 'Practised', 'Skilled', 'Expert', 'Master', 'Legend']; const STEP = [1, 3, 6, 10, 16];
