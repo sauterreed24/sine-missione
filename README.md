@@ -2,7 +2,7 @@
 
 A gladiator fighting game set in AD 79 to 80. One fighter, eight classes, ten arenas.
 
-[![Two bouts from the game: click to play](docs/fight.gif)](https://claude.ai/artifact/QgDqi675ESvsnSrRixpLPm)
+[![Two bouts from the game: click to play](docs/fight.webp)](https://claude.ai/artifact/QgDqi675ESvsnSrRixpLPm)
 
 ## [Play it in your browser](https://claude.ai/artifact/QgDqi675ESvsnSrRixpLPm)
 
