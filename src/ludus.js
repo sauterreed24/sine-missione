@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { V, clamp, lerp, damp, dampAngle, rand, smooth, TAU, DEG, noiseTex, rng, pick } from './util.js';
 import { engine } from './engine.js';
-import { SKIES, setLight, stoneMat, sandMat, Build, rimLit, rimU, flames, MATS } from './arena.js';
+import { SKIES, setLight, captureEnv, stoneMat, sandMat, Build, rimLit, rimU, flames, MATS } from './arena.js';
 import { FX, Floor } from './fx.js';
 import { Flap, capsules } from './physics.js';
 import { Figure, pose, F, NF } from './figure.js';
@@ -26,7 +26,7 @@ export class Ludus {
     const M = new THREE.Matrix4(), cy = (r0, r1, h, y, n) => { const g = new THREE.CylinderGeometry(r1, r0, h, n); g.translate(0, y + h / 2, 0); return g; }; const inst = (g, col, rough = .8) => { const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ color: col, roughness: rough }), cols.length); cols.forEach((p, i) => { M.makeTranslation(p[0], .22, p[1]); m.setMatrixAt(i, M); }); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; sc.add(m); }; inst(cy(.19, .185, 1.25, .1, 16), '#8e2a1c'); inst(cy(.185, .16, 1.55, 1.35, 16), '#e2d3b0'); inst(new THREE.BoxGeometry(.5, .14, .5).translate(0, 2.96, 0), '#d8c8a4'); inst(cy(.24, .22, .12, 0, 16), '#cdbb95');
     const add = (b, m, sh = true) => { const x = new THREE.Mesh(b.geo(), m); x.castShadow = sh; x.receiveShadow = true; sc.add(x); return x; }; add(st, stoneMat({})); add(rf, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, side: THREE.DoubleSide })); add(wd, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9 })); add(wl, new THREE.MeshStandardMaterial({ map: wallTex(), roughness: .85, side: THREE.DoubleSide }));
     this.props(sc); this.fx = new FX(sc); this.fx.floor.rt.dispose(); this.fx.floor = this.floor; this.fx.dc = { r: .74, g: .58, b: .40 };
-    this.cam = new THREE.PerspectiveCamera(33, 1, .08, 900); this.vw = 'home'; this.cp = V(2.2, 1.35, 3.9); this.cl = V(0, 1, 0); this.fov = 33; this.orbit = 0; this.zoom = 1; this.shift = 0; this.P = new Player(); this.set(look, kit, cls); this.sparT = 3; engine.setView(sc, this.cam); this.snap = true; this.spar(sc);
+    this.cam = new THREE.PerspectiveCamera(33, 1, .08, 900); this.vw = 'home'; this.cp = V(2.2, 1.35, 3.9); this.cl = V(0, 1, 0); this.fov = 33; this.orbit = 0; this.zoom = 1; this.shift = 0; this.light.follow(V()); captureEnv(sc, this.light, S); this.P = new Player(); this.set(look, kit, cls); this.sparT = 3; engine.setView(sc, this.cam); this.snap = true; this.spar(sc);
   }
   props(sc) { const wood = new THREE.MeshStandardMaterial({ color: '#7a5736', roughness: .88 }), add = (g, m, x, y, z, ry = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = o.receiveShadow = true; sc.add(o); return o; };
     for (const [x, z] of [[-3.4, -2.6], [3.9, -3.4], [-5.6, 1.4]]) { add(new THREE.CylinderGeometry(.095, .12, 1.95, 12), wood, x, .97, z); for (let i = 0; i < 3; i++) add(new THREE.TorusGeometry(.115, .024, 6, 18).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#c8b083', roughness: 1 }), x, 1.2 + i * .05, z); }
