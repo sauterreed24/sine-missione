@@ -1,0 +1,346 @@
+"""The score. One theme, 'Sine Missione', runs through everything: first alone on a reed pipe, then on horns, then with the whole arena.
+   python3 score.py <piece> <out folder>      (LIB, IDX, CHO and SHO say where the recordings are; see README.md)"""
+import sys, os, glob
+from kit import *
+QUAL = {'': (0, 4, 7), 'm': (0, 3, 7), '5': (0, 7), 's4': (0, 5, 7), 's2': (0, 2, 7), 'm7': (0, 3, 7, 10), '7': (0, 4, 7, 10), 'M7': (0, 4, 7, 11), 'dim': (0, 3, 6)}
+def ch(name):
+    i = 2 if len(name) > 1 and name[1] in '#b' and name[1:2] != '' else 1; r = nn(name[:i]+'0')-12; return r % 12, QUAL[name[i:]]
+def tones(name, lo, hi):
+    r, q = ch(name); return [m for m in range(lo, hi+1) if (m-r) % 12 in [x % 12 for x in q]]
+def root(name, lo): r, _ = ch(name); return lo+(r-lo) % 12
+def voice(name, lo, hi, n):
+    t = tones(name, lo, hi); return [t[round(i*(len(t)-1)/max(1, n-1))] for i in range(n)] if len(t) >= n else t
+def pad(s, prog, st, beats, vel=.55, k=('vcs', 'va', 'vn'), swell=None, start=0, top=79):
+    for i, c in enumerate(prog):
+        b = start+i*beats
+        if 'vcs' in k: r = root(c, 38); s.note('vcs', r, b, beats*1.03, vel, st, swell=swell); s.note('vcs', r+7 if (r+7) % 12 in [(ch(c)[0]+x) % 12 for x in ch(c)[1]] else r+12, b, beats*1.03, vel, st, swell=swell)
+        if 'va' in k:
+            for m in voice(c, 55, 67, 2): s.note('va', m, b, beats*1.03, vel, st, swell=swell)
+        if 'vn' in k:
+            for m in voice(c, 67, top, 2): s.note('vn', m, b, beats*1.03, vel, st, swell=swell)
+def boom(s, beat, st, g=1., f=(82, 38), d=1.1):
+    n = int(d*SR); t = np.arange(n)/SR; fr = f[1]+(f[0]-f[1])*np.exp(-t/.07); a = np.sin(2*np.pi*np.cumsum(fr)/SR)*np.exp(-t/(d*.32))*np.clip(t/.002, 0, 1); a = np.tanh(a*1.6); s.add('sub', np.stack([a, a], 1), beat, st, .42*g)
+SHO = sorted(glob.glob(os.environ.get('SHO', '')+'/*')) if os.environ.get('SHO') else []
+def shout(s, beat, st, vel=1., n=7, rate=(.8, 1.0)):
+    """A rank of men shouting on the beat."""
+    if not SHO: return
+    for i in range(n):
+        a = raw(SHO[s.rg.integers(len(SHO))]); a = a.mean(1); m = abs(a); on = np.argmax(m > m.max()*.2); a = a[max(0, on-200):int(on+.6*SR)]; a = shift(np.stack([a, a], 1), s.rg.uniform(*rate)); a = a/(np.sqrt((a**2).mean())+1e-9)*.08*vel; a *= np.clip((len(a)-np.arange(len(a)))/(.15*SR), 0, 1)[:, None]; p = s.rg.uniform(-.8, .8); s.add('shout', a*np.array([np.sqrt(1-p), np.sqrt(1+p)]), beat+s.rg.uniform(-.02, .03)/s.bt, st)
+TH = 'D4:2 A4:2 Bb4:1.5 A4:.5 G4:1 A4:1 F4:3 G4:1 A4:4 D5:3 C5:.5 Bb4:.5 A4:2 G4:1 F4:1 '
+END1, END2 = 'G4:2 Eb4:1 F4:1 D4:4', 'G4:2 F4:1 E4:1 A4:4'
+THC = ['Dm', 'Gm', 'F', 'Am', 'Bb', 'F', 'Eb', 'Dm']; THC2 = THC[:6]+['Gm', 'A']
+def brass(s, mel, b0, st, vel=.85, tr=0, low=True, trump=False):
+    s.line('hn', mel, b0, st, vel, tr=tr); s.line('hn', mel, b0, st, vel*.9, tr=tr, det=6)
+    if low: s.line('otb', mel, b0, st, vel, tr=tr-12); s.line('tb', mel, b0, st, vel*.9, tr=tr-12, det=-5)
+    if trump: s.line('tp', mel, b0, st, vel*.85, tr=tr)
+def lowbrass(s, prog, st, beats, vel=.7, start=0, swell=None, short=False):
+    for i, c in enumerate(prog):
+        b = start+i*beats; r = root(c, 34)
+        if short: s.note('tust', r, b, .5, vel, st); s.note('tbst', r+12, b, .5, vel, st); s.note('tbst', r+19, b, .5, vel, st)
+        else: s.note('tu', r, b, beats, vel, st, swell=swell); s.note('tb', r+12, b, beats, vel, st, swell=swell); s.note('otb', min(65, r+19), b, beats, vel, st, swell=swell)
+def chor(s, prog, st, beats, vel=.8, start=0, vow='ah', hi=False, hard=0., swell=None):
+    for i, c in enumerate(prog):
+        b = start+i*beats; v = [root(c, 45)]+voice(c, 52, 64, 2)+(voice(c, 67, 76, 2) if hi else [])
+        for m in v: s.sing(m, b, beats*.98, vel, vow, st, hard, swell=swell)
+
+def harena():
+    """The provinces. 4/4, driving: galloping cellos and tresillo drums, then anvil and war drums, then the theme."""
+    s = Song(124, 4, 32, ('a', 'b', 'c'), 11)
+    P = ['Dm', 'Dm', 'Bb', 'C', 'Dm', 'F', 'Eb', 'A']+THC+['Dm', 'Eb', 'Dm', 'Eb', 'Gm', 'Bb', 'Eb', 'A']+THC2
+    acc = (0, 3, 6, 8, 11, 14)
+    for b, c in enumerate(P):
+        B = b*4; sec = b//8; r = root(c, 38); f = r+7; m3 = [x for x in tones(c, r+1, r+5)][:1] or [r+3]; cm = c.endswith('m')
+        pat = [r, None, r, r, f, None, r, r, r+12, None, r, r, f, m3[0], r, r] if b % 2 == 0 else [r, None, r, r, f, None, r, r, m3[0], None, r, r, f, m3[0], r+(1 if cm and r % 12 == 2 else 2), r]
+        for i, m in enumerate(pat):
+            if m: s.note('vcspic', m, B+i/4, .22, .92 if i in acc else .5, 'a')
+        for i in acc: s.note('cbspic', root(c, 28 if root(c, 28) > 27 else 40), B+i/4, .3, .85 if i in (0, 8) else .62, 'a')
+        s.note('cb', root(c, 33), B, 4, .45, 'a')
+        for i in range(16):                                   # hand drums: the pulse that never stops
+            v = {0: .95, 3: .8, 6: .85, 8: .7, 11: .8, 14: .75}.get(i, .3 if i % 2 == 0 else .18); s.hit('frame' if i in acc else 'framem', B+i/4, v, 'a', pan=.15)
+            if i in (2, 5, 10, 13) or (b % 4 == 3 and i > 10): s.hit('darb', B+i/4, .5+.03*i, 'a', pan=-.4)
+        s.hit('bd', B, .7, 'a')
+        # b: war drums, anvil, violas, horns' answer
+        for i, v in ((0, 1), (3, .6), (6, .8), (10, .75), (12, .9 if b % 2 else .55), (14, .7 if b % 2 else 0)):
+            if v: s.hit('giant', B+i/4, v, 'b')
+        if sec != 2:
+            for i in range(16): s.hit('tenl', B+i/4, .8 if i in acc else .28, 'b', pan=.3)
+        else:
+            for i in (4, 5, 6, 7, 12, 13, 14, 15): s.hit('gstick', B+i/4, .45+.08*(i % 4), 'b', pan=-.3)
+        for i in (1, 3): s.hit('anvil', B+i, .75 if i == 3 else .55, 'b')
+        for i in range(8): s.hit('tamb', B+i/2, .5 if i % 2 else .25, 'b', pan=-.3)
+        if b % 8 == 7:
+            for i in range(8): s.hit('tomh', B+2+i/4, .5+.06*i, 'b', pan=-.5+i*.13); s.hit('giant', B+2+i/4, .4+.07*i, 'b')
+            shout(s, B+3, 'b', 1, 9); s.hit('swell2', B+4, .7, 'b')
+        t = voice(c, 55, 70, 4); ar = [0, 1, 2, 1, 3, 1, 2, 1]*2
+        for i in range(16): s.note('vaspic', t[ar[i]], B+i/4, .2, .8 if i in acc else .42, 'b')
+        s.timp(root(c, 40), B, .9, 'b'); s.timp(root(c, 40), B+2.75, .6, 'b')
+        if sec in (0, 2): lowbrass(s, [c], 'b', 4, .85, B, short=True); s.note('tust', root(c, 34), B+1.5, .4, .7, 'b'); s.note('tbst', root(c, 46), B+1.5, .4, .7, 'b')
+        else: lowbrass(s, [c], 'b', 4, .55, B, swell=(1, .55, .75))
+        if b % 8 == 0: s.hit('crash', B, .8, 'b'); boom(s, B, 'b', .8)
+    s.line('hnst', 'D4:.75! D4:.75 A4:.5! -:2 D4:.75! D4:.75 A4:.5! C5:1! -:1 Bb4:.75! Bb4:.75 F4:.5 -:2 C5:.75! C5:.75 G4:.5 E4:1 -:1', 0, 'b', .75)
+    # c: the theme, the choir, the cymbals
+    chor(s, P[:8], 'c', 4, .7, 0, 'oh', swell=(.5, 1, .8)); s.line('tb', 'D4:3 C4:1 D4:4 F4:3 D4:1 E4:4 D4:3 C4:1 A3:4 Bb3:3 G3:1 C#4:4', 0, 'c', .8); s.line('hn', 'D4:3 C4:1 D4:4 F4:3 D4:1 E4:4 D4:3 C4:1 A4:4 G4:3 Eb4:1 E4:4', 0, 'c', .85)
+    brass(s, TH+END1, 32, 'c', .92); chor(s, THC, 'c', 4, .85, 32, 'ah'); pad(s, THC, 'c', 4, .7, ('va', 'vn'), start=32)
+    for i in range(8):                                        # call and answer: men against brass
+        B = 64+i*4; c = P[16+i]
+        for o in (0, 1.5): lowbrass(s, [c], 'c', 1.4, .95, B+o)
+        for m in voice(c, 50, 69, 4): s.sing(m, B+(0 if i % 2 else 0), 1.3, 1, 'eh', 'c', .7); s.sing(m, B+1.5, 1.3, 1, 'ah', 'c', .7)
+        shout(s, B+3, 'c', .9, 8)
+        for j in range(16): s.note('vnspic', tones(c, 67, 84)[(j*2) % len(tones(c, 67, 84))], B+j/4, .2, .45+.03*j, 'c')
+    brass(s, TH+END2, 96, 'c', 1, trump=True); chor(s, THC2, 'c', 4, 1, 96, 'ah', True, .3); pad(s, THC2, 'c', 4, .85, ('va', 'vn'), start=96, top=82)
+    for b in (0, 32, 48, 64, 96, 112): s.hit('crash', b, .95, 'c')
+    for b in (32, 64, 96, 128): s.hit('swell2', b, .9, 'c'); s.timp(45, b-2, .8, 'c', roll=2)
+    s.hit('gong', 96, .8, 'c')
+    return s, dict(lufs=-15)
+
+def ferrum():
+    """The cities. 12/8 in C minor: a triplet war-gallop with the theme swung across it."""
+    s = Song(132, 4, 32, ('a', 'b', 'c'), 21); T = 1/3
+    A = ['Cm', 'Cm', 'Ab', 'Bb', 'Cm', 'Eb', 'Db', 'G']; TC = ['Cm', 'Fm', 'Eb', 'Gm', 'Ab', 'Eb', 'Db', 'Cm']; TC2 = TC[:6]+['Fm', 'G']; P = A+TC+['Cm', 'Db', 'Cm', 'Db', 'Fm', 'Ab', 'Db', 'G']+TC2
+    for b, c in enumerate(P):
+        B = b*4; sec = b//8; r = root(c, 36); f = r+7
+        for q in range(4):
+            seq = [(r, r, r), (f, r, r), (r+12, f, r), (f, r+3 if c.endswith('m') else r+4, r)][q]
+            for i, m in enumerate(seq): s.note('vcspic', m, B+q+i*T, .28, (.92, .4, .6)[i], 'a')
+            s.note('cbspic', root(c, 28), B+q, .4, .85 if q in (0, 2) else .6, 'a'); s.note('cbspic', root(c, 28), B+q+2*T, .25, .5, 'a')
+            for i in range(3): s.hit('frame' if i == 0 else 'framem', B+q+i*T, ((.95, .7, .85, .7)[q], .2, .55)[i], 'a', pan=.15)
+            if q % 2: s.hit('darb', B+q+T, .5, 'a', pan=-.4); s.hit('darb2', B+q+2*T, .6, 'a', pan=-.4)
+        s.note('cb', root(c, 31), B, 4, .45, 'a'); s.hit('bd', B, .7, 'a'); s.hit('log', B+2+2*T, .5, 'a', pan=.4)
+        for q, i, v in ((0, 0, 1), (0, 2, .6), (1, 0, .7), (2, 0, .9), (2, 2, .6), (3, 0, .75), (3, 1, .5), (3, 2, .65)): s.hit('giant', B+q+i*T, v*(1 if b % 2 or q < 3 else .8), 'b')
+        for i in range(12): s.hit('tenl', B+i*T, (.75, .25, .45)[i % 3], 'b', pan=.3)
+        s.hit('anvil', B+1, .6, 'b'); s.hit('anvil', B+3, .8, 'b'); s.timp(root(c, 41), B, .9, 'b'); s.timp(root(c, 41), B+1+2*T, .6, 'b')
+        t = voice(c, 55, 70, 4)
+        for i in range(12): s.note('vaspic', t[(0, 1, 2, 3, 2, 1)[i % 6]], B+i*T, .26, (.8, .4, .5)[i % 3], 'b')
+        if sec in (0, 2):
+            for o in (0, 2*T, 2): lowbrass(s, [c], 'b', .5, .85 if o == 0 else .7, B+o, short=True)
+        else: lowbrass(s, [c], 'b', 4, .55, B, swell=(1, .55, .75))
+        if b % 8 == 7:
+            for i in range(6): s.hit('tomh', B+2+i*T, .55+.07*i, 'b', pan=-.5+i*.17); s.hit('giant', B+2+i*T, .5+.08*i, 'b')
+            shout(s, B+3, 'b', 1, 9); s.hit('swell2', B+4, .7, 'b')
+        if b % 8 == 0: s.hit('crash', B, .8, 'b'); boom(s, B, 'b', .8)
+        if sec == 2: shout(s, B+1, 'b', .8, 7); shout(s, B+3, 'b', .9, 7)
+    M = 'C4:2 G4:2 Ab4:1.667 G4:.333 F4:1 G4:1 Eb4:3 F4:1 G4:4 C5:3 Bb4:.667 Ab4:.333 G4:2 F4:1 Eb4:1 '
+    s.line('hn', 'C4:1.667! G4:.333 C5:2 -:4 C4:1.667! Eb4:.333 Ab4:2 Bb4:4 C4:1.667! G4:.333 C5:2 Bb4:4 Ab4:3 F4:1 G4:4', 0, 'c', .85); s.line('otb', 'C3:1.667! G3:.333 C4:2 -:4 C3:1.667! Eb3:.333 Ab3:2 Bb3:4 C3:1.667! G3:.333 C4:2 Bb3:4 Ab3:3 F3:1 G3:4', 0, 'c', .85)
+    chor(s, A, 'c', 4, .65, 0, 'oh', swell=(.5, 1, .8)); brass(s, M+'F4:2 Db4:1 Eb4:1 C4:4', 32, 'c', .92); chor(s, TC, 'c', 4, .85, 32); pad(s, TC, 'c', 4, .7, ('va', 'vn'), start=32)
+    for i in range(8):
+        B = 64+i*4; c = P[16+i]
+        for m in voice(c, 48, 67, 4): s.sing(m, B, .6, 1, 'ah', 'c', .8); s.sing(m, B+2*T, .9, 1, 'ah', 'c', .8); s.sing(m, B+2, 1.7, 1, 'oh', 'c', .7)
+        s.line('hn', f'{"C5" if i%2==0 else "Db5"}:.667! {"G4" if i%2==0 else "Ab4"}:1.333', B, 'c', .95)
+        tt = tones(c, 67, 86)
+        for j in range(12): s.note('vnspic', tt[(j*2) % len(tt)], B+j*T, .26, .45+.04*j, 'c')
+    brass(s, M+'F4:2 Eb4:1 D4:1 G4:4', 96, 'c', 1, trump=True); chor(s, TC2, 'c', 4, 1, 96, 'ah', True, .3); pad(s, TC2, 'c', 4, .85, ('va', 'vn'), start=96, top=82)
+    for b in (0, 32, 48, 64, 96, 112): s.hit('crash', b, .95, 'c')
+    for b in (32, 64, 96, 128): s.hit('swell2', b, .9, 'c'); s.timp(43, b-2, .8, 'c', roll=2)
+    s.hit('gong', 96, .8, 'c')
+    return s, dict(lufs=-15)
+
+def imperator():
+    """Champions, Rome and the emperor. A colossal 3/4 with the water organ that really played at the games, and full choir."""
+    s = Song(168, 3, 48, ('a', 'b', 'c'), 31)
+    A = ['Dm', 'Dm', 'Bb', 'Bb', 'Gm', 'Gm', 'A', 'A']; Bp = ['Dm', 'C', 'Bb', 'F', 'Gm', 'Dm', 'Eb', 'A']; F_ = ['Fm', 'Fm', 'Db', 'Eb', 'Fm', 'Ab', 'Gb', 'C']; P = A+Bp+F_+F_+Bp[:6]+['Eb', 'Eb']+['Dm', 'Bb', 'Gm', 'Eb', 'Dm', 'Gm', 'A', 'A']
+    for b, c in enumerate(P):
+        B = b*3; r = root(c, 36); f = r+7; e = 1/2; sec = b//8; cm = 3 if c.endswith('m') else 4
+        for i, m in enumerate((r, r+12, f, r+12, r+cm+12 if r < 41 else f, r+12) if b % 2 == 0 else (r, f, r+12, f, r+cm, f)): s.note('vcspic', m, B+i*e, .4, .92 if i in ((0, 3) if b % 2 else (0, 2, 4)) else .5, 'a')
+        s.note('cbspic', root(c, 28), B, .5, .9, 'a'); s.note('cbspic', root(c, 28), B+(1.5 if b % 2 else 2), .4, .65, 'a'); s.note('cb', root(c, 31), B, 3, .5, 'a')
+        for i in range(6): s.hit('frame' if i in ((0, 3) if b % 2 else (0, 2, 4)) else 'framem', B+i*e, (.95, .3, .6, .7, .6, .35)[i], 'a', pan=.15)
+        s.hit('bd', B, .8, 'a')
+        if b % 4 == 3: s.hit('darb', B+2, .6, 'a', pan=-.4); s.hit('darb', B+2.5, .7, 'a', pan=-.4)
+        for i, v in (((0, 1), (3, .75), (5, .6)) if b % 2 else ((0, 1), (2, .65), (4, .8))): s.hit('giant', B+i*e, v, 'b')
+        for i in range(6): s.hit('tenl', B+i*e, (.8, .25, .5, .6, .5, .35)[i], 'b', pan=.3); s.hit('tenl', B+i*e+.25, .18, 'b', pan=.3)
+        s.hit('anvil', B+(1.5 if b % 2 else 2), .7, 'b'); s.timp(root(c, 40), B, .95, 'b'); s.timp(root(c, 40), B+2, .6, 'b')
+        t = voice(c, 57, 74, 4)
+        for i in range(12): s.note('vaspic', t[(0, 1, 2, 3, 2, 1)[i % 6]], B+i*.25, .22, .75 if i % 4 == 0 else .4, 'b')
+        lowbrass(s, [c], 'b', 3, .7, B, swell=(1, .6, .7)) if b % 2 == 0 else lowbrass(s, [c], 'b', 1, .85, B, short=True)
+        if b % 8 == 7:
+            for i in range(6): s.hit('tomh', B+i*e, .5+.08*i, 'b', pan=-.5+i*.17); s.hit('giant', B+i*e, .5+.08*i, 'b')
+            s.hit('swell2', B+3, .8, 'b')
+        if b % 8 == 0: s.hit('crash', B, .85, 'b'); boom(s, B, 'b', .9)
+        for m in voice(c, 48, 72, 5): s.note('org', m, B, 3.02, .7, 'c')                                                    # hydraulis
+        s.note('pped', root(c, 26), B, 3.02, .7, 'c', g='org')
+    chor(s, A, 'c', 3, .8, 0, 'oh', swell=(.6, 1, .85)); s.line('hn', 'D4:3 E4:2 F4:1 F4:3 D4:3 Bb4:3 A4:2 G4:1 A4:6', 0, 'c', .9); s.line('otb', 'D3:3 E3:2 F3:1 F3:3 D3:3 Bb3:3 A3:2 G3:1 A3:6', 0, 'c', .9)
+    M = 'D4:2 A4:1 C5:2 G4:1 Bb4:2 A4:1 A4:3 G4:2 Bb4:1 A4:2 F4:1 G4:2 Eb4:1 E4:3'
+    brass(s, M, 24, 'c', .95); chor(s, Bp, 'c', 3, .9, 24, 'ah')
+    M2 = 'F4:2 C5:1 Eb5:2 C5:1 Db5:2 Ab4:1 Bb4:3 Ab4:2 C5:1 Eb5:2 C5:1 Bb4:2 Gb4:1 G4:3 '
+    s.line('vn', M2, 48, 'c', .85, tr=12); s.line('vn', M2, 48, 'c', .85); s.line('hn', M2, 48, 'c', .85); chor(s, F_, 'c', 3, .85, 48, 'ah')
+    brass(s, M2, 72, 'c', 1, trump=True, low=True); chor(s, F_, 'c', 3, 1, 72, 'ah', True, .4); pad(s, F_, 'c', 3, .85, ('va', 'vn'), start=72, top=84)
+    brass(s, 'D4:2 A4:1 C5:2 G4:1 Bb4:2 A4:1 C5:3 D5:3 A4:3 Bb4:6', 96, 'c', 1, trump=True); chor(s, P[32:40], 'c', 3, 1, 96, 'ah', True, .4); pad(s, P[32:40], 'c', 3, .85, ('va', 'vn'), start=96, top=82)
+    for i in range(8):
+        B = 120+i*3
+        for m in voice(P[40+i], 50, 72, 5): s.sing(m, B, 1.4, 1, 'ah', 'c', .8); s.sing(m, B+(1.5 if i % 2 else 2), .9, .9, 'ah', 'c', .8)
+        lowbrass(s, [P[40+i]], 'c', 1.4, 1, B); shout(s, B+2, 'c', .7, 7)
+    for b in range(0, 144, 12): s.hit('crash', b, .9 if b % 24 == 0 else .6, 'c')
+    for b in (24, 48, 72, 96, 120, 144): s.hit('swell2', b, .9, 'c'); s.timp(45 if b != 48 and b != 72 else 48, b-3, .8, 'c', roll=3)
+    s.hit('gong', 0, .8, 'c'); s.hit('gong', 72, .8, 'c')
+    return s, dict(lufs=-14.6)
+
+def bestiae():
+    """Beast hunts. Lopsided 5/4, almost all drums and breath, horns like hunting calls, no comfort anywhere."""
+    s = Song(144, 5, 24, ('a', 'b', 'c'), 41); e = .5
+    P = ['Em', 'Em', 'F', 'Em', 'Em', 'Em', 'Bb', 'F']*3
+    dg = raw('vcsl/Aerophones/Lip Aerophones/Didgeridoo/Didgeridoo1_Sus2_Main.wav')
+    for b, c in enumerate(P):
+        B = b*5; r = root(c, 28); sec = b//8
+        for i in (0, 3, 6, 8): s.hit('giant', B+i*e, .85 if i == 0 else .55, 'a'); s.note('cbspic', r, B+i*e, .4, .85 if i in (0, 6) else .6, 'a')
+        for i in range(10): s.hit('frame' if i in (0, 3, 6, 8) else 'framem', B+i*e, .8 if i in (0, 3, 6, 8) else .3, 'a', pan=.2); s.hit('darb' if i % 3 else 'darb2', B+i*e+.25, .2+.25*(i in (2, 5, 9)), 'a', pan=-.4)
+        s.hit('log', B+2, .55, 'a', pan=-.3); s.hit('logh', B+4.5, .5, 'a', pan=.4)
+        if b % 4 == 0: a = xloop(dg, int(20*s.bt*SR), int(1*SR), int(min(len(dg)/SR-.3, 5)*SR), int(.5*SR)); t = np.arange(len(a))/len(a); s.add('drone', shift(a, 1)*(np.clip(t*12, 0, 1)*np.clip((1-t)*12, 0, 1))[:, None], B, 'a', .5); s.note('cb', 28, B, 20, .5, 'a', g='drone')
+        for i in range(10):
+            s.note('vcspic', (40, 40, 41, 40, 40, 43, 40, 41, 40, 46)[i]+(1 if c == 'F' else 0), B+i*e, .3, .9 if i in (0, 3, 6, 8) else .5, 'b')
+            s.hit('tenl', B+i*e, .8 if i in (0, 3, 6, 8) else .35, 'b', pan=.3); s.hit('gstick', B+i*e+.25, .3, 'b', pan=-.3)
+        for i in (0, 3, 6): s.note('tust', r+12, B+i*e, .4, .85, 'b'); s.note('tbst', r+13 if i == 3 else r+12, B+i*e, .4, .85, 'b')
+        s.hit('brake', B+3, .6, 'b'); s.timp(40, B, .9, 'b'); s.timp(41 if b % 2 else 46, B+3, .7, 'b')
+        for m in (64, 65): s.note('vatrem', m if b % 2 == 0 else m+1, B, 5, .5, 'b', swell=(.3, 1))
+        if b % 4 == 3:
+            for i in range(8): s.hit('giant', B+3+i*.25, .45+.07*i, 'b'); s.hit('tomh', B+3+i*.25, .5+.06*i, 'b', pan=.4-i*.1)
+            s.hit('swell2', B+5, .7, 'b')
+        if b % 8 == 0: boom(s, B, 'b', 1); s.hit('crash', B, .7, 'b')
+        if b % 2 == 0: s.line('hn', 'E4:1! B4:3 -:1' if b % 4 == 0 else 'E4:1! Bb4:3 -:1', B, 'c', .95); s.line('otb', 'E3:1! B3:3 -:1' if b % 4 == 0 else 'E3:1! Bb3:3 -:1', B, 'c', .9)
+        else:
+            for m in (40, 47, 52, 53): s.sing(m, B, 2.6, 1, 'oh', 'c', .7)
+            shout(s, B+3, 'c', 1, 9); lowbrass(s, ['E5' if c == 'Em' else 'F5'], 'c', 2, 1, B+3)
+        for m in (76, 77, 82): s.note('vntrem', m, B, 5, .7, 'c', swell=(.35, 1, .5) if b % 2 == 0 else (.6, .3, 1))
+    for b in (0, 40, 80): s.hit('crash', b, .95, 'c'); s.hit('gong', b, .7, 'c'); s.hit('swell4', b, .8, 'c')
+    return s, dict(lufs=-15.2)
+
+def sine():
+    """The title. A reed pipe over a drone and a lyre; then horns; then everyone."""
+    s = Song(76, 4, 28, ('a',), 51)
+    P = ['Dm', 'Dm', 'Dm', 'Dm']+THC+THC2+THC
+    for b, c in enumerate(P):
+        B = b*4; r = root(c, 50); t = [r, r+7, r+12, r+(15 if c.endswith('m') else 16), r+19, r+12, r+7, r+12]
+        for i, m in enumerate(t): s.note('lute', min(80, m), B+i*.5, .9, .7 if i == 0 else .45); s.note('harp', min(84, m), B+i*.5, 1.2, .5 if i in (0, 4) else .3)
+        s.note('cb', root(c, 31), B, 4.05, .5, g='drone'); s.note('vcs', root(c, 38), B, 4.05, .45, swell=(.7, 1, .8))
+        big = b >= 12; huge = b >= 20
+        s.hit('frame', B, .7); s.hit('framem', B+1.5, .4); s.hit('framem', B+2, .5); s.hit('framem', B+3.5, .35)
+        if b >= 4: s.hit('bd', B, .6)
+        if big:
+            s.hit('giant', B, .85); s.hit('giant', B+2.5, .5); s.hit('giant', B+3, .6); s.timp(root(c, 40), B, .7)
+            for i in range(8): s.note('vcspic', root(c, 38)+(0, 0, 7, 0, 12, 0, 7, 0)[i], B+i*.5, .4, .7 if i % 2 == 0 else .45)
+        if huge:
+            for i in range(16): s.hit('tenl', B+i/4, .7 if i in (0, 3, 6, 8, 11, 14) else .22, pan=.3); s.note('vaspic', voice(c, 55, 70, 4)[(0, 1, 2, 1, 3, 1, 2, 1)[i % 8]], B+i/4, .2, .6 if i % 4 == 0 else .35)
+            s.hit('anvil', B+3, .5); lowbrass(s, [c], 'a', 4, .7, B, swell=(1, .6, .8))
+    s.line('ob', TH+END1, 16, vel=.75, leg=1.04, hum=.014); s.line('bn', 'D3:4 D3:4 C3:4 C3:4 D3:4 C3:4 Bb2:4 D3:4', 16, vel=.5)
+    brass(s, TH+END2, 48, 'a', .7, low=False); pad(s, THC2, 'a', 4, .6, ('vcs', 'va', 'vn'), start=48, swell=(.7, 1, .85)); chor(s, THC2, 'a', 4, .6, 48, 'oh'); s.line('vcs', 'A3:4 Bb3:4 C4:4 E4:4 F4:4 F4:2 E4:2 D4:4 C#4:4', 48, vel=.65)
+    brass(s, TH+END1, 80, 'a', 1, trump=True); pad(s, THC, 'a', 4, .85, ('va', 'vn'), start=80, top=82); chor(s, THC, 'a', 4, 1, 80, 'ah', True, .2)
+    for b in (48, 80): s.hit('swell4', b, .8); s.hit('crash', b, .8); s.timp(45, b-2, .7, roll=2); boom(s, b, 'a', .8)
+    s.hit('gong', 80, .7); s.hit('crash', 96, .8)
+    return s, dict(lufs=-17, t60=2.9, trim=dict(ob=3.5, lute=1.5))
+
+def ludus():
+    """The school, between fights. Two pipes and a lyre over hand drums and warm strings: training, dust, evening light."""
+    s = Song(88, 4, 24, ('a',), 61)
+    P = ['Dm', 'C', 'Dm', 'Am', 'Bb', 'C', 'Gm', 'Dm']+['F', 'C', 'Gm', 'Dm', 'Bb', 'F', 'Eb', 'A']+['Dm', 'Gm', 'F', 'Am', 'Bb', 'F', 'Gm', 'Dm']
+    for b, c in enumerate(P):
+        B = b*4; r = root(c, 50); th = r+(15 if c.endswith('m') else 16)
+        for o, m, v in ((0, r, .75), (.75, r+7, .5), (1.5, r+12, .6), (2, th, .5), (2.5, r+7, .45), (3, r+12, .6), (3.5, r+7, .45)): s.note('lute', min(81, m), B+o, .9, v); (b % 2 and s.note('harp', min(88, m+12), B+o, 1.4, v*.6))
+        s.note('cbpiz', root(c, 31), B, 1, .7); s.note('cbpiz', root(c, 31), B+1.5, .5, .5); s.note('cbpiz', root(c, 31)+7, B+2.5, .8, .55); s.note('vcs', root(c, 38), B, 4.05, .4)
+        for o, v, k in ((0, .85, 'frame'), (.75, .4, 'framem'), (1.5, .6, 'frame'), (2, .45, 'framem'), (2.5, .7, 'frame'), (3, .4, 'framem'), (3.5, .5, 'framem')): s.hit(k, B+o, v, pan=.15)
+        for o in (.5, 1.25, 2.25, 3.25, 3.75): s.hit('darb', B+o, .3, pan=-.35)
+        s.hit('tamb', B+1, .25, pan=-.2); s.hit('tamb', B+3, .35, pan=-.2)
+        if b >= 8: s.hit('bd', B, .55); s.hit('bd', B+2.5, .4)
+        if b % 8 == 7: s.hit('fcym', B+3, .4)
+    A = 'A4:1.5 G4:.5 F4:1 E4:1 G4:1.5 E4:.5 C4:2 D4:1.5 F4:.5 A4:1 D5:1 C5:3 A4:1 Bb4:1.5 A4:.5 G4:1 F4:1 G4:1.5 A4:.5 E4:2 G4:1 F4:.5 E4:.5 Bb3:1 C4:1 D4:4'
+    s.line('ob', A, 0, vel=.7, leg=1.03, hum=.014); s.line('bn', 'D3:4 C3:4 D3:4 A2:4 Bb2:4 C3:4 G2:4 D3:4', 0, vel=.45)
+    s.line('fl', 'C5:2 A4:2 G4:3 E4:1 D4:1 G4:1 Bb4:2 A4:4 D5:2 Bb4:2 C5:2 A4:2 G4:2 Bb4:2 A4:4', 32, vel=.7, leg=1.03); s.line('vcs', 'C4:2 A3:2 G3:4 G3:2 Bb3:2 A3:4 D4:2 Bb3:2 C4:2 A3:2 G3:2 Bb3:2 A3:4', 32, vel=.6); pad(s, P[8:16], 'a', 4, .42, ('va', 'vn'), start=32, swell=(.6, 1, .7), top=74)
+    s.line('ob', TH+'G4:2 E4:1 C4:1 D4:4', 64, vel=.7, leg=1.03, hum=.014); s.line('hn', TH+'G4:2 E4:1 C4:1 D4:4', 64, vel=.4, tr=-12); pad(s, P[16:], 'a', 4, .42, ('va', 'vn'), start=64, swell=(.6, 1, .7), top=74)
+    return s, dict(lufs=-19, t60=2.0, trim=dict(metal=-4, ob=1.5))
+
+def via():
+    """The road. The theme turned to the open air in 6/8, rolling strings and distant horns."""
+    s = Song(100, 2, 40, ('a',), 71); T = 1/3
+    P = ['D', 'D', 'C', 'G', 'D', 'D', 'C', 'A5']+['D', 'G', 'D', 'A', 'G', 'D', 'C', 'D']*2+['Bm', 'G', 'D', 'A', 'Bm', 'G', 'C', 'C']+['D', 'G', 'D', 'A', 'G', 'D', 'C', 'D']
+    for b, c in enumerate(P):
+        B = b*2; r = root(c, 45); th = 3 if c.endswith('m') else 4 if not c.endswith('5') else 7
+        for i, m in enumerate((r, r+7, r+12, r+12+th, r+12, r+7)): s.note('vaspic' if m > 54 else 'vcspic', m, B+i*T, .3, .75 if i in (0, 3) else .42); s.note('harp', m+12, B+i*T, 1, .6 if i == 0 else .35)
+        s.note('cb', root(c, 31), B, 2.02, .5); s.note('cbpiz', root(c, 31), B, .8, .8); s.note('cbpiz', root(c, 31), B+1+2*T, .4, .5); s.note('vcs', root(c, 43), B, 2.02, .4)
+        for i, v in ((0, .85), (2, .4), (3, .6), (5, .5)): s.hit('frame' if i in (0, 3) else 'framem', B+i*T, v, pan=.15)
+        for i in range(6): s.hit('tambs' if i % 3 else 'tamb', B+i*T, .3 if i % 3 == 0 else .15, pan=-.25)
+        if 8 <= b: s.hit('bd', B, .6); s.hit('bd', B+1+2*T, .35)
+        if b >= 24: s.hit('giant', B, .55); (b % 2 and s.hit('giant', B+1, .4))
+        if b % 8 == 7: s.hit('swell2', B+2, .55)
+    M = 'D4:1 A4:1 B4:.667 A4:.333 G4:.5 A4:.5 F#4:1.667 G4:.333 A4:2 D5:1.333 C5:.333 B4:.333 A4:1 F#4:1 G4:1 E4:1 D4:2 '
+    s.line('hn', 'D4:.667 A4:.333 D5:1 -:2 G4:.667 E4:.333 C4:1 D4:2 D4:.667 A4:.333 D5:1 -:2 E4:1 G4:1 A4:2', 0, vel=.6)
+    s.line('hn', M, 16, vel=.65); pad(s, P[8:16], 'a', 2, .4, ('va',), start=16)
+    s.line('ob', M, 32, vel=.65, tr=0); s.line('vn', M, 32, vel=.6, tr=12); pad(s, P[16:24], 'a', 2, .5, ('va', 'vn'), start=32)
+    s.line('vn', 'F#5:2 G5:1 D5:1 F#5:1 D5:1 E5:2 F#5:2 G5:1 B4:1 C5:4', 48, vel=.7); s.line('vcs', 'B3:2 B3:2 A3:2 C#4:2 D4:2 B3:2 C4:4', 48, vel=.6); chor(s, P[24:32], 'a', 2, .55, 48, 'oh')
+    brass(s, M, 64, 'a', .85, trump=True); pad(s, P[32:40], 'a', 2, .7, ('va', 'vn'), start=64, top=82); chor(s, P[32:40], 'a', 2, .7, 64, 'ah')
+    s.hit('crash', 64, .7); s.timp(38, 64, .8); s.timp(45, 63, .7, roll=1)
+    return s, dict(lufs=-18, t60=2.4, trim=dict(metal=-7))
+
+def judicium():
+    """Mercy or death: the arena holds its breath. A heartbeat, a held roll, men humming."""
+    s = Song(60, 4, 6, ('a',), 81)
+    for b in range(6):
+        B = b*4; c = ('Dm', 'Dm', 'Eb', 'Eb', 'Dm', 'A')[b]
+        for o in range(4): s.hit('giant', B+o, .75, hum=.002); s.hit('giant', B+o+.3, .45, hum=.002)
+        s.note('cb', root(c, 28 if c != 'A' else 33), B, 4.05, .6, g='drone'); s.note('cbtrem', 38 if c != 'Eb' else 39, B, 4.1, .5, swell=(.6, 1, .7))
+        for m in voice(c, 62, 76, 3): s.note('vatrem' if m < 70 else 'vntrem', m, B, 4.1, .45, swell=(.4, 1, .5))
+        for m in voice(c, 45, 58, 3): s.sing(m, B, 3.9, .7, 'mm', swell=(.5, 1, .6))
+        s.timp(38, B, .5, roll=4, swell=(.35, .55, .35))
+        if b % 2 == 0: s.hit('bow', B+1, .35)
+    s.line('hn', '-:8 D4:3 Eb4:5 -:4 A3:4', 0, vel=.35)
+    return s, dict(lufs=-19, t60=3.0)
+
+# --- one-shot pieces
+def pompa():
+    """The gates open: war horns in open fifths, the way a cornu sounds, and drums."""
+    s = Song(100, 4, 3, ('a',), 91, tail=3.2)
+    for k, tr in (('hn', 0), ('otb', -12), ('tp', 0)): s.line(k, 'D4:.75! D4:.25 A4:1! D4:.75! D4:.25 A4:1! D5:3! C5:.5 A4:.5 D5:4!', 0, vel=.95 if k != 'tp' else .7, tr=tr)
+    s.line('hn', 'A3:.75! A3:.25 D4:1! A3:.75! A3:.25 D4:1! A4:3! G4:.5 E4:.5 A4:4!', 0, vel=.9); lowbrass(s, ['D5', 'D5', 'D5'], 'a', 4, .85)
+    for b, v in ((0, 1), (.75, .6), (1, .9), (2, 1), (2.75, .6), (3, .9), (4, 1), (5, .6), (5.5, .7), (6, .8), (6.5, .8), (7, .85), (7.25, .8), (7.5, .9), (7.75, .95), (8, 1)): s.hit('giant', b, v); s.hit('gstick', b, v*.7); (v == 1 and s.timp(38, b, 1))
+    for m in (50, 57, 62, 69): s.sing(m, 4, 4, .9, 'ah', hard=.4); s.sing(m, 8, 4, 1, 'ah', hard=.5)
+    s.timp(38, 5, .8, roll=3); s.hit('swell2', 8, .9); s.hit('crash', 8, 1); s.hit('gong', 8, .8); boom(s, 8, 'a', 1.2); boom(s, 0, 'a', .8); shout(s, 8, 'a', 1, 10)
+    return s, dict(lufs=-14)
+def signum():
+    """A short horn call for an announcement."""
+    s = Song(104, 4, 1, ('a',), 92, tail=2.4)
+    s.line('hn', 'D4:.75! A4:.25 D5:2!', 0, vel=.95); s.line('hn', 'A3:.75! D4:.25 A4:2!', 0, vel=.9); s.line('otb', 'D3:.75! A3:.25 D4:2!', 0, vel=.9); s.timp(38, 0, .9); s.timp(45, .75, .6); s.timp(38, 1, 1); s.hit('giant', 0, .9); s.hit('giant', 1, 1); s.hit('crash', 1, .5); s.note('tu', 38, 1, 2, .7)
+    return s, dict(lufs=-15)
+def victoria():
+    """You won. The theme's first phrase, in the major at last."""
+    s = Song(96, 4, 4, ('a',), 93, tail=3.5)
+    M = 'D4:1.5! A4:.5 D5:2! B4:1.5 A4:.5 G4:1 A4:1 F#4:1 G4:1 A4:1 C5:1 D5:4!'; C_ = ['D', 'G', 'D', 'D']
+    brass(s, M, 0, 'a', 1, trump=True); s.line('vn', M, 0, vel=.85, tr=12); s.line('hn', 'A3:1.5 D4:.5 F#4:2 G4:1.5 E4:.5 D4:1 E4:1 D4:1 E4:1 F#4:1 G4:1 A4:4', 0, vel=.9)
+    lowbrass(s, ['D', 'G'], 'a', 4, .85); lowbrass(s, ['Bb', 'C'], 'a', 2, .9, 8); lowbrass(s, ['D'], 'a', 4, 1, 12); pad(s, C_[:2], 'a', 4, .8, ('va', 'vn')); pad(s, ['Bb', 'C'], 'a', 2, .85, ('va', 'vn'), start=8); pad(s, ['D'], 'a', 4, .95, ('vcs', 'va', 'vn'), start=12, top=86)
+    chor(s, C_[:2], 'a', 4, .9, 0, 'ah', True, .3); chor(s, ['Bb', 'C'], 'a', 2, .95, 8, 'ah', True, .3); chor(s, ['D'], 'a', 4, 1, 12, 'ah', True, .4)
+    for b in (0, 4, 8, 10, 12): s.hit('giant', b, 1); s.timp({8: 46, 10: 48}.get(b, 38), b, .95); s.hit('crash', b, .9 if b in (0, 12) else .6)
+    for i in range(16): s.hit('tenl', i, .7); s.hit('tenl', i+.5, .4); s.hit('tenl', i+.75, .45); s.hit('tamb', i+.5, .5)
+    s.timp(45, 11, .9, roll=1); s.hit('swell2', 12, .9); boom(s, 0, 'a'); boom(s, 12, 'a', 1.2); s.hit('gong', 12, .8); s.timp(38, 12.3, .8, roll=3, swell=(1, .4))
+    return s, dict(lufs=-14)
+def clades():
+    """You fell. One cello remembers the theme."""
+    s = Song(63, 4, 3, ('a',), 94, tail=4)
+    s.line('vcs', 'D3:1.5 A3:1.5 Bb3:.75 A3:.25 F3:1.5 E3:.5 D3:5', .5, vel=.8, leg=1.05); s.line('cb', 'D2:4 Bb1:3 D2:5', .5, vel=.6)
+    for i, c in enumerate(['Dm', 'Gm', 'Dm']):
+        for m in voice(c, 45, 62, 4): s.sing(m, .5+i*4*.9, 3.7, .6, 'oh' if i < 2 else 'mm', swell=(.4, 1, .5))
+    s.hit('gong', 0, .75); s.hit('giant', 0, .9); boom(s, 0, 'a', 1.1, d=2.4); s.hit('giant', 7, .5); s.hit('giant', 7.4, .3); s.hit('giant', 10, .4); s.timp(38, 0, .8)
+    return s, dict(lufs=-17.5, t60=3.2)
+def mors():
+    """The killing blow."""
+    s = Song(60, 4, 1, ('a',), 95, tail=2.5)
+    for m in (38, 45, 50, 51, 57, 62): s.sing(m, 0, 1.6, 1, 'ah', hard=1., nv=12)
+    for m in (38, 50): s.note('tb' if m > 40 else 'tu', m, 0, 2, 1, hum=0); s.note('otb', 57, 0, 2, 1, hum=0); s.note('hn', 51, 0, 2, 1, hum=0); s.note('hn', 62, 0, 2, 1, hum=0)
+    s.hit('giant', 0, 1, hum=0); s.hit('bd', 0, 1, hum=0); s.hit('gong', 0, .9, hum=0); s.hit('crash', 0, .8, hum=0); s.hit('anvil', 0, .8, hum=0); s.timp(38, 0, 1); boom(s, 0, 'a', 1.8, (95, 30), 2.8)
+    return s, dict(lufs=-13.5, t60=3)
+def libertas():
+    """The wooden sword: freedom. The whole theme in the major."""
+    s = Song(84, 4, 17, ('a',), 96, tail=4)
+    M = 'D4:2 A4:2 B4:1.5 A4:.5 G4:1 A4:1 F#4:3 G4:1 A4:4 D5:3 C#5:.5 B4:.5 A4:2 G4:1 F#4:1 '; C1 = ['D', 'G', 'D', 'A', 'G', 'D', 'Em', 'A']; C2 = ['D', 'G', 'D', 'A', 'Bb', 'F', 'C', 'D', 'D']
+    for b, c in enumerate(C1+C2):
+        B = b*4; r = root(c, 50); th = 3 if c.endswith('m') else 4
+        for i, m in enumerate((r, r+7, r+12, r+12+th, r+19, r+12+th, r+12, r+7)): s.note('harp', min(88, m), B+i*.5, 1.5, .6 if i == 0 else .4)
+        s.note('cb', root(c, 31), B, 4.05, .55); s.hit('bd', B, .6)
+        if b >= 8: s.hit('giant', B, .9); s.hit('giant', B+2.5, .5); s.hit('giant', B+3, .65); s.timp(root(c, 40), B, .85); [s.hit('tenl', B+i/4, .6 if i in (0, 3, 6, 8, 11, 14) else .2, pan=.3) for i in range(16)]; lowbrass(s, [c], 'a', 4, .8, B, swell=(1, .7, .9))
+    s.line('ob', M+'G4:2 E4:1 F#4:1 E4:4', 0, vel=.7, leg=1.04); pad(s, C1, 'a', 4, .5, start=0, swell=(.6, 1, .8)); s.line('hn', 'D4:4 D4:4 A3:4 C#4:4 B3:4 A3:4 B3:4 C#4:4', 0, vel=.45)
+    E_ = 'D4:2 A4:2 B4:1.5 A4:.5 G4:1 A4:1 F#4:3 G4:1 A4:4 D5:3 C5:.5 Bb4:.5 A4:2 G4:1 F4:1 G4:2 E4:1 C5:1 D5:8'
+    brass(s, E_, 32, 'a', 1, trump=True); s.line('vn', E_, 32, vel=.85, tr=12); pad(s, C2, 'a', 4, .8, ('va', 'vn'), start=32, top=84); chor(s, C2, 'a', 4, 1, 32, 'ah', True, .2)
+    for b in (32, 48, 60): s.hit('swell4' if b == 32 else 'swell2', b, .9); s.hit('crash', b, .95); boom(s, b, 'a')
+    s.timp(45, 30, .8, roll=2); s.timp(38, 60, .9, roll=6, swell=(.6, 1, .3)); s.hit('gong', 60, .8)
+    return s, dict(lufs=-15.5, t60=2.9)
+PIECES = dict(harena=harena, ferrum=ferrum, imperator=imperator, bestiae=bestiae, sine=sine, ludus=ludus, via=via, judicium=judicium, pompa=pompa, signum=signum, victoria=victoria, clades=clades, mors=mors, libertas=libertas)
+if __name__ == '__main__':
+    import time; n, out = sys.argv[1], sys.argv[2]; t0 = time.time(); s, o = PIECES[n](); t1 = time.time(); r = s.render(report=n, **o); full = sum(r.values())
+    if not s.loop: f = np.abs(full).max(1); e = np.nonzero(nd.maximum_filter1d(f, 4800) > .0012)[0][-1]; r = {q: z[:e]*np.clip((e-np.arange(e))/(.4*SR), 0, 1)[:, None] for q, z in r.items()}
+    for q, z in r.items(): k = save(f'{out}/{n}{"-"+q if len(r) > 1 else ""}.mp3', z, s.loop, 3 if q in ('a', 'b') and len(r) > 1 else 2); print(f'  {n}-{q} {k/1e6:.2f} MB')
+    if os.environ.get('FULL'): save(f'{os.environ["FULL"]}/{n}.mp3', full, False, 2)
+    print(f'{n}: written in {t1-t0:.0f}s, mixed in {time.time()-t1:.0f}s; loop {s.n} samples')
