@@ -2,6 +2,31 @@
 
 A gladiator fighting game set in AD 79 to 80. One fighter, eight classes, ten arenas.
 
+[![Two bouts from the game: click to play](docs/fight.gif)](https://claude.ai/artifact/QgDqi675ESvsnSrRixpLPm)
+
+## [Play it in your browser](https://claude.ai/artifact/QgDqi675ESvsnSrRixpLPm)
+
+The link opens only for the owner's claude.ai account until the page is shared from its Share menu.
+
+| The school | The tour map |
+| --- | --- |
+| ![Choosing a class at the school](docs/school.jpg) | ![The map at Alexandria, with the list of opponents](docs/map.jpg) |
+
+## Controls
+
+| Action | Keyboard and mouse | Gamepad |
+| --- | --- | --- |
+| Move | WASD | Left stick |
+| Light / heavy attack | Left / right click | X / Y |
+| Block (tap late to parry) | Shift | LB |
+| Dodge | Space | A |
+| Skill / special / signature | E / R / F | B / RB / RT |
+| Taunt | Q | D-pad |
+
+Touch controls appear on phones and tablets.
+
+## Run it yourself
+
 Serve this folder over HTTP and open `index.html`:
 
 ```bash
