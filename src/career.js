@@ -28,6 +28,22 @@ export function cast(show, city, diff, lvl) { // fighters for a special show
   const c = { ...city, lvl: lvl || city.lvl }, sk = clamp([.05, .2, .38, .55][diff] + c.lvl * .05, .05, .95); const L = 1 + (c.lvl - 1) * .10, D = 1 + (c.lvl - 1) * .042; if (show.kind === 'hunt') { const n = show.beasts.length, w = show.waves ? .62 : show.scale || (n > 1 ? .6 : 1); return { foes: show.beasts.map(b => ({ beast: b, name: SPECIES[b].name, skill: sk, hpMul: [1.3, 1.9, 2.2, 2.5][diff] * L * w, dmgMul: [.62, .92, 1.15, 1.35][diff] * D * (w < 1 ? .85 : 1) })), allies: [], waves: !!show.waves }; }
   const [h, d] = HALF[show.kind], mk = ([n, k], i) => { const f = foeSpec({ name: n, cls: k, w: 6 + c.lvl * 2, l: 3 }, c, diff); f.fighter.hpMul *= h; f.fighter.dmgMul *= d; return { ...f.fighter, skill: f.skill }; }; const allies = []; if (show.kind === 'team') { const fr = friend(), f = foeSpec({ name: fr?.n || 'Felix', cls: fr?.c || 'provocator', w: 8, l: 3 }, c, 1); allies.push({ ...f.fighter, skill: clamp(f.skill + .1), dmgMul: f.fighter.dmgMul * .9 }); } return { foes: show.foes.map(mk), allies, waves: show.kind === 'waves' };
 }
+// what each city's champion leaves behind: wear one weapon, one piece of armour and one charm at a time
+export const PRIZES = {
+  capua: { n: 'Oceanus\'s sword', by: 'Oceanus', slot: 'weapon', d: 'Heavy attacks hit 15% harder.', fx: { heavy: .15 } },
+  pompeii: { n: 'Celadus\'s garland', by: 'Celadus', slot: 'charm', d: 'The crowd bar fills 20% faster.', fx: { fav: .20 } },
+  verona: { n: 'Invictus\'s net cord', by: 'Invictus', slot: 'charm', d: 'Once per fight, a hit that would beat you leaves you standing.', fx: { save: .18 } },
+  lugdunum: { n: 'Blade of the Three Gauls', by: 'Epona\'s Son', slot: 'weapon', d: 'One hit in three on bare skin leaves him bleeding.', fx: { bleed: .34 } },
+  londinium: { n: 'Mordax\'s scales', by: 'Mordax', slot: 'armour', d: 'You lose 8% less health from every hit.', fx: { less: .08 } },
+  emerita: { n: 'Ferox\'s helmet', by: 'Ferox', slot: 'armour', d: 'Head hits hurt 25% less and your helmet lasts twice as long.', fx: { head: .25 } },
+  leptis: { n: 'Mavortius\'s shield rim', by: 'Mavortius', slot: 'armour', d: 'Guarding costs 25% less stamina.', fx: { block: .25 } },
+  alexandria: { n: 'Steel of the Pharos', by: 'Ptolemaeus', slot: 'weapon', d: 'Hits after a parry or a clean dodge are 20% stronger.', fx: { counter: .20 } },
+  ephesus: { n: 'Euxenius\'s ankle bells', by: 'Euxenius', slot: 'charm', d: 'Dodging costs 40% less stamina.', fx: { dodge: .40 } },
+  roma: { n: 'The golden sword of Verus', by: 'Verus', slot: 'weapon', d: 'Every hit is 8% harder.', fx: { dmg: .08 } },
+};
+export const SLOTS = { weapon: 'Weapon', armour: 'Armour', charm: 'Charm' };
+export const prizeWon = id => { const c = TOUR.find(t => t.id === id); return !!c && (S.beat[id] || 0) >= c.foes.length; };
+export const prizeFx = (s = S) => { const o = {}; for (const k in SLOTS) { const p = PRIZES[s.prize?.[k]]; if (p && p.slot === k) Object.assign(o, p.fx); } return o; };
 export const trophies = () => TOUR.map(c => c.id).filter(id => S.shows[id]).map(id => SHOWS[id].trophy);
 export const perk = k => trophies().reduce((a, t) => a + (t[1] === k ? t[2] : 0), 0);
 export const PERK = { hp: 'health', dmg: 'damage', spd: 'speed', fav: 'crowd bar speed' };

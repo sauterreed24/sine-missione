@@ -14,7 +14,7 @@ The link opens only for the owner's claude.ai account until the page is shared f
 
 | A hunt at Leptis Magna | |
 | --- | --- |
-| ![A murmillo facing a lion in the arena](docs/hunt.jpg) | **What is in it**<br>40 opponents and 10 special shows across ten cities: group fights, three in a row, and hunts against a leopard, a bear and a lion.<br>Eight classes you can switch between, each with its own mastery.<br>Side bets, school events, returning rivals, forging, training and trophies.<br>Four difficulty levels, a practice lesson and an endless mode. |
+| ![A murmillo facing a lion in the arena](docs/hunt.jpg) | **What is in it**<br>40 opponents and 10 special shows across ten cities: group fights, three in a row, and hunts against a leopard, a bear and a lion.<br>Eight classes you can switch between, each with its own mastery.<br>Side bets, school events, returning rivals, forging, training and trophies.<br>Ten champions, each with a named weapon, piece of armour or charm to win and use.<br>Four kinds of execution, with blood you can turn down or off in Options.<br>Four difficulty levels, a practice lesson and an endless mode. |
 
 ## Controls
 
@@ -37,6 +37,8 @@ The number pad works too: 4 quick, 8 heavy, 5 guard, 0 dodge, 6 skill, 9 special
 Watch the ring over your opponent. Gold: guard as it closes. Red: dodge, it goes through a guard. Green: hit back now.
 
 When blades lock, hammer J. If your weapon is knocked away, run over it to pick it up.
+
+Space skips the entrance, and the ending once the verdict is in.
 
 In menus: WASD or arrows to move, Enter to choose, Q and E to switch tabs, Esc to go back.
 
