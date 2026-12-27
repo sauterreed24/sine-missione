@@ -177,11 +177,11 @@ def crowd():
     def ch(r, i):
         if r.random() < .8: a = Y[r.integers(len(Y))]; return shift(np.stack([a, a], 1), r.uniform(1.0, 1.6))[:, 0], abs(r.normal(.05, .7))
         d = r.uniform(.7, 2.2); w = r.random() < .3; return throat(r, fr(r)*r.uniform(1.4, 2.1), [(0, 'u' if w else 'e', 0, .7 if w else .9), (.12, 'u' if w else 'a', 1, 1.0), (d*.6, 'u' if w else r.choice(['a', 'e']), .9, 1.35 if w else 1.06), (d, 'u' if w else 'a', 0, 1.5 if w else .8)], d, .35, .5), abs(r.normal(.05, .35))
-    put('cheer', [finc(shp(stands('cheer', 3.4, ch, 170, ((mob((1.3, 1.12, 1.45, 1.2, 1.0), 5.6, 1+4.7*i), 11), (real(AP, 3+7*i, 5.2), 1), (stands('w', 3, whis, 7, (), 1.6, -4, 80+i), -7)), seed=10+i), 1, [(0, .0), (.10, .85), (.45, 1), (2.2, .75), (4.2, .3), (5.6, 0)])) for i in range(4)])
+    put('cheer', [finc(shp(stands('cheer', 3.4, ch, 170, ((mob((1.0, 1.13), 5.6, 1+4.7*i), 7), (real(AP, 3+7*i, 5.2), 4), (stands('w', 3, whis, 7, (), 1.6, -4, 80+i), -7)), seed=10+i), 1, [(0, .0), (.10, .85), (.45, 1), (2.2, .75), (4.2, .3), (5.6, 0)])) for i in range(4)])
     def oo(r, i): d = r.uniform(.7, 1.5); f = fr(r); return throat(r, f, [(0, 'u', 0, 1.0), (.10, 'o', 1, 1.22), (d*.5, 'o', .9, 1.05), (d, 'u', 0, .72)], d, .25, .5), abs(r.normal(.04, .09))
-    put('ooh', [finc(shp(stands('ooh', 1.7, oo, 150, ((vowel(mob((1.0, 1.15, .88, 1.3), 3.9, 2+5*i), 'o'), 2), (mob((1.1, 1.3, 1.45), 3.9, 9+4*i), 0)), seed=30+i), 1, [(0, 0), (.07, 1), (.8, .9), (1.7, .45), (3.9, 0)]), soft=1.3) for i in range(4)])
+    put('ooh', [finc(shp(stands('ooh', 1.7, oo, 150, ((vowel(mob((1.0, 1.12), 3.9, 2+5*i), 'o'), 1), (mob((1.0, 1.1), 3.9, 9+4*i), 2)), seed=30+i), 1, [(0, 0), (.07, 1), (.8, .9), (1.7, .45), (3.9, 0)]), soft=1.3) for i in range(4)])
     def bo(r, i): d = r.uniform(1.1, 2.1); f = fr(r)*.95; return throat(r, f, [(0, 'u', 0, .95), (.09, 'u', 1, 1.05), (d*.7, 'u', .9, .97), (d, 'u', 0, .8)], d, .35, .35), abs(r.normal(.1, .35))
-    put('boo', [finc(shp(stands('boo', 2.6, bo, 150, ((vowel(mob((.9, 1.0, .8, 1.15), 4.8, 4+6*i), 'u'), 1), (mob((1.0, 1.15, 1.3), 4.8, 11+3*i), 1)), seed=40+i), 1, [(0, 0), (.15, 1), (1.8, .9), (3, .4), (4.8, 0)]), soft=1.3) for i in range(2)])
+    put('boo', [finc(shp(stands('boo', 2.6, bo, 150, ((vowel(mob((.95, 1.05), 4.8, 4+6*i), 'u'), 1), (mob((1.0, 1.08), 4.8, 11+3*i), 3)), seed=40+i), 1, [(0, 0), (.15, 1), (1.8, .9), (3, .4), (4.8, 0)]), soft=1.3) for i in range(2)])
     def said(syl):   # everyone shouts the word together, syllable by syllable
         def fn(r, i):
             f = fr(r); j = r.normal(.05, .034); pts = [(0, syl[0][1], 0, 1)]; end = 0; ks = []
@@ -207,8 +207,8 @@ def beds():
     def yl(r, i): a = Y[r.integers(len(Y))]; return shift(np.stack([a, a], 1), r.uniform(.95, 1.4))[:, 0], r.uniform(0, D)
     far = lambda a, hi: np.stack([flt(a[:, c], 90, hi) for c in (0, 1)], 1)
     def bed(rs, o): a, b = mob(rs, 11, o), mob(rs[::-1], 11, o+6); k = np.sqrt(np.linspace(0, 1, X))[:, None]; m = np.concatenate([a[:-X], a[-X:]*k[::-1]+b[:X]*k, b[X:]]); return loop(m, N, X) if len(m) >= N+X else (_ for _ in ()).throw(ValueError('bed too short'))
-    mur = far(flat(bed((1.0, 1.15, 1.3, 1.08), 0)), 9000); m2 = stands('talk', D, talk, 320, (), 1.7, 0, 5, True); mur = mur/lev(mur.mean(1), 400)+m2/lev(m2.mean(1), 400)*db(-15)
-    ro = flat(bed((1.3, 1.1, 1.45, 1.2, 1.0), 2)); r2 = stands('yl', D, yl, 260, (), 2.0, 1, 6, True); ro = ro/lev(ro.mean(1), 400)+r2/lev(r2.mean(1), 400)*db(-8)+flat(cut(ap, 0, 1.))/lev(flat(cut(ap, 0, 1.)).mean(1), 400)*db(-12)
+    mur = far(flat(bed((1.0, 1.07), 0)), 9000); m2 = stands('talk', D, talk, 320, (), 1.7, 0, 5, True); mur = mur/lev(mur.mean(1), 400)+m2/lev(m2.mean(1), 400)*db(-15)
+    ro = flat(bed((1.0, 1.12), 2)); r2 = stands('yl', D, yl, 260, (), 2.0, 1, 6, True); ro = ro/lev(ro.mean(1), 400)+r2/lev(r2.mean(1), 400)*db(-3)+flat(cut(ap, 0, 1.))/lev(flat(cut(ap, 0, 1.)).mean(1), 400)*db(-7)
     w = raw(F('wind background noise 2')[0]).astype('f8'); w = far(loop(w[:14*SR+X], 14*SR, X), 3500); w = np.stack([flt(w[:, c], 60) for c in (0, 1)], 1)
     for k, a in (('murmur', mur), ('roarbed', ro), ('wind', w)): a = a if k == 'wind' else air_eq(np.concatenate([a[-SR:], a]), 5. if k == 'murmur' else 8.)[SR:]; a = a/np.percentile(abs(a), 99.9)*.8; put(k, [np.tanh(a*1.2)/np.tanh(1.2)])
 GROUPS = dict(steel=steel, body=body, air=air, voice=voice, beast=beast, props=props, crowd=crowd, beds=beds)

@@ -236,14 +236,14 @@ def ludus():
         s.note('cbpiz', root(c, 31), B, 1, .7); s.note('cbpiz', root(c, 31), B+1.5, .5, .5); s.note('cbpiz', root(c, 31)+7, B+2.5, .8, .55); s.note('vcs', root(c, 38), B, 4.05, .4)
         for o, v, k in ((0, .85, 'frame'), (.75, .4, 'framem'), (1.5, .6, 'frame'), (2, .45, 'framem'), (2.5, .7, 'frame'), (3, .4, 'framem'), (3.5, .5, 'framem')): s.hit(k, B+o, v, pan=.15)
         for o in (.5, 1.25, 2.25, 3.25, 3.75): s.hit('darb', B+o, .3, pan=-.35)
-        s.hit('tamb', B+1, .25, pan=-.2); s.hit('tamb', B+3, .35, pan=-.2)
+        s.hit('tamb', B+1, .13, pan=-.2); s.hit('tamb', B+3, .2, pan=-.2)
         if b >= 8: s.hit('bd', B, .55); s.hit('bd', B+2.5, .4)
         if b % 8 == 7: s.hit('fcym', B+3, .4)
     A = 'A4:1.5 G4:.5 F4:1 E4:1 G4:1.5 E4:.5 C4:2 D4:1.5 F4:.5 A4:1 D5:1 C5:3 A4:1 Bb4:1.5 A4:.5 G4:1 F4:1 G4:1.5 A4:.5 E4:2 G4:1 F4:.5 E4:.5 Bb3:1 C4:1 D4:4'
     s.line('ob', A, 0, vel=.7, leg=1.03, hum=.014); s.line('bn', 'D3:4 C3:4 D3:4 A2:4 Bb2:4 C3:4 G2:4 D3:4', 0, vel=.45)
     s.line('fl', 'C5:2 A4:2 G4:3 E4:1 D4:1 G4:1 Bb4:2 A4:4 D5:2 Bb4:2 C5:2 A4:2 G4:2 Bb4:2 A4:4', 32, vel=.7, leg=1.03); s.line('vcs', 'C4:2 A3:2 G3:4 G3:2 Bb3:2 A3:4 D4:2 Bb3:2 C4:2 A3:2 G3:2 Bb3:2 A3:4', 32, vel=.6); pad(s, P[8:16], 'a', 4, .42, ('va', 'vn'), start=32, swell=(.6, 1, .7), top=74)
     s.line('ob', TH+'G4:2 E4:1 C4:1 D4:4', 64, vel=.7, leg=1.03, hum=.014); s.line('hn', TH+'G4:2 E4:1 C4:1 D4:4', 64, vel=.4, tr=-12); pad(s, P[16:], 'a', 4, .42, ('va', 'vn'), start=64, swell=(.6, 1, .7), top=74)
-    return s, dict(lufs=-19, t60=2.0, trim=dict(metal=-4, ob=1.5))
+    return s, dict(lufs=-19, t60=2.0, trim=dict(metal=-8, ob=1.5))
 
 def via():
     """The road. The theme turned to the open air in 6/8, rolling strings and distant horns."""
