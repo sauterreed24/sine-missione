@@ -42,6 +42,7 @@ export class Brain {
   }
   beastly(f, dt, D, k) { // men beside you mind the animal's rush
     if (f.state === 'attack' && f.foe === this.me && this.swing !== f.t0ref()) { const e = f.eta(); if (e < .5) { this.swing = f.t0ref(); if (Math.random() < lerp(.4, .85, k)) this.react = { a: f.mv.red || Math.random() < .5 ? 'evade' : 'block', t: Math.max(.02, e - .1), hold: .5 }; } } return 0; }
+  freed() { this.rest = 0; this.react = null; this.guard = 0; this.chain = 0; this.next = Math.random() < lerp(.45, .85, this.sk) ? .05 : .5; }
   strike(D, R, open, f, k, down, to, sd) {
     const m = this.me; this.next = rand(.6, 1.7) * lerp(1.5, .66, k) / lerp(.8, 1.25, this.ag); if (down) return; if (m.st < 16) { this.next = .8; return; }
     if ((D > R + 3.2 && Math.random() < .12 * this.A.tn) || (this.A.tn > 2 && D > R + 1 && Math.random() < .16)) { m.cmd('taunt'); return; } if (D > R + 3.4) return; const u = Math.random(), guard = f.blocking;

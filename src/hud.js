@@ -28,6 +28,7 @@ export class Hud {
   ev(t, a) { // what just happened, in words
     const M = this.M, me = a[0]?.player, L = this.L, X = a[0]; if (M.group && !me && X !== M.p.foe && !a[1]?.player && !a[1]?.from?.player) { if (t === 'hit' && a[1]) this.number(a[1].at, Math.max(1, Math.round(a[1].d)), 'dim'); return; } if (M.group && me && t === 'hit') this.hurtBy = a[1].from; switch (t) {
       case 'wall': if (a[1]?.player) { this.call('Into the wall!', 'good'); this.openT = 1; } else if (me) this.call('Off the wall', 'bad'); else if (X.beast) { this.call('It hit the wall!', 'good'); this.openT = 1.6; } break;
+      case 'shoved': if (me) this.feedback('You throw him off'.replace('him', him(M.f)), 'good'); else { this.feedback(`${He(X)} shoves you off`, 'mid'); this.advice('shove', `Nobody takes more than a few quick hits. Finish the string with ${key(L.heavy)}, or step out before ${him(X) === 'him' ? 'he' : him(X) === 'her' ? 'she' : 'it'} answers.`); } break;
       case 'disarm': this.call(me ? 'Weapon lost! Run over it' : `${His(X)} weapon is gone!`, me ? 'bad' : 'good'); break; case 'armed': if (me) this.feedback('Weapon back in hand', 'good'); break;
       case 'lock': this.call('', ''); break; case 'lockwin': this.call(me ? 'You won the shove!' : 'Pushed back', me ? 'good' : 'bad'); if (me) this.openT = 1.2; break;
       case 'rage': this.call(`${X.name} is furious!`, 'bad'); this.advice('rage', `${X.name} is faster and more aggressive now. Stay patient and wait for the ring.`, 1); break;

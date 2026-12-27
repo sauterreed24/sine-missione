@@ -33,7 +33,7 @@ export class Flap {
   update(dt) { const f = this.fig, i = f.D.bi.pelvis, m = this.m.fromArray(f.skeleton.boneMatrices, i * 16), c0 = this.c; if (this.need) { this.need = false; this.rest.forEach((r, k) => { a.copy(r).applyMatrix4(m); a.toArray(c0.p, k * 3); a.toArray(c0.o, k * 3); }); }
     this.anch.forEach((r, k) => { a.copy(r).applyMatrix4(m); if (a.distanceToSquared(b.fromArray(c0.p, k * 3)) > 1) this.need = true; a.toArray(c0.p, k * 3); a.toArray(c0.o, k * 3); });
     const cp = (f.caps || capsules(f)).filter(x => x.part[0] === 'l').concat(f.caps[1]); if (!this.cp) { this.cp = cp.map(x => ({ a: x.a, b: x.b, r: x.r * (x.part === 'torso' ? .85 : 1.16) })); } c0.acc = Math.min(c0.acc + dt, .05); const h = 1 / 90; while (c0.acc > h) { c0.sim(h, this.cp, .014, 1.6, 4); c0.acc -= h; }
-    for (let k = this.nx; k < this.rest.length; k++) { a.copy(this.rest[k]).applyMatrix4(m); b.fromArray(c0.p, k * 3); const L = .03 + .17 * Math.floor(k / this.nx) / 7, d = a.distanceTo(b); if (d > L) { b.sub(a).multiplyScalar(L / d).add(a); b.toArray(c0.p, k * 3); } } // it swings, but never balloons away from the hips
+    for (let k = this.nx; k < this.rest.length; k++) { a.copy(this.rest[k]).applyMatrix4(m); b.fromArray(c0.p, k * 3); const L = .04 + .25 * Math.floor(k / this.nx) / 7, d = a.distanceTo(b); if (d > L) { b.sub(a).multiplyScalar(L / d).add(a); b.toArray(c0.p, k * 3); } } // it swings, but never balloons away from the hips
     c0.sync(); }
   dispose() { this.fig.group.remove(this.c.mesh); this.c.geo.dispose(); this.c.mesh.material.map?.dispose(); this.c.mesh.material.dispose(); }
 }
