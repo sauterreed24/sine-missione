@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sine Missione</title>
+<meta name="claude:search" content="Sine Missione is a 3D gladiator fighting game set in the Roman world of AD 79 to 80. You make one fighter, switch him or her between eight historical gladiator classes, forge and paint their armour, and tour ten real amphitheatres from Capua to the new Colosseum on a relief map. Plays with keyboard and mouse, gamepad or touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c1614">
+<link rel="stylesheet" href="./style.css">
+<link rel="preload" href="./assets/rustica.woff2" as="font" type="font/woff2" crossorigin>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="c" aria-label="Game view"></canvas>
+<div id="pins"></div>
+<div id="hud" hidden></div>
+<main id="ui"><div class="load"><h1 class="r" aria-label="Sine Missione">SINE MISSIONE</h1><div class="paint"><i id="lb"></i></div><p id="lt">Raking the sand</p></div></main>
+<div id="over"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
