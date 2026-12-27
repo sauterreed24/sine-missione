@@ -2,7 +2,7 @@
 
 A gladiator fighting game set in AD 79 to 80. One fighter, eight classes, ten arenas.
 
-[![A duel, a lion hunt and three against one: click to play](docs/fight.webp)](https://claude.ai/artifact/QgDqi675ESvsnSrRixpLPm)
+[![A duel in Capua, a leopard hunt in Pompeii and a champion in Rome: click to play](docs/fight.webp)](https://claude.ai/artifact/QgDqi675ESvsnSrRixpLPm)
 
 ## [Play it in your browser](https://claude.ai/artifact/QgDqi675ESvsnSrRixpLPm)
 
@@ -66,6 +66,7 @@ python3 -m http.server 8000
 | `src/career.js` | Special shows, bets, events, rivals, mastery, trophies |
 | `src/figure.js`, `src/body.js`, `src/gear.js` | Bodies, faces, armour |
 | `src/arena.js`, `src/ludus.js`, `src/map.js` | Places |
+| `src/stands.js`, `src/people.js` | The crowd, the sponsor and his guests, the horn players |
 | `src/physics.js`, `src/fx.js` | Cloth, nets, ragdolls, props, blood, dust |
 | `src/audio.js` | All sound, synthesised at run time |
 | `src/data.js` | Classes, cities, opponents, history notes. Start here to change content or balance |
