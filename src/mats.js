@@ -19,3 +19,6 @@ export function stuff(col, kind, o = {}) {
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor=clamp(roughness+(.5-mm.w)*${rk},.12,1.);`).replace('#include <normal_fragment_maps>', `normal=normalize(normal+normalMatrix*mm.xyz*${nk}*(gl_FrontFacing?1.:-1.));`); };
   m.customProgramCacheKey = () => ['stuff', l, s0, nk, tk, rk, o.along].join(); return m;
 }
+// lay a scanned surface over an existing painted material
+export function grain(m, kind, o = {}) { const l = MT[kind], s0 = (o.s || 1).toFixed(2), tk = (o.t ?? .7).toFixed(2), nk = (o.n ?? .7).toFixed(2); m.onBeforeCompile = s => { s.uniforms.tM = u; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPo,vNo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPo=position; vNo=normal;');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPo,vNo; uniform mat3 normalMatrix; vec4 mm;\n' + MATLIB).replace('#include <map_fragment>', `#include <map_fragment>\nmm=m3(vPo,normalize(vNo),${s0},${l}.); diffuseColor.rgb*=max(.25,1.+(mm.w-.5)*2.*${tk});`).replace('#include <normal_fragment_maps>', `normal=normalize(normal+normalMatrix*mm.xyz*${nk}*(gl_FrontFacing?1.:-1.));`); }; m.customProgramCacheKey = () => ['grain', l, s0, tk, nk].join(); return m; }

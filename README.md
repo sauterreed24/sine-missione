@@ -67,13 +67,14 @@ python3 -m http.server 8000
 | `src/figure.js`, `src/body.js`, `src/gear.js` | Bodies, faces, armour |
 | `src/arena.js`, `src/ludus.js`, `src/map.js` | Places |
 | `src/stands.js`, `src/people.js` | The crowd, the sponsor and his guests, the horn players |
+| `src/mats.js` | Scanned metal, leather, cloth, wood, stone and sand, shared by everything |
 | `src/physics.js`, `src/fx.js` | Cloth, nets, ragdolls, props, blood, dust |
 | `src/audio.js`, `src/sounds.js` | The mix, the layered score, where each sound sits in its file |
 | `src/data.js` | Classes, cities, opponents, history notes. Start here to change content or balance |
-| `tools/` | Python scripts that built the body, map and font assets. `tools/audio` has the score and the sound recipes |
+| `tools/` | Python scripts that built the body, map and font assets. `tools/audio` has the score and the sound recipes, `tools/graphics` the skin, relief, hair and surface bakes |
 
 ## Credits
 
-Body mesh: MakeHuman (CC0). Relief: Terrain Tiles on AWS (SRTM, GMTED2010, ETOPO1). Rivers: Natural Earth (public domain). Text: Alegreya Sans (SIL OFL 1.1). Rendering: three.js (MIT, see `vendor/LICENSE`).
+Body and skin: MakeHuman (CC0). Facial relief: Lee Perry-Smith head scan, Infinite-Realities (CC BY 3.0). Surfaces: Poly Haven and ambientCG (CC0). Relief: Terrain Tiles on AWS (SRTM, GMTED2010, ETOPO1). Rivers: Natural Earth (public domain). Text: Alegreya Sans (SIL OFL 1.1). Rendering: three.js (MIT, see `vendor/LICENSE`).
 
-Sound and music: [CREDITS.md](CREDITS.md).
+Full list, with sound and music: [CREDITS.md](CREDITS.md).
