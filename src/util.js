@@ -11,6 +11,7 @@ export function rng(seed) { let s = seed >>> 0 || 1; const f = () => { s = (s + 
 export const rand = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
 export const pick = a => a[Math.floor(Math.random() * a.length)];
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+export const fem = t => String(t).replace(/\b(he|him|his|himself|He|Him|His)\b/g, x => ({ he: 'she', him: 'her', his: 'her', himself: 'herself', He: 'She', Him: 'Her', His: 'Her' })[x]);
 export const roman = n => { if (n <= 0) return 'nil'; let r = ''; for (const [v, s] of [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]) while (n >= v) { r += s; n -= v; } return r; };
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Rotation taking the bind frame (dir a, side b) to the world frame (dir c, side d).
