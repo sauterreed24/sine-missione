@@ -86,7 +86,7 @@ export function hairGeometry(sh, which, layers) {
 // ---- materials
 export const sceneU = { uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uTime: { value: 0 } };
 export function skinMaterial(look) {
-  const u = { tA: { value: D.texA }, tB: { value: D.texB }, tN: { value: noiseTex() }, uHair: { value: new THREE.Color(look.hairCol || '#2a1b10') }, uScalp: { value: 0 }, uBeard: { value: 0 }, uMus: { value: 0 }, uSweat: { value: .35 }, uDirt: { value: .12 }, uW: { value: Array.from({ length: 14 }, () => new THREE.Vector4(0, -9, 0, 0)) }, uS: { value: Array.from({ length: 10 }, () => new THREE.Vector4(0, -9, 0, 0)) }, uSd: { value: Array.from({ length: 10 }, () => new THREE.Vector4(0, 1, 0, .001)) }, uTat: { value: 0 }, uTatC: { value: new THREE.Color('#1c2f3f') }, ...sceneU };
+  const u = { tA: { value: D.texA }, tB: { value: D.texB }, tN: { value: noiseTex() }, uHair: { value: new THREE.Color(look.hairCol || '#2a1b10') }, uScalp: { value: 0 }, uBeard: { value: 0 }, uMus: { value: 0 }, uSweat: { value: .5 }, uDirt: { value: .2 }, uW: { value: Array.from({ length: 14 }, () => new THREE.Vector4(0, -9, 0, 0)) }, uS: { value: Array.from({ length: 10 }, () => new THREE.Vector4(0, -9, 0, 0)) }, uSd: { value: Array.from({ length: 10 }, () => new THREE.Vector4(0, 1, 0, .001)) }, uTat: { value: 0 }, uTatC: { value: new THREE.Color('#1c2f3f') }, ...sceneU };
   const m = new THREE.MeshStandardMaterial({ color: look.skin || '#b98360', roughness: .55, metalness: 0 }); m.userData.u = u;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
@@ -101,8 +101,8 @@ export function skinMaterial(look) {
       .replace('#include <map_fragment>', `
         vec3 mA=texture2D(tA,vU).rgb, mB=texture2D(tB,vU).rgb; vec3 n1=texture2D(tN,vU*9.).rgb, n2=texture2D(tN,vU*46.).rgb; gAO=mix(1.,mA.r,.9); gCav=mA.g;
         vec3 sk=diffuseColor.rgb; float lum=dot(sk,vec3(.3,.59,.11));
-        sk*=mix(vec3(1.),vec3(1.12,.86,.80),(n1.r-.42)*1.3); sk*=.9+.2*n2.g;
-        sk*=mix(vec3(.68,.52,.46),vec3(1.10,1.05,1.0),smoothstep(.1,.85,gCav));
+        sk*=mix(vec3(1.),vec3(1.12,.86,.80),(n1.r-.42)*1.3); sk*=vec3(.98,.86,.74); sk*=.9+.2*n2.g;
+        sk*=mix(vec3(.52,.37,.31),vec3(1.12,1.07,1.02),smoothstep(.12,.82,gCav));
         sk=mix(sk,sk*vec3(1.18,.62,.55),mA.b*.85);
         float ext=smoothstep(.62,.9,abs(vRef.x)*1.6)*.5; sk=mix(sk,sk*vec3(1.08,.86,.8),ext*n1.g);
         if(uTat>.5){ float t=tattoo(vRef,uTat); sk=mix(sk,uTatC*(.6+lum),t*(.62+.3*n1.b)); }
@@ -113,9 +113,9 @@ export function skinMaterial(look) {
         float dirt=uDirt*smoothstep(.35,.75,n1.g+n2.r*.3+smoothstep(-.45,-.82,vRef.y)*.55-.18); sk=mix(sk,mix(vec3(.50,.38,.24),sk*1.25,.45)*(.6+.6*n2.g)*.75,clamp(dirt,0.,.62)*(1.-bl));
         sk=mix(sk,vec3(.17,.006,.004)*(.7+.7*n2.r),bl*.94); gWet=max(bl,uSweat*(1.-dirt)*(.55+.45*smoothstep(.35,.6,n1.b)));
         diffuseColor.rgb=sk*mix(vec3(1.),vec3(.62,.42,.38),(1.-gAO)*.6);`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.62,.26,clamp(gWet,0.,1.))+ (texture2D(tN,vU*70.).g-.5)*.22; roughnessFactor=clamp(roughnessFactor,.18,1.);')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.60,.24,clamp(gWet*(.75+.6*smoothstep(.55,.8,texture2D(tN,vU*28.).r)),0.,1.))+ (texture2D(tN,vU*70.).g-.5)*.22; roughnessFactor=clamp(roughnessFactor,.18,1.);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { float hgt=(gCav*.0042)+texture2D(tN,vU*60.).g*.00022+texture2D(tN,vU*160.).r*.00012; vec3 dpx=dFdx(-vViewPosition), dpy=dFdy(-vViewPosition); float hx=dFdx(hgt),hy=dFdy(hgt); vec3 r1=cross(dpy,normal), r2=cross(normal,dpx); float det=dot(dpx,r1); det*=(float(gl_FrontFacing)*2.-1.); vec3 gr=sign(det)*(hx*r1+hy*r2); normal=normalize(abs(det)*normal-clamp(gr,-abs(det)*.7,abs(det)*.7)); }`)
+        { float hgt=(gCav*.0062)+texture2D(tN,vU*60.).g*.00022+texture2D(tN,vU*160.).r*.00012; vec3 dpx=dFdx(-vViewPosition), dpy=dFdy(-vViewPosition); float hx=dFdx(hgt),hy=dFdy(hgt); vec3 r1=cross(dpy,normal), r2=cross(normal,dpx); float det=dot(dpx,r1); det*=(float(gl_FrontFacing)*2.-1.); vec3 gr=sign(det)*(hx*r1+hy*r2); normal=normalize(abs(det)*normal-clamp(gr,-abs(det)*.7,abs(det)*.7)); }`)
       .replace('#include <opaque_fragment>', `{ float nl=dot(normalize(vWN),uSunDir); float band=smoothstep(-.35,.12,nl)*(1.-smoothstep(.05,.55,nl)); outgoingLight+=diffuseColor.rgb*vec3(.85,.20,.09)*band*.38; outgoingLight*=mix(vec3(1.),vec3(gAO),.55); vec3 vd=normalize(vViewPosition); float fr=pow(1.-clamp(dot(normal,vd),0.,1.),3.5); outgoingLight+=fr*vec3(.10,.075,.055)*gAO; }
         #include <opaque_fragment>`);
   };
@@ -138,15 +138,15 @@ export function hairMaterial(o) { // o: {col,len,curl,comb,which,mus}
 }
 const GP = {
   linen: 'float w=sin(vG.y*900.)*sin(vG.z*180.); vec3 n0=texture2D(tN,vec2(vG.z*.6,vG.y*3.)).rgb; H=n0.r*.004+w*.0002; diffuseColor.rgb*=.72+.5*n0.r; rough=.95;',
-  quilt: 'float b=abs(fract(vG.y*uF)-.5)*2.; float c=abs(fract(vG.z*3.2)-.5)*2.; H=(sqrt(max(0.,1.-b*b*b))*.006); vec3 n0=texture2D(tN,vec2(vG.z*.8,vG.y*5.)).rgb; diffuseColor.rgb*=(.55+.5*(1.-b*b*b*b))*(.75+.45*n0.g); rough=.92;',
-  wrap: 'float s=vG.y*uF+vG.z*.16+sin(vG.z*2.)*.04; float b=fract(s); H=b*.004; vec3 n0=texture2D(tN,vec2(vG.z*.7,vG.y*4.)).rgb; diffuseColor.rgb*=(.5+.55*smoothstep(0.,.18,b))*(.75+.5*n0.g); rough=.95;',
+  quilt: 'float b=abs(fract(vG.y*uF)-.5)*2.; float c=abs(fract(vG.z*3.2)-.5)*2.; H=(sqrt(max(0.,1.-b*b*b))*.006); vec3 n0=texture2D(tN,vec2(vG.z*.8,vG.y*5.)).rgb; float fr=texture2D(tN,vec2(vG.z*3.,vG.y*24.)).g; diffuseColor.rgb*=(.55+.5*(1.-b*b*b*b))*(.66+.55*n0.g); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.74,.58,.42),smoothstep(.45,.8,n0.r+fr*.18)); H+=fr*.0008-smoothstep(.10,.0,c)*.002; rough=.92;',
+  wrap: 'float s=vG.y*uF+vG.z*.16+sin(vG.z*2.)*.04; float b=fract(s); H=b*.004; vec3 n0=texture2D(tN,vec2(vG.z*.7,vG.y*4.)).rgb; float fr=texture2D(tN,vec2(vG.z*2.3,vG.y*22.)).g; diffuseColor.rgb*=mix(1.,.62+.42*smoothstep(0.,.22,b+(fr-.5)*.16),.8)*(.62+.62*n0.g); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.56,.40),smoothstep(.42,.78,n0.r+fr*.2)); H+=fr*.0009; rough=.95;',
   scale: 'float s=vG.y*uF; float b=fract(s); H=(1.-b)*.0035; vec3 n0=texture2D(tN,vec2(vG.z*.9,vG.y*2.)).rgb; diffuseColor.rgb*=(.45+.6*smoothstep(0.,.14,b)*smoothstep(1.,.86,b))*(.75+.45*n0.r); float rv=length(vec2((fract(vG.z*1.27)-.5)*.35,(b-.5)*.16)); H+=smoothstep(.022,.012,rv)*.0015; rough=mix(.26,.5,n0.b); metal=1.;',
   plate: 'vec3 n0=texture2D(tN,vec2(vG.z*.4,vG.y*2.)).rgb; H=smoothstep(.0,.006,vG.x)*-.0+smoothstep(.012,.006,vG.x)*.003+n0.b*.0006+orn(vG)*.0022; diffuseColor.rgb*=.85+.35*n0.r; diffuseColor.rgb*=mix(1.,.6,smoothstep(.6,.8,n0.g)*.5); rough=mix(.24,.48,n0.b); metal=1.;',
   mail: 'vec2 g=vec2(vG.z*46.,vG.y*230.); g.x+=step(1.,mod(g.y,2.))*.5; vec2 f=fract(g)-.5; float r=length(f*vec2(1.,1.1)); float o=smoothstep(.12,.0,abs(r-.36)); vec3 n0=texture2D(tN,vRef.xy*5.).rgb; H=o*.0016; diffuseColor.rgb*=(.16+1.0*o)*(.7+.5*n0.r); rough=mix(.75,.34,o); metal=.25+.75*o;',
   belt: 'vec3 n0=texture2D(tN,vec2(vG.z*.6,vG.y*4.)).rgb; vec2 g=vec2(vG.z*4.2,vG.y*15.); vec2 f=fract(g)-.5; float st=smoothstep(.34,.24,length(f*vec2(1.,1.2))); H=st*.003+n0.r*.001+smoothstep(.01,.004,vG.x)*.002; float mt=max(st,step(vG.x,.008)); diffuseColor.rgb=mix(uC2*(.5+.6*n0.r),diffuseColor.rgb,mt); rough=mix(.75,.32,mt); metal=mt;',
 };
 export function garmentMaterial(kind, o = {}) {
-  const u = { tN: { value: noiseTex() }, uF: { value: o.f || 40 }, uC2: { value: new THREE.Color(o.c2 || '#3a2213') }, uDirt: { value: .25 }, uBlood: { value: 0 }, uOrn: { value: o.orn || 0 } };
+  const u = { tN: { value: noiseTex() }, uF: { value: o.f || 40 }, uC2: { value: new THREE.Color(o.c2 || '#3a2213') }, uDirt: { value: .5 }, uBlood: { value: 0 }, uOrn: { value: o.orn || 0 } };
   const m = new THREE.MeshStandardMaterial({ color: o.col || '#c8b48c', side: THREE.DoubleSide, roughness: .9 }); m.userData.u = u; m.envMapIntensity = 1.15;
   m.onBeforeCompile = s => { Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aG; varying vec3 vG; attribute vec3 aRef; varying vec3 vRef;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvG=aG; vRef=aRef;');
