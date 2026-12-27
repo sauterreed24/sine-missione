@@ -1,0 +1,34 @@
+# How the sound is made
+
+Nothing here runs in the game. These scripts write the files in `assets/audio` and `src/sounds.js`.
+
+| File | What it does |
+| --- | --- |
+| `index.py` | Lists every note recording in the orchestra library: instrument, pitch, loudness, start |
+| `kit.py` | The sampler and the mixing desk: picks recordings for each note, humanises timing, places players in a hall, balances sections, masters |
+| `score.py` | The score. `python3 score.py harena out` writes one piece |
+| `sfx.py` | The effects. `make <group> <work>` builds takes, `pack` joins them into two sheets and writes the table in `src/sounds.js` |
+
+They need Python 3 with numpy and scipy, `ffmpeg`, and the recordings named in `CREDITS.md`. Folders come from the environment:
+
+| Variable | Folder or file |
+| --- | --- |
+| `LIB` | Holds `vsco-2-ce` and `vcsl` |
+| `IDX` | The list written by `index.py` |
+| `CHO` | Choir notes, `A2.mp3` to `C5.mp3` |
+| `SHO` | Short shouts of single men, used for the ranks shouting in the battle music |
+| `REC` | The effect recordings |
+
+## Pieces
+
+| Piece | Where it plays |
+| --- | --- |
+| `sine` | Title |
+| `ludus`, `via` | School, map |
+| `harena`, `ferrum` | Fights, by city |
+| `imperator` | Champions and Rome |
+| `bestiae` | Animal hunts |
+| `judicium` | The verdict |
+| `pompa`, `signum`, `mors`, `victoria`, `clades`, `libertas` | Entrance, first blow, killing blow, win, loss, the wooden sword |
+
+Fight pieces come in three layers (`-a`, `-b`, `-c`) that start together. The game fades the upper two in as the fight heats up. Loops carry a quarter of a second of themselves at both ends, so the padding MP3 adds never reaches the loop point.
