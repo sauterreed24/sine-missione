@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import { engine } from './engine.js';
 export const MT = { sand: 0, grit: 1, metal: 2, leather: 3, linen: 4, wood: 5, stone: 6, plaster: 7 };
 const u = { value: null }; export const matU = u;
-export async function loadMats(base, img) {
-  const S = engine.qname === 'low' ? 512 : 1024, ims = await Promise.all(Array.from({ length: 8 }, (_, i) => img(`${base}m${i}.jpg`))), D = new Uint8Array(S * S * 4 * 8), cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true });
+export async function loadMats(base, img, low) {
+  const S = low ? 512 : 1024, ims = await Promise.all(Array.from({ length: 8 }, (_, i) => img(`${base}m${i}.jpg`))), D = new Uint8Array(S * S * 4 * 8), cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true });
   ims.forEach((im, k) => { g.drawImage(im, 0, 0, S, S); D.set(g.getImageData(0, 0, S, S).data, k * S * S * 4); }); for (let i = 1; i < D.length; i += 4) D[i] = 255 - D[i]; // image rows run down, the relief's up is up
   const t = new THREE.DataArrayTexture(D, S, S, 8); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = S > 512 ? 8 : 2; t.needsUpdate = true; u.value = t;
 }

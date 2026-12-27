@@ -31,7 +31,7 @@ export class Figure {
   }
   addSkinned(geo, mat) { const m = new THREE.SkinnedMesh(geo, mat); m.bindMode = 'detached'; m.bind(this.skeleton, new THREE.Matrix4()); m.frustumCulled = false; m.matrixAutoUpdate = false; m.castShadow = true; m.receiveShadow = true; this.group.add(m); return m; }
   setHair(look) {
-    for (const h of this.hair || []) { this.group.remove(h); h.geometry.dispose(); h.material.dispose(); } this.hair = []; const u = this.uSkin, st = HAIR[look.hair] || HAIR.cropped, bd = BEARD[look.beard] || BEARD.none, k = engine.q?.hair ?? .6, a2c = !!engine.q?.msaa;
+    for (const h of this.hair || []) { this.detach(h); h.geometry.dispose(); h.material.dispose(); } this.hair = []; const u = this.uSkin, st = HAIR[look.hair] || HAIR.cropped, bd = BEARD[look.beard] || BEARD.none, k = (engine.q?.hair ?? .6) * (this.opt.lo ? .5 : 1), a2c = !!engine.q?.msaa;
     u.uScalp.value = st.paint; u.uBeard.value = bd.paint; u.uMus.value = bd.mus ? .9 : 0; const put = (g, o, f) => { const m = this.addSkinned(g, hairMat({ ...o, a2c })); m.castShadow = false; Object.assign(m, f); this.hair.push(m); return m; };
     put(faceHair(this.shape, look), { col: look.hairCol, face: 1 }, { isFace: true }); if (this.opt.noHair) return;
     const mk = (o, w) => { const kk = o.n * k; return hairCards(this.shape, { ...o, n: kk, w: o.w * Math.min(1.7, k ** -.5) }, w); };
