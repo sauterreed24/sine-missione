@@ -44,6 +44,22 @@ function fine() {
 }
 function add(P, k, w) { const c = D.ch[k]; if (!c || !w) return; const s = c.s * w, a = c.a; for (let i = 0; i < a.length; i++) P[i] += a[i] * s; }
 function addSparse(P, k, w) { const c = D.ch[k]; if (!c || !w) return; const ix = D.ch[k + '.i'].a, s = c.s * w, a = c.a; for (let i = 0; i < ix.length; i++) { const j = ix[i] * 3; P[j] += a[i * 3] * s; P[j + 1] += a[i * 3 + 1] * s; P[j + 2] += a[i * 3 + 2] * s; } }
+// one body is not another scaled up: shoulders, chest, waist, belly, arms, legs, neck and head are each set for the man.
+// sh: shoulder width in metres a side, ch chest, wa waist, be belly in metres, hp hips, ar/fo/th/ca girth of upper arm, forearm, thigh, calf, ne neck, hd head, lg/al leg and arm length, to torso length
+function reshape(P, J, b) {
+  const B = D.bi, nB = D.bones.length, par = D.parent, g = (k, d = 1) => b[k] ?? d, N = J.map(j => j.slice()), S = Array.from({ length: nB }, () => [1, 1, 1]), ax = [], base = n => D.bones[n].replace('_tw', '');
+  const kid = { pelvis: 'spine_01', spine_01: 'spine_02', spine_02: 'spine_03', spine_03: 'neck_01', neck_01: 'head' }; for (const s of 'lr') Object.assign(kid, { ['clavicle_' + s]: 'upperarm_' + s, ['upperarm_' + s]: 'lowerarm_' + s, ['lowerarm_' + s]: 'hand_' + s, ['thigh_' + s]: 'calf_' + s, ['calf_' + s]: 'foot_' + s });
+  const R = { pelvis: [g('hp'), g('to'), (g('hp') + 1) / 2], spine_01: [g('wa'), g('to'), g('wa')], spine_02: [(g('wa') + g('ch')) / 2, g('to'), (g('wa') + g('ch')) / 2], spine_03: [g('ch'), g('to'), g('ch')], neck_01: [g('ne'), 1, g('ne')], head: [g('hd'), g('hd'), g('hd')] }; const L = { upperarm: ['ar', 'al'], lowerarm: ['fo', 'al'], thigh: ['th', 'lg'], calf: ['ca', 'lg'] };
+  for (let i = 0; i < nB; i++) { const n = base(i), q = n.slice(0, -2), c = kid[n]; if (c) { const a = J[B[n]], e = J[B[c]], d = [e[0] - a[0], e[1] - a[1], e[2] - a[2]], l = Math.hypot(...d); ax[i] = d.map(x => x / l); } if (R[n]) S[i] = [...R[n]], ax[i] = null; else if (L[q]) S[i] = [g(L[q][0]), g(L[q][1])]; else if (/^clavicle/.test(n)) S[i] = [(1 + g('ch')) / 2, 1]; }
+  const map = (i, v, o) => { const s = S[i], a = ax[i]; if (!a) { o[0] = v[0] * s[0]; o[1] = v[1] * s[1]; o[2] = v[2] * s[2]; return o; } const t = v[0] * a[0] + v[1] * a[1] + v[2] * a[2]; for (let c = 0; c < 3; c++) o[c] = v[c] * s[0] + a[c] * t * (s[1] - s[0]); return o; }, o = [0, 0, 0];
+  const ord = [...Array(nB).keys()].sort((p, q) => depth(p) - depth(q)); function depth(i) { let k = 0; while (par[i] >= 0) { i = par[i]; k++; } return k; }
+  for (const i of ord) { const p = par[i]; if (p < 0) continue; if (/_tw/.test(D.bones[i])) { N[i] = N[p].slice(); continue; } const v = [J[i][0] - J[p][0], J[i][1] - J[p][1], J[i][2] - J[p][2]]; map(p, v, o); if (/^upperarm/.test(D.bones[i])) o[0] += Math.sign(J[i][0]) * g('sh', 0); for (let c = 0; c < 3; c++) N[i][c] = N[p][c] + o[c]; }
+  D.extra.forEach((n, k) => { const i = nB + k, p = /eye|crown/.test(n) ? B.head : n === 'tip_middle_l' ? B.middle_03_l : n === 'tip_middle_r' ? B.middle_03_r : -1; if (p < 0) return; map(p, [J[i][0] - J[p][0], J[i][1] - J[p][1], J[i][2] - J[p][2]], o); for (let c = 0; c < 3; c++) N[i][c] = N[p][c] + o[c]; });
+  const v = [0, 0, 0], be = g('be', 0), yb = J[B.spine_01][1] + .035, arm = new Set(); D.bones.forEach((n, i) => /arm|hand|_0\d_|clav/.test(n) && !/spine|neck/.test(n) && arm.add(i));
+  for (let i = 0; i < D.nb; i++) { const j = i * 3; let x = 0, y = 0, z = 0, w = 0, aw = 0; for (let c = 0; c < 4; c++) { const q = D.sw[i * 4 + c] / 255; if (!q) continue; const k = D.si[i * 4 + c], tb = /_tw/.test(D.bones[k]) ? par[k] : k; if (arm.has(k)) aw += q; v[0] = P[j] - J[tb][0]; v[1] = P[j + 1] - J[tb][1]; v[2] = P[j + 2] - J[tb][2]; map(k, v, o); x += q * (N[tb][0] + o[0]); y += q * (N[tb][1] + o[1]); z += q * (N[tb][2] + o[2]); w += q; }
+    if (!w) continue; x /= w; y /= w; z /= w; if (be && aw < .3) { const dy = (P[j + 1] - yb) / .135, f = Math.exp(-dy * dy) * (1 - aw * 3); z += be * f * Math.max(0, Math.min(1, (P[j + 2] + .02) / .09)); x += Math.sign(x) * be * .45 * f * Math.min(1, Math.abs(x) / .1); } P[j] = x; P[j + 1] = y; P[j + 2] = z; }
+  for (let i = 0; i < J.length; i++) J[i] = N[i];
+}
 export function buildShape(look, hi) {
   const DD = hi ? fine() : D, s = look.sex === 'f' ? 'female' : 'male', P0 = new Float32Array(D.nb * 3), J = D.joints[s + '.base'].map(j => j.slice());
   const ap = (k, w) => { if (!w) return; const j = D.joints[k]; if (j) for (let i = 0; i < J.length; i++) for (let c = 0; c < 3; c++) J[i][c] += j[i][c] * w; };
@@ -52,6 +68,7 @@ export function buildShape(look, hi) {
   m('muscle', mus); m('ripped', look.soft ? 0 : .38 + (look.definition ?? .6) * 1.0); mass > 0 ? m('heavy', mass * .75) : m('lean', -mass * .6);
   const an = look.ancestry || [1, 0, 0]; m('african', an[1]); m('asian', an[2]); m('old', (look.age ?? .15) * .55);
   for (const [k, v] of Object.entries(look.face || {})) { if (!v || !D.faceKeys.includes(k)) continue; const n = `face.${k}${v < 0 ? '-' : '+'}`; addSparse(P0, n, Math.abs(v)); ap(n, Math.abs(v)); }
+  if (look.build) reshape(P0, J, look.build);
   const P = hi ? DD.sm(P0) : P0, sc = (look.sex === 'f' ? .97 : 1.0) * (.94 + (look.height ?? .5) * .12) * 1.02;
   let gy = 1e9; for (let i = 1; i < P.length; i += 3) gy = Math.min(gy, P[i]);
   for (let i = 0; i < P.length; i += 3) { P[i] *= sc; P[i + 1] = (P[i + 1] - gy) * sc; P[i + 2] *= sc; }
@@ -80,7 +97,7 @@ export function skinGeometry(sh) {
 // ---- garments cut from the body surface
 const armUp = s => [D.bi['upperarm_' + s], D.bi['upperarm_tw_' + s]], armLo = s => [D.bi['lowerarm_' + s], D.bi['lowerarm_tw_' + s]], legUp = s => [D.bi['thigh_' + s], D.bi['thigh_tw_' + s]], legLo = s => [D.bi['calf_' + s]];
 function limb(sh, v, a, b) { const p = sh.P, i = v * 3, dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, L = Math.hypot(dx, dy, dz), px = p[i] - a.x, py = p[i + 1] - a.y, pz = p[i + 2] - a.z; const t = (px * dx + py * dy + pz * dz) / (L * L); const rx = px - dx * t, rz = pz - dz * t, ry = py - dy * t; return { t, L, ang: Math.atan2(rx, rz), r: Math.hypot(rx, ry, rz) }; }
-const wsum = (sh, v, set) => { const D = sh.D; let s = 0; for (let c = 0; c < 4; c++) if (set.includes(D.si[v * 4 + c])) s += D.sw[v * 4 + c]; return s / 255; };
+export const wsum = (sh, v, set) => { const D = sh.D; let s = 0; for (let c = 0; c < 4; c++) if (set.includes(D.si[v * 4 + c])) s += D.sw[v * 4 + c]; return s / 255; };
 export const GARMENTS = {
   manica: (sh, s, o = {}) => { const j = sh.j, U = armUp(s), L = armLo(s), H = [D.bi['hand_' + s]], a = j['upperarm_' + s], b = j['lowerarm_' + s], c = j['hand_' + s]; return v => {
     const wu = wsum(sh, v, U), wl = wsum(sh, v, L), wh = wsum(sh, v, H); if (wu + wl + wh < .35) return null; const q = limb(sh, v, a, b), r = limb(sh, v, b, c); const low = r.t > 0 && wl + wh > .3; const m = low ? q.L + r.t * r.L : q.t * q.L; const top = o.from ?? .02;
@@ -123,14 +140,19 @@ export function skinMaterial(look) {
         if(k<1.5){ if(ax>.2&&p.y<.62&&p.y>.2){ float t=(ax-.2)*1.4+(.62-p.y); float a=atan(p.z+.02,p.y-.45+ax*.6); float z=abs(fract(t*16.)-.5); o=step(.33,z)*step(.18,t)*step(t,.29); o=max(o,step(.42+.2*sin(a*9.),abs(fract(t*16.)*2.-1.))*step(.30,t)*step(t,.42)); } }
         else if(k<2.5){ vec2 q=vec2(ax-.085,p.y-.50); float r=length(q),a=atan(q.y,q.x); if(p.z>.03&&r<.085) o=smoothstep(.12,.0,abs(fract(r*24.-a/6.283)-.5)-.24); if(ax>.17&&p.y>.3){ float t=(ax-.17)+(.55-p.y); o=max(o,step(.55,sin(t*70.+sin(p.z*60.)*1.6))*step(t,.33)); } }
         else { vec2 q=vec2(ax,p.y-.675); float r=length(q),a=atan(q.x,-q.y); if(p.z>.0&&ax<.19){ float th=abs(fract(a*7.)-.5)*2.; o=step(.128,r)*step(r,.142)+step(.150,r)*step(r,.155)+step(.162,r)*step(r,.162+.030*th)*step(a,1.15); } if(ax>.2&&p.y>.2){ float t=(ax-.2)*1.4+(.62-p.y),z=abs(fract(atan(p.z+.02,.3)*5.)-.5)*2.; o=max(o,step(.17,t)*step(t,.195)+step(.205,t)*step(t,.212)+step(.222,t)*step(t,.222+.045*z)); } }
-        return o; }`)
+        return o; }
+      // painted on for the day rather than pricked in: woad, soot, ash
+      float paint(vec3 p,float k,float n){ float o=0.,ax=abs(p.x); if(k<4.5){ if(p.y>.69&&p.z>.0) o=smoothstep(.012,.006,abs(p.y-.798-ax*.10)); if(p.y<.60) o=max(o,smoothstep(.30,.10,abs(fract((p.y+ax*.5)*13.+sin(ax*30.)*.35)-.5))*step(.13,ax)); }
+        else if(k<5.5){ if(p.y>.69) o=smoothstep(-.004,.012,p.x)*step(.0,p.z); if(p.y<.62){ float a=atan(p.z,ax-.10),r=length(vec2(p.y-.50,ax-.09)); o=max(o,smoothstep(.30,.16,abs(fract(r*17.-a*.32)-.5))*smoothstep(.17,.13,r)*step(0.,p.z)); o=max(o,step(.24,ax)*smoothstep(.34,.2,abs(fract((ax+p.y*.7)*15.)-.5))); } }
+        else { if(p.y>.69&&p.z>.02) o=smoothstep(.009,.004,abs(ax-.028-(.80-p.y)*.12))*step(p.y,.785); if(p.y<.60) o=max(o,smoothstep(.0085,.005,length(vec2(fract(ax*32.)-.5,fract(p.y*32.)-.5))/32.)*smoothstep(.02,.0,abs(p.y-.52+ax*.5)-.03)*step(0.,p.z)); }
+        return o*smoothstep(.22,.42,n); }`)
       .replace('#include <map_fragment>', `
         vec3 mA=texture2D(tA,vU).rgb, mB=texture2D(tB,vU).rgb; vec3 n1=texture2D(tN,vU*9.).rgb, n2=texture2D(tN,vU*46.).rgb; gAO=mix(1.,mA.r,.9); gCut=0.;
         gRelief=texture2D(tS,vU).rgb; gCav=clamp((gRelief.b-.5)*2.,-1.,1.); vec2 fu=vec2((vU.x-.75)*4.,1.-((1.-vU.y)*4096.-1088.)/2048.); gFace=smoothstep(.0,.03,fu.x)*smoothstep(.0,.03,fu.y)*smoothstep(1.,.97,fu.y); gPore=mix(texture2D(tP,vU*26.).b,texture2D(tF,fu).b,gFace);
         vec3 rel=texture2D(tC,vU).rgb*uKC; rel=min(rel,vec3(2.2)); float lum=dot(diffuseColor.rgb,vec3(.3,.59,.11)), dk=smoothstep(.14,.05,lum); rel=mix(rel,vec3(dot(rel,vec3(.33))),mix(.38,.62,dk)); vec3 sk=diffuseColor.rgb*mix(.80,1.25,dk); sk*=mix(vec3(1.),rel,.96);
         { float sun=smoothstep(.36,.62,vRef.y)*.45+smoothstep(.18,.44,abs(vRef.x))*.55; sk*=mix(vec3(1.05,1.02,1.),mix(vec3(.86,.76,.67),vec3(.92,.89,.86),dk),sun*.75); } sk*=.94+.12*n2.g; sk*=mix(vec3(1.),vec3(1.)+gCav*vec3(.17,.19,.19),uRel); sk=mix(sk,vec3(dot(sk,vec3(.3,.59,.11)))*vec3(1.16,.98,.86),mix(.10,.24,dk)); sk*=mix(.86,1.05,smoothstep(.2,.75,gPore));
         sk=mix(sk,sk*vec3(1.12,.80,.76),mA.b*.28);
-        if(uTat>.5){ float t=tattoo(vRef,uTat); sk=mix(sk,uTatC*(.6+lum),t*(.62+.3*n1.b)); }
+        if(uTat>3.5){ float t=paint(vRef,uTat,n1.b*.6+n2.g*.5); sk=mix(sk,uTatC*(.55+.6*n2.r),t*.80); } else if(uTat>.5){ float t=tattoo(vRef,uTat); sk=mix(sk,uTatC*(.6+lum),t*(.62+.3*n1.b)); }
         float st=.42+.8*texture2D(tN,vU*150.).b; float mus=smoothstep(.7545,.7575,vRef.y)*smoothstep(.036,.024,abs(vRef.x));
         float hm=max(max(mB.r*uScalp*(uScalp<.5?smoothstep(.0,.9,mB.r)*smoothstep(.30,.62,n2.r+n1.g*.5):1.),mB.b*.22),mB.g*max(uBeard,uMus*mus)); sk=mix(sk,uHair*vec3(.40,.37,.36)+sk*.05,clamp(hm*st*1.15,0.,.90)); gHm=clamp(hm*1.3,0.,1.);
         for(int i=0;i<10;i++){ vec3 q=vRef-uS[i].xyz; vec3 d=uSd[i].xyz; float h=clamp(dot(q,d),-uS[i].w,uS[i].w); float r=length(q-d*h); float w=uSd[i].w*(1.-.6*abs(h)/max(uS[i].w,.001))*(.8+.6*n1.b); float k=smoothstep(w*1.5,w*.4,r); sk=mix(sk,sk*vec3(1.35,1.02,.98)+vec3(.05,.02,.02),k*.85); gCav=mix(gCav,1.,k); gPore=mix(gPore,.6,k); }
@@ -143,7 +165,7 @@ export function skinMaterial(look) {
         diffuseColor.rgb=sk*mix(vec3(1.),vec3(.72,.60,.56),(1.-gAO)*.5);`)
       .replace('#include <roughnessmap_fragment>', 'float tz=smoothstep(.055,.0,abs(vRef.x))*smoothstep(.70,.75,vRef.y)*step(.04,vRef.z); skR=clamp(mix(.60,.44,gWet)-tz*.06+(.5-gPore)*.30,.22,.9); skWet=clamp(gWet*(.55+.8*smoothstep(.45,.75,texture2D(tN,vU*28.).r)),0.,1.); float roughnessFactor=mix(skR,.34,skWet*.6);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { vec3 Ng=normal, T=normalize(vTg-Ng*dot(Ng,vTg)), B=cross(Ng,T); vec2 r=(gRelief.xy*2.-1.)*uRel*.84, f=(texture2D(tF,fu).xy*2.-1.)*gFace*1.55, p=(texture2D(tP,vU*26.).xy*2.-1.)*(1.-gFace)*.62; float far=smoothstep(9.,3.,length(vViewPosition)); vec2 q=r+(f+p)*mix(.35,1.,far); normal=normalize(T*q.x+B*q.y+Ng*sqrt(max(.12,1.-dot(q,q)))); skB=normalize(T*r.x*.55+B*r.y*.55+Ng);
+        { vec3 Ng=normal, T=normalize(vTg-Ng*dot(Ng,vTg)), B=cross(Ng,T); float lgs=smoothstep(-.02,-.14,vRef.y); vec2 r=(gRelief.xy*2.-1.)*uRel*mix(.84,.50,lgs), f=(texture2D(tF,fu).xy*2.-1.)*gFace*1.55, p=(texture2D(tP,vU*26.).xy*2.-1.)*(1.-gFace)*.62; float far=smoothstep(9.,3.,length(vViewPosition)); vec2 q=r+(f+p)*mix(.35,1.,far); normal=normalize(T*q.x+B*q.y+Ng*sqrt(max(.12,1.-dot(q,q)))); skB=normalize(T*r.x*.55+B*r.y*.55+Ng);
           if(gCut!=0.){ vec3 dpx=dFdx(-vViewPosition), dpy=dFdy(-vViewPosition); float hx=dFdx(gCut),hy=dFdy(gCut); vec3 r1=cross(dpy,normal), r2=cross(normal,dpx); float det=dot(dpx,r1); vec3 gr=sign(det)*(hx*r1+hy*r2); normal=normalize(abs(det)*normal-clamp(gr,-abs(det)*.7,abs(det)*.7)); }
           skW=1.; skK=smoothstep(.14,.05,lum); skO=mix(1.,gAO,.6)*smoothstep(-1.1,.15,gCav)*(1.-.96*gHm); float ear=smoothstep(.071,.081,abs(vRef.x))*smoothstep(.765,.785,vRef.y)*smoothstep(.850,.825,vRef.y); skT=ear*.26*smoothstep(.08,.34,lum); }`)
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n{ vec3 q=reflectedLight.indirectDiffuse; reflectedLight.indirectDiffuse=mix(q,vec3(dot(q,vec3(.3,.59,.11)))*vec3(1.22,.97,.80),.42); }') // light bounced off red walls and sand should not dye the skin

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { V, clamp, lerp, smooth, TAU, noiseTex } from './util.js';
 import { stuff, matU, MATLIB } from './mats.js';
-import { garment, GARMENTS, garmentMaterial, bodyData, sceneU } from './body.js';
+import { garment, wsum, GARMENTS, garmentMaterial, bodyData, sceneU } from './body.js';
 import { shieldTexture, ornamentTexture } from './emblems.js';
 export const METALS = { iron: { name: 'Iron', c: '#85807a', r: .34 }, bronze: { name: 'Bronze', c: '#c79a66', r: .20 }, brass: { name: 'Orichalcum', c: '#dcbd7c', r: .17 }, steel: { name: 'Noric steel', c: '#bcc0c2', r: .17 }, black: { name: 'Blackened iron', c: '#4b4643', r: .30 }, silver: { name: 'Silvered', c: '#e4e1d8', r: .15 }, gold: { name: 'Gilded', c: '#ecc163', r: .14 } };
 // ---- geometry helpers
@@ -159,6 +159,11 @@ function extras(fig, k, add, G) {
   if (X.wrap) for (const s of X.wrap) if (!(k.manica || '').includes(s)) add(slice(s, 1.30, 1.92, .0045), garmentMaterial('wrap', { col: k.linen || '#cdbf9f', f: 34 }));
   if (X.cross && !['mail', 'tunic', 'plate'].includes(k.body)) { for (const s of 'lr') if (!(k.manica || '').includes(s)) add(GARMENTS.sling(sh, s), garmentMaterial('leather', { col: lea })); const y0 = j.upperarm_l.y - .080 * sh.scale; let z = 0; for (let v = 0; v < 13380; v++) if (Math.abs(sh.P[v * 3]) < .04 && Math.abs(sh.P[v * 3 + 1] - y0) < .03) z = Math.max(z, sh.P[v * 3 + 2]); const d = new THREE.CylinderGeometry(.036, .042, .010, 28); d.rotateX(Math.PI / 2); const b = sph(.016, 0, 0, .004, 1, 1, .7), t = new THREE.TorusGeometry(.030, .0028, 8, 28); t.translate(0, 0, .006); const g = group(mesh(merge([d, b]), metalMat(k.metalB || 'bronze')), mesh(t, metalMat(k.trim || 'bronze'))); g.position.set(0, y0, z + .004); g.rotation.x = -.12; G.disc = fig.attach(g, 'spine_03'); }
   if (X.wide) add(GARMENTS.waist(sh, { y0: .02, y1: .185, off: .013 }), garmentMaterial('leather', { col: lea }));
+  if (X.sash) add(GARMENTS.waist(sh, { y0: .112, y1: .178, off: .017 }), garmentMaterial('linen', { col: X.sash }));
+  for (const s of 'lr') if (!k.greaves?.[s] && !k.pads) { if (X.legs) add(GARMENTS.shin(sh, s, { from: .12, to: .99, off: .009 }), garmentMaterial('wrap', { col: X.legs, f: 24 })); else if (X.garter) add(GARMENTS.shin(sh, s, { from: .045, to: .105, off: .007 }), garmentMaterial('wrap', { col: X.garter, f: 40 })); }
+  if (X.garter) for (const s of 'lr') if (!(k.manica || '').includes(s) && !(k.galerus && s === 'l')) add(slice(s, .60, .68, .006), garmentMaterial('wrap', { col: X.garter, f: 40 }));
+  if (X.pauldron && !(k.manica || '').includes(X.pauldron)) { add(slice(X.pauldron, -.30, .20, .026), garmentMaterial('plate', { col: met(k.metalS), orn: 3 })); add(slice(X.pauldron, .10, .40, .018), garmentMaterial('plate', { col: met(k.metalS) })); add(slice(X.pauldron, .46, .50, .008), garmentMaterial('leather', { col: lea })); }
+  if (X.band && (!k.helm || k.helm === 'none')) { const y = (j.eye_l.y + j.crown.y) * .5 + .002, hd = sh.D.bi.head; add(v => { if (wsum(sh, v, [hd]) < .6) return null; const p = sh.P, Y = p[v * 3 + 1] + (p[v * 3 + 2] - j.eye_l.z) * -.10, a = Math.atan2(p[v * 3], p[v * 3 + 2] - j.head.z); return { e: .013 - Math.abs(Y - y), t: Y - y, a, off: .009 }; }, garmentMaterial('linen', { col: X.band })); }
   if (X.teeth && k.body !== 'mail') for (const [g, m] of necklace(sh, {})) { mesh(g, m); follow(sh, g); G.garments.push(fig.addSkinned(g, m)); }
   if (X.pelt) { const m = fig.addSkinned(pelt(sh, { ...X.pelt, lift: ['mail', 'plate'].includes(k.body) ? .018 : 0 }), new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .92 })); m.material.userData.u = { uBlood: { value: 0 } }; G.garments.push(m); }
 }
