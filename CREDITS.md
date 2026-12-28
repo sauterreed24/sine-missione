@@ -56,6 +56,7 @@ OpenGameArt entries, by the name in their address (`opengameart.org/content/…`
 - `fireworks-with-applause-happy-people`
 - `fleshy-bone-breaksnap-sfx`
 - `growl`
+- `grunts-male-death-and-pain`
 - `heartbeat-sounds`
 - `hit-sounds`
 - `male-dead-voice`
