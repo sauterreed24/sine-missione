@@ -45,7 +45,7 @@ export const TOUR = [
 ];
 export const CODEX = [
   ['How deadly was it?', 'Less than film suggests. Trained men were expensive, and most first-century bouts seem to have ended with a surrender and release (missio). One common estimate puts deaths at around one bout in five to ten. A fight announced sine missione, without release, was the exception.'],
-  ['The raised finger', 'A beaten man lowered his arms and raised a finger, ad digitum, asking the sponsor (editor) for release. The crowd shouted its view and waved cloths. We do not know which way the famous thumb turned; ancient texts only say it was turned.'],
+  ['The raised finger', 'A beaten man lowered his arms and raised a finger, ad digitum, asking the man who gave the games, the editor, for release. The crowd shouted its view and waved cloths. We do not know which way the famous thumb turned; ancient texts only say it was turned.'],
   ['Men against animals', 'Lions, leopards and bears really were shown in the arena, but normally the men who faced them were specialists: venatores (hunters) and bestiarii, trained apart from gladiators and lightly dressed. Sending your gladiator in is our licence. Hunts usually filled the morning, gladiators the afternoon.'],
   ['Group fights', 'Most bouts were one against one with a referee. Fights between groups did happen: writers and inscriptions mention men fighting gregatim, in bands. Three against one is our invention, for the challenge.'],
   ['Betting and rivals', 'Romans bet on gladiators, and fans scratched names, wins and pictures on the walls of Pompeii. Repeat matches are recorded too. The side bets, school events and grudges here are invented around that.'],
@@ -58,7 +58,8 @@ export const CODEX = [
   ['Night and awnings', 'Sailors worked the velarium, the great awning. Suetonius credits Domitian with night shows by torchlight, a little after this story; the Alexandria bout borrows the idea.'],
   ['The wooden sword', 'A fighter who earned discharge received a rudis. Many stayed on as trainers (doctores) or referees. Freedom paid less.'],
   ['When did Vesuvius erupt?', 'Manuscripts of Pliny say 24 August AD 79. A charcoal note found at Pompeii in 2018, dated to mid October, and signs of autumn produce make late October more likely. The game follows the later date.'],
-  ['What is invented here', 'Most opponents, all move names, the health bars, the idea of one school touring ten cities in fifteen months, and your survival. The arenas, dates, kit and customs follow the evidence, and the type descriptions say where that evidence is thin.'],
+  ['Who sits in the box', 'Games were paid for and judged by one man: the emperor, a governor, or a rich local official. In every city here he is a real person who held power there, or is the nearest one we can name, in AD 79 and 80. The map says how sure we are of each. What he likes in a fight is known only for Titus, who cheered for Thracians, and Domitian, who backed murmillones. The rest is ours.'],
+  ['What is invented here', 'Most opponents, all move names, the posts, stakes, fire bowls and poles in the sand, the health bars, the idea of one school touring ten cities in fifteen months, and your survival. The arenas, dates, kit and customs follow the evidence, and the type descriptions say where that evidence is thin.'],
 ];
 export const PALETTE = ['#8e1f16', '#c4472a', '#d39b2c', '#e3c878', '#efe4cc', '#6d7f3a', '#2f5a3c', '#2a6f78', '#28527a', '#1d2f4f', '#5a2f5c', '#8a6a4a', '#3b2618', '#1c1a19'];
 export const SKINS = ['#e0b08e', '#cf9d7e', '#c1906c', '#b17a55', '#a06a44', '#87552f', '#6a4126', '#4a2d1c', '#38221a'];

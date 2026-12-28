@@ -47,8 +47,8 @@ export function buildShape(look, hi) {
   const DD = hi ? fine() : D, s = look.sex === 'f' ? 'female' : 'male', P0 = new Float32Array(D.nb * 3), J = D.joints[s + '.base'].map(j => j.slice());
   const ap = (k, w) => { if (!w) return; const j = D.joints[k]; if (j) for (let i = 0; i < J.length; i++) for (let c = 0; c < 3; c++) J[i][c] += j[i][c] * w; };
   const m = (k, w) => { add(P0, s + '.' + k, w); ap(s + '.' + k, w); };
-  add(P0, s + '.base', 1); const mus = .35 + (look.muscle ?? .7) * .75, mass = (look.mass ?? .3) * 2 - 1;
-  m('muscle', mus); m('ripped', .25 + (look.definition ?? .6) * 1.0); mass > 0 ? m('heavy', mass * .75) : m('lean', -mass * .6);
+  add(P0, s + '.base', 1); const mus = look.soft ? .10 : .52 + (look.muscle ?? .7) * .80, mass = (look.mass ?? .3) * 2 - 1;
+  m('muscle', mus); m('ripped', look.soft ? 0 : .38 + (look.definition ?? .6) * 1.0); mass > 0 ? m('heavy', mass * .75) : m('lean', -mass * .6);
   const an = look.ancestry || [1, 0, 0]; m('african', an[1]); m('asian', an[2]); m('old', (look.age ?? .15) * .55);
   for (const [k, v] of Object.entries(look.face || {})) { if (!v || !D.faceKeys.includes(k)) continue; const n = `face.${k}${v < 0 ? '-' : '+'}`; addSparse(P0, n, Math.abs(v)); ap(n, Math.abs(v)); }
   const P = hi ? DD.sm(P0) : P0, sc = (look.sex === 'f' ? .97 : 1.0) * (.94 + (look.height ?? .5) * .12) * 1.02;

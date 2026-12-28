@@ -66,7 +66,9 @@ python3 -m http.server 8000
 | `src/career.js` | Special shows, bets, events, rivals, mastery, trophies |
 | `src/figure.js`, `src/body.js`, `src/gear.js` | Bodies, faces, armour |
 | `src/arena.js`, `src/ludus.js`, `src/map.js` | Places |
-| `src/stands.js`, `src/people.js` | The crowd, the sponsor and his guests, the horn players |
+| `src/rulers.js` | Who sits in the box in each city: name, office, tastes, sources |
+| `src/stage.js` | What each arena does to the fighters: posts, fire, spikes, lightning, tremors, mud, wind, javelins, chained beasts |
+| `src/stands.js`, `src/people.js` | The crowd, the emperor or governor in the box with his guests, the horn players |
 | `src/mats.js` | Scanned metal, leather, cloth, wood, stone and sand, shared by everything |
 | `src/physics.js`, `src/fx.js` | Cloth, nets, ragdolls, props, blood, dust |
 | `src/audio.js`, `src/sounds.js` | The mix, the layered score, where each sound sits in its file |
