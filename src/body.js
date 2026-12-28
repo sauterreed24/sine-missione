@@ -3,12 +3,13 @@ import { BODIES } from './fighters.js';
 import * as THREE from 'three';
 import { clamp, smooth, noiseTex } from './util.js';
 import { loadHair } from './hair.js';
+import { loadHide } from './hide.js';
 import { loadMats, matU, MATLIB } from './mats.js';
 import { noBlood } from './gore.js';
 let D = null, D2 = null;
 export const EXTRA = {};
 export async function loadBody(base = 'assets/', low = false) {
-  const [head, buf, a, b, sc, sd, sn, fn, pn, ey] = await Promise.all([fetch(base + 'body.json').then(r => r.json()), fetchBin(base), ...['skinA.webp', 'skinB.webp', 'skinC.webp', 'skinD.webp', 'skinN.jpg', 'faceN.jpg', 'poreN.jpg', 'eye.webp'].map(n => loadImg(base + n)), loadHair(base, loadImg), loadMats(base, loadImg, low)]);
+  const [head, buf, a, b, sc, sd, sn, fn, pn, ey] = await Promise.all([fetch(base + 'body.json').then(r => r.json()), fetchBin(base), ...['skinA.webp', 'skinB.webp', 'skinC.webp', 'skinD.webp', 'skinN.jpg', 'faceN.jpg', 'poreN.jpg', 'eye.webp'].map(n => loadImg(base + n)), loadHair(base, loadImg), loadHide(base, loadImg), loadMats(base, loadImg, low)]);
   const T = { uint16: Uint16Array, int16: Int16Array, uint8: Uint8Array, uint32: Uint32Array }, ch = {};
   for (const [k, c] of Object.entries(head.chunks)) ch[k] = { a: new T[c.t](buf, c.o, c.n), s: (c.s || 1) / 32767 };
   D = { ...head, ch, idx: ch.idx.a, src: ch.src.a, uv: Float32Array.from(ch.uv.a, x => x / 65535), si: ch.si.a, sw: ch.sw.a };
