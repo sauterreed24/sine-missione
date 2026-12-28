@@ -11,16 +11,16 @@ import { capsules, segSeg } from './physics.js';
 const C = c => new THREE.Color(c), a1 = V(), a2 = V(), a3 = V(), UP = V(0, 1, 0);
 // n: what it is, t: how to use it, w: warning when it is about to happen. All plain words, shown in the fight and on the map.
 export const STAGES = {
-  capua: { k: 'posts', n: 'Practice posts', t: 'Throw him into a post. Two hits and the post snaps.' },
-  pompeii: { k: 'quake', n: 'Earth tremors', t: 'The mountain is waking. When the ground shakes, hold your guard or you will stumble. So will he.', w: 'The ground shakes! Hold your guard' },
+  capua: { k: 'posts', n: 'Practice posts', t: 'Throw your opponent into a post. Two hits and the post snaps.' },
+  pompeii: { k: 'quake', n: 'Earth tremors', t: 'The mountain is waking. When the ground shakes, hold your guard or stumble. Your opponent can stumble too.', w: 'The ground shakes! Hold your guard' },
   verona: { k: 'javelins', n: 'Javelins', t: 'Run over one to pick it up. A heavy attack from a distance throws it.' },
-  lugdunum: { k: 'storm', n: 'Lightning', t: 'The iron poles draw the storm. When one crackles, get away from it, and leave him there.', w: 'Lightning! Get away from the pole' },
-  londinium: { k: 'mud', n: 'Mud', t: 'Mud slows your feet. A heavy attack or a throw puts a man standing in it on his back.' },
-  emerita: { k: 'bear', n: 'A chained bear', t: 'Stay out of its reach. Throw him into it.' },
+  lugdunum: { k: 'storm', n: 'Lightning', t: 'The iron poles draw the storm. When one crackles, get away from it, and leave your opponent there.', w: 'Lightning! Get away from the pole' },
+  londinium: { k: 'mud', n: 'Mud', t: 'Mud slows your feet. A heavy attack or a throw puts anyone standing in it on their back.' },
+  emerita: { k: 'bear', n: 'A chained bear', t: 'Stay out of its reach. Throw your opponent into it.' },
   leptis: { k: 'gust', n: 'Desert wind', t: 'Gusts shove both of you. Blows struck with the wind behind you hurt more.', w: 'A gust is coming!' },
-  alexandria: { k: 'fire', n: 'Fire bowls', t: 'Throw him into one and he burns.' },
-  ephesus: { k: 'spikes', n: 'Sharpened stakes', t: 'Throw him onto them. Mind your own back.' },
-  roma: { k: 'lion', n: 'The trapdoors', t: 'The floor opens and a chained lion comes up. Keep clear, or throw him to it.', w: 'The floor is opening!' },
+  alexandria: { k: 'fire', n: 'Fire bowls', t: 'Throw your opponent into one to start a fire.' },
+  ephesus: { k: 'spikes', n: 'Sharpened stakes', t: 'Throw your opponent onto them. Mind your own back.' },
+  roma: { k: 'lion', n: 'The trapdoors', t: 'The floor opens and a chained lion comes up. Keep clear, or throw your opponent to it.', w: 'The floor is opening!' },
 };
 const lamp = (c, k) => new THREE.MeshBasicMaterial({ color: C(c).multiplyScalar(k), toneMapped: false });
 const glowTex = (() => { let t; return () => { if (t) return t; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 2, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.35, 'rgba(255,255,255,.42)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return t = new THREE.CanvasTexture(c); }; })();
