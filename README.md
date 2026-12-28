@@ -34,7 +34,7 @@ No mouse needed, in fights or menus. Left hand moves, right hand fights.
 | Grab and throw | Hold L, tap J | | LB with X |
 | Break free when grabbed | J | | X |
 | Answer a blow | K, right after you guard one | | Y |
-| Brutal strike | K, when he reels and the prompt shows | | Y |
+| Brutal strike (near the wall, he goes into it) | K, when he reels and the prompt shows | | Y |
 | Play to the crowd (walk-out and lap of honour) | J raise, K roar, L beat | | X / Y / LB |
 | Throw a javelin you picked up | K from a distance | | Y |
 | Dodge | Space | Right arrow | A |
@@ -57,7 +57,9 @@ Each class has one power. Fill the small diamonds on the K key, and your next he
 | Provocator | Parry | Hits for nearly double |
 | Scissor | Hit his guard, or hook him | Tears his shield off |
 
-Watch the ring over your opponent. Gold: guard as it closes. Red: dodge, it goes through a guard. Green: hit back now.
+Find the rhythm: tap once, just as your cut lands, and the next one comes faster and harder, up to four times in a row. Hammering or holding the key still gives you the combo, without the bonus.
+
+Watch the ring beside your opponent. Gold: guard as it closes. Red: dodge, it goes through a guard. Green: hit back now.
 
 End a combo with K: J K is a kick that shoves him back, J J K sends him flying. Hold a direction while you grab to choose where he goes.
 
@@ -102,6 +104,7 @@ python3 -m http.server 8000
 | `src/boss.js` | Each champion's entrance, music and voice, and his own trick: how it is announced and how it is beaten |
 | `src/rulers.js` | Who sits in the box in each city: name, office, tastes, sources |
 | `src/stage.js` | What each arena does to the fighters: posts, fire, spikes, lightning, tremors, mud, wind, javelins, chained beasts |
+| `src/alive.js` | How the arena answers the fight: birds, smoke, petals and ash in the air, cloths and flowers from the stands, storm light, the golden sky and the eclipse |
 | `src/stands.js`, `src/people.js` | The crowd, the emperor or governor in the box with his guests, the horn players |
 | `src/mats.js` | Scanned metal, leather, cloth, wood, stone and sand, shared by everything |
 | `src/physics.js`, `src/fx.js` | Cloth, nets, ragdolls, props, blood, dust |
