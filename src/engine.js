@@ -6,6 +6,8 @@ export const QUALITY = {
   medium: { px: 1, msaa: 2, ao: 9, shadow: 2048, crowd: .6, bloom: 5, shafts: 1, dof: 1, dust: .75, shells: 9, hair: .7, fine: 1 },
   high: { px: 1.5, msaa: 4, ao: 14, shadow: 4096, crowd: 1, bloom: 6, shafts: 1, dof: 1, dust: 1, shells: 14, hair: 1, fine: 1 },
 };
+const SHED = [q => { q.shafts = 0; q.dof = 0; }, q => { q.ao = Math.min(q.ao, 7); }, q => { q.msaa = Math.min(q.msaa, 2); }, (q, e) => { e.crowdK = .75; }, (q, e) => { e.res = .9; }, q => { q.ao = 0; q.fine = 0; }, (q, e) => { e.res = .8; }, (q, e) => { if (e.qname === 'low') e.res = .7; }];
+export const SHEDS = SHED.length;
 const quadVS = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }';
 class Engine {
   constructor() { this.time = 0; this.real = 0; this.timeScale = 1; this.freeze = 0; this.slow = null; this.updaters = new Set(); this.res = 1; this.ft = 16; this.fps = 60; }
@@ -20,7 +22,7 @@ class Engine {
   }
   // compiled surface shaders outlive the scene that made them, so the next fight does not build them again
   keep() { const P = this.renderer.info.programs || []; for (const p of P) if (!p.kept && P.length < 260 && !/ShaderMaterial/.test(p.type)) { p.kept = 1; p.usedTimes++; } }
-  setQuality(q) { this.qname = q; this.q = QUALITY[q] || QUALITY.medium; this.res = 1; if (this.rt) { this.disposeRT(); this.resize(); } }
+  setQuality(q) { this.qname = q; this.q = { ...(QUALITY[q] || QUALITY.medium) }; this.res = 1; this.shed = 0; this.crowdK = 1; this.calmT = 0; if (this.rt) { this.disposeRT(); this.resize(); } }
   makeMats() {
     const mk = (u, fs) => new THREE.ShaderMaterial({ uniforms: u, vertexShader: quadVS, fragmentShader: fs, depthTest: false, depthWrite: false });
     this.mBright = mk({ t: { value: null }, px: { value: new THREE.Vector2() } }, `varying vec2 vUv; uniform sampler2D t; uniform vec2 px; vec3 s(vec2 o){ return min(texture2D(t,vUv+o*px).rgb,vec3(24.)); }
@@ -64,7 +66,7 @@ class Engine {
   }
   disposeRT() { this.rt.dispose(); this.ao1?.dispose(); this.ao2?.dispose(); this.ao1 = this.ao2 = null; this.bl.forEach(x => x.dispose()); this.up.forEach(x => x.dispose()); this.srt.dispose(); this.rt = null; }
   resize() {
-    const w = innerWidth || 800, h = innerHeight || 600, r = this.renderer; const px = Math.min(devicePixelRatio || 1, this.q.px * (w * h < 520000 ? 1.5 : 1));
+    const w = innerWidth || 800, h = innerHeight || 600, r = this.renderer; const px = Math.min(Math.max(devicePixelRatio || 1, this.qname === 'high' && !this.auto ? 1.25 : 1), this.q.px * (w * h < 520000 ? 1.5 : 1));
     this.w = w; this.h = h; r.setPixelRatio(1); const W = Math.max(2, Math.round(w * px * this.res)), H = Math.max(2, Math.round(h * px * this.res)); this.W = W; this.H = H; r.setSize(W, H, false);
     if (this.rt) this.disposeRT(); const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false };
     this.rt = new THREE.WebGLRenderTarget(W, H, { ...o, depthBuffer: true, samples: this.q.msaa }); this.rt.depthTexture = new THREE.DepthTexture(W, H, THREE.UnsignedIntType);
@@ -82,7 +84,7 @@ class Engine {
     for (let i = 1; i < this.bl.length; i++) { this.mDown.uniforms.t.value = this.bl[i - 1].texture; this.mDown.uniforms.px.value.set(1 / this.bl[i - 1].width, 1 / this.bl[i - 1].height); this.pass(this.mDown, this.bl[i]); }
     let last = this.bl[this.bl.length - 1]; for (let i = this.bl.length - 2; i >= 0; i--) { const u = this.mUp.uniforms; u.t.value = last.texture; u.b.value = this.bl[i].texture; u.px.value.set(1 / last.width, 1 / last.height); this.pass(this.mUp, this.up[i]); last = this.up[i]; }
     const o = this.mOut.uniforms; let sk = 0; o.aoK.value = 0;
-    if (this.ao1 && g.ao > 0) { const u = this.mAO.uniforms, f = Math.tan(cam.fov * Math.PI / 360) / cam.zoom; u.d.value = this.rt.depthTexture; u.px.value.set(1 / this.W, 1 / this.H); u.pr.value.set(f * cam.aspect, f, 0, 0); u.nf.value.set(cam.near, cam.far); u.N.value = this.q.ao; u.cs.value = this.q.fine && g.contact !== 0 ? 1 : 0; u.sd.value.copy(this.sunPos).transformDirection(cam.matrixWorldInverse); this.pass(this.mAO, this.ao1); this.mAB.uniforms.t.value = this.ao1.texture; this.mAB.uniforms.px.value.set(1 / this.ao1.width, 1 / this.ao1.height); this.pass(this.mAB, this.ao2); o.ao.value = this.ao2.texture; o.aoK.value = g.ao; }
+    if (this.ao1 && this.q.ao && g.ao > 0) { const u = this.mAO.uniforms, f = Math.tan(cam.fov * Math.PI / 360) / cam.zoom; u.d.value = this.rt.depthTexture; u.px.value.set(1 / this.W, 1 / this.H); u.pr.value.set(f * cam.aspect, f, 0, 0); u.nf.value.set(cam.near, cam.far); u.N.value = this.q.ao; u.cs.value = this.q.fine && g.contact !== 0 ? 1 : 0; u.sd.value.copy(this.sunPos).transformDirection(cam.matrixWorldInverse); this.pass(this.mAO, this.ao1); this.mAB.uniforms.t.value = this.ao1.texture; this.mAB.uniforms.px.value.set(1 / this.ao1.width, 1 / this.ao1.height); this.pass(this.mAB, this.ao2); o.ao.value = this.ao2.texture; o.aoK.value = g.ao; }
     { const vp = (this.vp ||= new THREE.Matrix4()), iv = (this.iv ||= new THREE.Matrix4()), pv = (this.pv ||= new THREE.Matrix4()); vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); iv.copy(vp).invert(); const cut = this.lastCam !== cam || !this.lp || this.lp.distanceToSquared(cam.position) > .8 || this.lf !== cam.fov && Math.abs(this.lf - cam.fov) > 3; o.mv.value.multiplyMatrices(pv, iv); o.mb.value = cut || !this.q.fine || this.calm || this.noBlur ? 0 : clamp((1 / 60) / Math.max(.004, this.dtr || .0166), .3, 1.4) * .6; pv.copy(vp); this.lastCam = cam; (this.lp ||= new THREE.Vector3()).copy(cam.position); this.lf = cam.fov; }
     o.punch.value = this.pk || 0; o.sharp.value = g.sharp ?? .22;
     if (this.q.shafts && g.shafts > 0) { const p = this.sunPos.clone().multiplyScalar(500).add(cam.position).project(cam); const f = p.z < 1 ? clamp(1.6 - Math.max(Math.abs(p.x), Math.abs(p.y))) : 0; if (f > 0) { this.mShaft.uniforms.t.value = this.rt.texture; this.mShaft.uniforms.d.value = this.rt.depthTexture; this.mShaft.uniforms.sun.value.set(p.x * .5 + .5, p.y * .5 + .5); this.pass(this.mShaft, this.srt); sk = f * g.shafts; } }
@@ -101,6 +103,9 @@ class Engine {
     this.real += dt; this.dtr = dt; if (this.pk) this.pk = this.pk < .004 ? 0 : this.pk * Math.exp(-dt * 9); let s = this.timeScale; if (this.slow) { this.slow.t -= dt; const k = clamp(this.slow.t / Math.min(.25, this.slow.d)); s *= lerp(1, this.slow.scale, k); if (this.slow.t <= 0) this.slow = null; }
     let g = dt * s; if (this.freeze > 0) { this.freeze -= dt; g *= .04; } this.time += g; this.tick(g, dt); this.render();
   }
-  adapt(ms) { this.ft = lerp(this.ft, ms, .05); this.fps = 1000 / this.ft; if (!this.auto) return; this.acc = (this.acc || 0) + ms; if (this.acc < 2500) return; this.acc = 0; const o = this.res; if (this.ft > 21 && this.res > .55) this.res = Math.max(.55, this.res - .1); else if (this.ft < 14 && this.res < 1) this.res = Math.min(1, this.res + .05); if (o !== this.res) this.resize(); }
+  adapt(ms) { this.ft = lerp(this.ft, Math.min(ms, 45), .05); this.fps = 1000 / this.ft; if (!this.auto) return; this.acc = (this.acc || 0) + ms; if (this.acc < 2500) return; this.acc = 0;
+    // a slow machine gives up the trimmings first and sharpness last; a passing hitch is made good again
+    if (this.ft > 21) { this.calmT = 0; if (this.shed < SHED.length) this.trim(this.shed + 1); } else if (this.ft < 18 && this.shed > 0 && (this.back || 0) < 4 && ++this.calmT >= 4) { this.calmT = 0; this.back = (this.back || 0) + 1; this.trim(this.shed - 1); } }
+  trim(n) { const Q = QUALITY[this.qname] || QUALITY.medium, ms = this.q.msaa, rs = this.res; this.q = { ...Q }; this.res = 1; this.crowdK = 1; for (let i = 0; i < n; i++) SHED[i](this.q, this); this.shed = n; if (this.q.msaa !== ms || this.res !== rs) this.resize(); }
 }
 export const engine = new Engine();

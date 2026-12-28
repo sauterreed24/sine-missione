@@ -1,4 +1,5 @@
 // Human figure: morphs the CC0 MakeHuman mesh into one person and cuts fitted garments, armour and hair from it.
+import { BODIES } from './fighters.js';
 import * as THREE from 'three';
 import { clamp, smooth, noiseTex } from './util.js';
 import { loadHair } from './hair.js';
@@ -68,7 +69,7 @@ export function buildShape(look, hi) {
   m('muscle', mus); m('ripped', look.soft ? 0 : .38 + (look.definition ?? .6) * 1.0); mass > 0 ? m('heavy', mass * .75) : m('lean', -mass * .6);
   const an = look.ancestry || [1, 0, 0]; m('african', an[1]); m('asian', an[2]); m('old', (look.age ?? .15) * .55);
   for (const [k, v] of Object.entries(look.face || {})) { if (!v || !D.faceKeys.includes(k)) continue; const n = `face.${k}${v < 0 ? '-' : '+'}`; addSparse(P0, n, Math.abs(v)); ap(n, Math.abs(v)); }
-  if (look.build) reshape(P0, J, look.build);
+  { const B = look.build || BODIES[look.frame]; if (B) reshape(P0, J, B); }
   const P = hi ? DD.sm(P0) : P0, sc = (look.sex === 'f' ? .97 : 1.0) * (.94 + (look.height ?? .5) * .12) * 1.02;
   let gy = 1e9; for (let i = 1; i < P.length; i += 3) gy = Math.min(gy, P[i]);
   for (let i = 0; i < P.length; i += 3) { P[i] *= sc; P[i + 1] = (P[i + 1] - gy) * sc; P[i + 2] *= sc; }
@@ -154,7 +155,7 @@ export function skinMaterial(look) {
         vec3 rel=texture2D(tC,vU).rgb*uKC; rel=min(rel,vec3(2.2)); float lum=dot(diffuseColor.rgb,vec3(.3,.59,.11)), dk=smoothstep(.14,.05,lum); rel=mix(rel,vec3(dot(rel,vec3(.33))),mix(.38,.62,dk)); vec3 sk=diffuseColor.rgb*mix(.80,1.25,dk); sk*=mix(vec3(1.),rel,.96);
         { float sun=smoothstep(.36,.62,vRef.y)*.45+smoothstep(.18,.44,abs(vRef.x))*.55; sk*=mix(vec3(1.05,1.02,1.),mix(vec3(.86,.76,.67),vec3(.92,.89,.86),dk),sun*.75); } sk*=.94+.12*n2.g; sk*=mix(vec3(1.),vec3(1.)+gCav*vec3(.17,.19,.19),uRel); sk=mix(sk,vec3(dot(sk,vec3(.3,.59,.11)))*vec3(1.16,.98,.86),mix(.10,.24,dk)); sk*=mix(.86,1.05,smoothstep(.2,.75,gPore));
         sk=mix(sk,sk*vec3(1.12,.80,.76),mA.b*.28);
-        if(uTat>3.5){ float t=paint(vRef,uTat,n1.b*.6+n2.g*.5); sk=mix(sk,uTatC*(.55+.6*n2.r),t*.80); } else if(uTat>.5){ float t=tattoo(vRef,uTat); sk=mix(sk,uTatC*(.6+lum),t*(.62+.3*n1.b)); }
+        sk*=vec3(.955,.985,.90); /* years in the sun */ if(uTat>3.5){ float t=paint(vRef,uTat,n1.b*.6+n2.g*.5); sk=mix(sk,uTatC*(.55+.6*n2.r),t*.80); } else if(uTat>.5){ float t=tattoo(vRef,uTat); sk=mix(sk,uTatC*(.6+lum),t*(.62+.3*n1.b)); }
         float st=.42+.8*texture2D(tN,vU*150.).b; float mus=smoothstep(.7545,.7575,vRef.y)*smoothstep(.036,.024,abs(vRef.x));
         float hm=max(max(mB.r*uScalp*(uScalp<.5?smoothstep(.0,.9,mB.r)*smoothstep(.30,.62,n2.r+n1.g*.5):1.),mB.b*.22),mB.g*max(uBeard,uMus*mus)); sk=mix(sk,uHair*vec3(.40,.37,.36)+sk*.05,clamp(hm*st*1.15,0.,.90)); gHm=clamp(hm*1.3,0.,1.);
         for(int i=0;i<10;i++){ vec3 q=vRef-uS[i].xyz; vec3 d=uSd[i].xyz; float h=clamp(dot(q,d),-uS[i].w,uS[i].w); float r=length(q-d*h); float w=uSd[i].w*(1.-.6*abs(h)/max(uS[i].w,.001))*(.8+.6*n1.b); float k=smoothstep(w*1.5,w*.4,r); sk=mix(sk,sk*vec3(1.35,1.02,.98)+vec3(.05,.02,.02),k*.85); gCav=mix(gCav,1.,k); gPore=mix(gPore,.6,k); }

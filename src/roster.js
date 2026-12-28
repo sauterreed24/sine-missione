@@ -1,23 +1,14 @@
 // Turns names into men: looks, kit and strength for opponents, deterministic from their name.
 import { rng, clamp } from './util.js';
 import { CLASSES, PALETTE, SKINS, HAIRCOL, EYECOL } from './data.js';
-import { MEN } from './fighters.js';
+import { MEN, BODIES } from './fighters.js';
 import { EMBLEMS, FIELDS } from './emblems.js';
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const LOCAL = { leptis: [3, 7], alexandria: [2, 7], ephesus: [1, 5], londinium: [0, 2], lugdunum: [0, 3], emerita: [1, 4], roma: [0, 7] };
 // the trade shapes the man: how each kind is built [muscle, weight, sharpness, height], and what he straps on besides the regulation kit
 const BUILD = { murmillo: [[.88, 1], [.70, 1], [.45, .85], [.45, .85]], secutor: [[.85, 1], [.50, .78], [.65, 1], [.40, .75]], thraex: [[.80, .98], [.34, .58], [.65, 1], [.25, .65]], hoplomachus: [[.78, .95], [.42, .68], [.55, .95], [.72, 1]], retiarius: [[.68, .88], [.08, .32], [.85, 1], [.55, .95]], dimachaerus: [[.80, 1], [.22, .46], [.85, 1], [.35, .75]], provocator: [[.82, 1], [.48, .72], [.50, .90], [.45, .80]], scissor: [[.88, 1], [.78, 1], [.30, .65], [.20, .55]] };
 // the frames men come in: see reshape() in body.js
-export const BODIES = {
-  athlete: { sh: .006, wa: .95, ne: 1.05, ca: 1.06 },
-  bull: { sh: .024, ch: 1.08, wa: 1.0, ne: 1.22, ar: 1.13, fo: 1.10, th: 1.07, ca: 1.12, hd: .98, lg: .98 },
-  barrel: { sh: .012, ch: 1.10, wa: 1.14, be: .055, hp: 1.05, ne: 1.18, ar: 1.08, fo: 1.08, th: 1.06, ca: 1.12, lg: .955 },
-  long: { sh: .010, wa: .92, ch: .97, ar: .95, fo: 1.0, th: .93, ca: 1.0, lg: 1.07, al: 1.05, ne: 1.02 },
-  wiry: { sh: -.004, wa: .88, ch: .94, ar: .88, fo: .97, th: .90, ca: .97, ne: .95, lg: 1.02 },
-  wedge: { sh: .030, ch: 1.07, wa: .90, hp: .95, ar: 1.09, fo: 1.06, th: .98, ca: 1.08, ne: 1.12 },
-  giant: { sh: .034, ch: 1.10, wa: 1.02, ar: 1.15, fo: 1.16, th: 1.09, ca: 1.14, ne: 1.26, lg: 1.05, al: 1.04, hd: .99 },
-  squat: { sh: .026, ch: 1.10, wa: 1.06, ar: 1.12, fo: 1.14, th: 1.10, ca: 1.14, ne: 1.24, lg: .92, al: .98 },
-};
+export { BODIES };
 const FRAME = { murmillo: 'bull', secutor: 'wedge', thraex: 'athlete', hoplomachus: 'long', retiarius: 'wiry', dimachaerus: 'wedge', provocator: 'athlete', scissor: 'barrel' };
 export const CUT = { murmillo: 'apron', secutor: 'apron', thraex: 'kilt', hoplomachus: 'strips', retiarius: 'apron', dimachaerus: 'kilt', provocator: 'strips', scissor: 'rag' };
 export const TRAPS = { murmillo: { wide: 1, bracer: 'l' }, secutor: { ring: 'l' }, thraex: { ring: 'l', teeth: 1 }, hoplomachus: { bracer: 'l' }, retiarius: { ring: 'r', wrap: 'r' }, dimachaerus: { cross: 1 }, provocator: { bracer: 'l', wide: 1 }, scissor: { bracer: 'l', wide: 1 } };
