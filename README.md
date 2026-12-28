@@ -18,7 +18,7 @@ The link opens only for the owner's claude.ai account until the page is shared f
 
 | A hunt at Leptis Magna | |
 | --- | --- |
-| ![A lion standing over a fallen murmillo](docs/hunt.jpg) | **What is in it**<br>40 opponents, each with his own body, gear, voice and habits you can learn and beat, and 10 special shows across ten cities: group fights, three in a row, and hunts against a leopard, a bear and a lion.<br>Eleven champions, each with his own look, voice, entrance and music, and a trick of his own: a charge across the sand, sand in your eyes, a whirlwind, three javelins, a trap you must not spring. Break one down and he throws off his helmet; bring him to the edge and he locks blades with you one last time.<br>Eight classes you can switch between, each with its own mastery and a power only it has: fill it your class's way, then press heavy attack.<br>The real men who ruled each place in AD 79 and 80 watch from the box. Do what they order and win their favour.<br>Something different to use or fear in every arena: fire bowls, spikes, a chained bear, lightning, mud, an earthquake.<br>Side bets, school events, returning rivals, forging, training and trophies.<br>Ten champions, each with a named weapon, piece of armour or charm to win and use.<br>Four kinds of execution, with blood you can turn down or off in Options.<br>Four difficulty levels, a practice lesson and an endless mode. |
+| ![A lion standing over a fallen murmillo](docs/hunt.jpg) | **What is in it**<br>40 opponents, each with his own body, gear, voice and habits you can learn and beat, and 10 special shows across ten cities: group fights, three in a row, and hunts against a leopard, a bear and a lion.<br>Eleven champions, each with his own look, voice, entrance and music, and a trick of his own: a charge across the sand, sand in your eyes, a whirlwind, three javelins, a trap you must not spring. Break one down and he throws off his helmet and fights a second fight: one smashes the ground so a ring of earth comes at you, one calls lightning down, one vanishes into a sandstorm, one plays dead. Bring him to the edge and he locks blades with you one last time.<br>Before every champion stands his contender, a named strong man with a trick, a rage and a bigger purse of his own.<br>Practice mode: spar for as long as you like. Pick any class for yourself and your opponent, change either man mid-session, and choose how he fights, from standing still to brutal.<br>Eight classes you can switch between, each with its own mastery and a power only it has: fill it your class's way, then press heavy attack.<br>The real men who ruled each place in AD 79 and 80 watch from the box. Do what they order and win their favour.<br>Something different to use or fear in every arena: fire bowls, spikes, a chained bear, lightning, mud, an earthquake.<br>Side bets, school events, returning rivals, forging, training and trophies.<br>Ten champions, each with a named weapon, piece of armour or charm to win and use.<br>Four kinds of execution, with blood you can turn down or off in Options.<br>Four difficulty levels, a practice lesson and an endless mode. |
 
 ## Controls
 
@@ -67,6 +67,8 @@ Every opponent shrugs off one kind of attack and is weak to another. You see bot
 
 Don't swing without a break. He reads it, parries and hits back. A guard, a dodge or a short pause starts the count again. The same heavy attack over and over also loses its force.
 
+In his second half a champion strings his tricks together. Get through a whole run of them untouched and he reels: that is your moment for a brutal strike.
+
 Beat a city's champion and you learn his move. Under Upgrades you can carry it on O in place of your class special. The eight fighting traits are there too: you earn them by the way you fight, and wear one at a time.
 
 When blades lock, hammer J. If your weapon is knocked away, run over it to pick it up.
@@ -94,6 +96,8 @@ python3 -m http.server 8000
 | `src/input.js` | Keys, gamepad, touch |
 | `src/ui.js`, `style.css` | Panels and styling |
 | `src/match.js` | One bout: intro, camera, referee, verdict |
+| `src/kill.js` | Executions: the blade is led through the body, and nothing bleeds until it touches |
+| `src/practice.js` | Practice mode: endless sparring with any class against any class, at seven levels |
 | `src/fighter.js`, `src/ai.js`, `src/moves.js` | Combat, opponents, key-pose animation |
 | `src/beast.js` | Lion, leopard and bear: teeth, claws, eyes, movement and behaviour |
 | `src/hide.js` | Their bodies, heads and coats, sculpted in code when the game starts |
@@ -101,7 +105,8 @@ python3 -m http.server 8000
 | `src/figure.js`, `src/body.js`, `src/gear.js` | Bodies, faces, armour |
 | `src/arena.js`, `src/ludus.js`, `src/map.js` | Places |
 | `src/fighters.js` | The 40 opponents: body, face, gear, voice and fighting habit, one entry each |
-| `src/boss.js` | Each champion's entrance, music and voice, and his own trick: how it is announced and how it is beaten |
+| `src/boss.js` | Champions and contenders: entrance, music, voice, and their tricks, how each is announced and how it is beaten |
+| `src/spectacle.js` | The big ones: the ring of breaking ground, called lightning, the sandstorm, the thrown shield |
 | `src/rulers.js` | Who sits in the box in each city: name, office, tastes, sources |
 | `src/stage.js` | What each arena does to the fighters: posts, fire, spikes, lightning, tremors, mud, wind, javelins, chained beasts |
 | `src/alive.js` | How the arena answers the fight: birds, smoke, petals and ash in the air, cloths and flowers from the stands, storm light, the golden sky and the eclipse |

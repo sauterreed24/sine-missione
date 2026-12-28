@@ -25,7 +25,7 @@ class Engine {
   setQuality(q) { this.qname = q; this.q = { ...(QUALITY[q] || QUALITY.medium) }; this.res = 1; this.shed = 0; this.crowdK = 1; this.calmT = 0; if (this.rt) { this.disposeRT(); this.resize(); } }
   makeMats() {
     const mk = (u, fs) => new THREE.ShaderMaterial({ uniforms: u, vertexShader: quadVS, fragmentShader: fs, depthTest: false, depthWrite: false });
-    this.mBright = mk({ t: { value: null }, px: { value: new THREE.Vector2() } }, `varying vec2 vUv; uniform sampler2D t; uniform vec2 px; vec3 s(vec2 o){ return min(texture2D(t,vUv+o*px).rgb,vec3(24.)); }
+    this.mBright = mk({ t: { value: null }, px: { value: new THREE.Vector2() } }, `varying vec2 vUv; uniform sampler2D t; uniform vec2 px; vec3 s(vec2 o){ vec3 c=texture2D(t,vUv+o*px).rgb; float g=c.r+c.g+c.b; return g>=0.&&g<1e6?min(c,vec3(24.)):vec3(0.); } /* one broken pixel must never spread through the glow to the whole picture */
       void main(){ vec3 c=(s(vec2(-1,-1))+s(vec2(1,-1))+s(vec2(-1,1))+s(vec2(1,1)))*.25; float l=max(c.r,max(c.g,c.b)); float k=max(l-1.05,0.); k=k/(k+.6); gl_FragColor=vec4(c*k,1.); }`);
     this.mDown = mk({ t: { value: null }, px: { value: new THREE.Vector2() } }, `varying vec2 vUv; uniform sampler2D t; uniform vec2 px; vec3 s(float x,float y){ return texture2D(t,vUv+vec2(x,y)*px).rgb; }
       void main(){ gl_FragColor=vec4(s(0.,0.)*.125+(s(-2.,-2.)+s(2.,-2.)+s(-2.,2.)+s(2.,2.))*.03125+(s(0.,-2.)+s(-2.,0.)+s(2.,0.)+s(0.,2.))*.0625+(s(-1.,-1.)+s(1.,-1.)+s(-1.,1.)+s(1.,1.))*.125,1.); }`);
@@ -56,6 +56,7 @@ class Engine {
         if(aoK>.001){ vec3 ax=texture2D(ao,vUv).rgb; float o=mix(1.,ax.r,aoK)*(1.-.50*ax.b); c*=mix(vec3(o),vec3(1.),vec3(.16,.05,.0)*(1.-o)); }
         { float z=lin(texture2D(d,vUv).x); c*=mix(vec3(1.),sepC,smoothstep(focus+2.5,focus+17.,z)*step(z,far*.8)); // the ring falls away behind them
           if(rimC.x+rimC.y+rimC.z>.001&&z<focus+5.){ float e=0.,s=clamp(5./z,.6,2.2); for(int i=1;i<5;i++) e+=smoothstep(.5,1.4,lin(texture2D(d,vUv+rimD*px*float(i)*1.5*s).x)-z); e*=.25; c+=(c*1.7+.035)*rimC*e*e; } } // and the sun picks out their edges
+        { float g=c.r+c.g+c.b; if(!(g>=0.&&g<1e6)) c=vec3(.02); }
         c+=texture2D(b,vUv).rgb*bloom; c+=texture2D(sh,vUv).r*shC*shK;
         c*=exposure; c=c*gain+lift*.02; vec3 o=agx(c);
         float l=dot(o,vec3(.2126,.7152,.0722)); o=mix(vec3(l),o,sat*(1.-desat)); o=(o-.5)*contrast+.5; { float y=clamp(dot(o,vec3(.2126,.7152,.0722)),0.,1.); o+=mix(tS,tH,smoothstep(.10,.72,y))*4.*y*(1.-y); o+=flash*vec3(.55,.62,.72)*(.35+y); }
