@@ -120,6 +120,8 @@ export function garment(sh, fn) {
   verts.forEach((r, i) => { const o = info[sr[r]]; for (let c = 0; c < 3; c++) p[i * 3 + c] += n[i * 3 + c] * o.off; G[i * 3] = o.e; G[i * 3 + 1] = o.t; G[i * 3 + 2] = o.a; }); g.setAttribute('aG', new THREE.BufferAttribute(G, 3)); g.setIndex(idx); return g;
 }
 // ---- materials
+// where feet and bodies are, so the ground under them goes dark even out of the sun
+export const feetU = { uFt: { value: Array.from({ length: 15 }, () => new THREE.Vector4(0, 9, 0, 0)) }, t: -1, n: 0 };
 export const sceneU = { uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uTime: { value: 0 } };
 const SKINLIT = () => THREE.ShaderChunk.lights_physical_pars_fragment.replace('void RE_Direct_Physical(', `// light goes a little way into skin and comes out redder: red wraps furthest round a form, blue hardly at all
       void RE_Direct_Skin( const in IncidentLight l, const in vec3 gp, const in vec3 N, const in vec3 V, const in vec3 cc, const in PhysicalMaterial m, inout ReflectedLight R ) {

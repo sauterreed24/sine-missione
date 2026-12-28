@@ -1,7 +1,7 @@
 // A posable human: numeric pose in, analytic IK, foot planting, additive springs, skin matrices out.
 import * as THREE from 'three';
 import { V, clamp, lerp, damp, smooth, aimQuat, wrapPi, TAU, DEG } from './util.js';
-import { bodyData, buildShape, skinGeometry, skinMaterial, eyeMaterial } from './body.js';
+import { bodyData, buildShape, skinGeometry, skinMaterial, eyeMaterial, feetU } from './body.js';
 import { hairCards, faceHair, hairMat } from './hair.js';
 import { engine } from './engine.js';
 import { Stain, warmBlood } from './gore.js';
@@ -127,7 +127,8 @@ export class Figure {
   }
   setLeg(s, S, K, A, axis, fq, toeBend) { const b = this.B[s], bi = this.D.bi, W = this.wp, Q = this.wq, th = bi['thigh_' + s], tt = bi['thigh_tw_' + s], c = bi['calf_' + s], f = bi['foot_' + s], bl = bi['ball_' + s], ax = V().copy(axis), u = V().subVectors(K, S), l = V().subVectors(A, K); W[th].copy(S); aimQuat(b.u, b.kx, u, ax, Q[th]); W[c].copy(K); aimQuat(b.l, b.kx, l, ax, Q[c]); W[tt].copy(S); t1.copy(b.u).normalize().applyQuaternion(Q[bi.pelvis]); q1.setFromUnitVectors(t1, t2.copy(u).normalize()).multiply(Q[bi.pelvis]); Q[tt].copy(q1).slerp(Q[th], .4); W[f].copy(A); Q[f].copy(fq); W[bl].copy(b.foot).applyQuaternion(fq).add(A); q2.setFromAxisAngle(t1.set(1, 0, 0), toeBend); Q[bl].copy(fq).multiply(q2); }
   saveBlend(d) { this.bl = { p: this.wp.map(v => v.clone()), q: this.wq.map(v => v.clone()), t: 0, d }; }
-  finish(dt) {
+  tread() { const U = feetU, L = U.uFt.value; if (U.t !== engine.real) { U.t = engine.real; U.n = 0; for (const v of L) v.w = 0; } if (this.opt.lo || this.still || !this.group.visible || U.n > 4) return; const o = U.n++ * 3, B = this.D.bi, W = this.wp; for (let i = 0; i < 2; i++) { const p = W[B[i ? 'ball_r' : 'ball_l']], q = W[B[i ? 'foot_r' : 'foot_l']]; L[o + i].set((p.x + q.x) / 2, Math.max(0, Math.min(p.y, q.y) - .03), (p.z + q.z) / 2, .15); } const c = W[B.spine_01]; L[o + 2].set(c.x, c.y, c.z, .52); }
+  finish(dt) { this.tread();
     if (this.bl && !this.ragdoll) { const b = this.bl; b.t += dt; const k = smooth(0, 1, b.t / b.d); if (k >= 1) this.bl = null; else for (let i = 0; i < this.nb; i++) { this.wp[i].lerpVectors(b.p[i], this.wp[i], k); q1.copy(this.wq[i]); this.wq[i].copy(b.q[i]).slerp(q1, k); } }
     const a = this.skeleton.boneMatrices, W = this.wp, Q = this.wq, J = this.J;
     for (let i = 0; i < this.nb; i++) { const q = Q[i], x = q.x, y = q.y, z = q.z, w = q.w, p = W[i], b = J[i], o = i * 16; const m0 = 1 - 2 * (y * y + z * z), m1 = 2 * (x * y + z * w), m2 = 2 * (x * z - y * w), m4 = 2 * (x * y - z * w), m5 = 1 - 2 * (x * x + z * z), m6 = 2 * (y * z + x * w), m8 = 2 * (x * z + y * w), m9 = 2 * (y * z - x * w), m10 = 1 - 2 * (x * x + y * y); a[o] = m0; a[o + 1] = m1; a[o + 2] = m2; a[o + 3] = 0; a[o + 4] = m4; a[o + 5] = m5; a[o + 6] = m6; a[o + 7] = 0; a[o + 8] = m8; a[o + 9] = m9; a[o + 10] = m10; a[o + 11] = 0; a[o + 12] = p.x - (m0 * b.x + m4 * b.y + m8 * b.z); a[o + 13] = p.y - (m1 * b.x + m5 * b.y + m9 * b.z); a[o + 14] = p.z - (m2 * b.x + m6 * b.y + m10 * b.z); a[o + 15] = 1; }
