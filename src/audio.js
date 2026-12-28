@@ -4,16 +4,16 @@ import { SHEETS, BEDS } from './sounds.js';
 export const vol = { master: .8, sfx: 1, crowd: .8, music: .6 };
 const DIR = new URL('../assets/audio/', import.meta.url).href;
 // the score: how long each loop is, and its layers from calm to furious
-const LOOPS = { harena: [61.93548, 3], ferrum: [58.18181, 3], imperator: [51.42857, 3], bestiae: [50, 3], sine: [88.42106, 1], ludus: [65.45454, 1], via: [48, 1], judicium: [24, 1] };
+const LOOPS = { harena: [61.93548, 3], ferrum: [58.18181, 3], imperator: [51.42857, 3], bestiae: [50, 3], sine: [88.42106, 1], oceanus: [41.73913, 2], celadus: [30.47619, 2], invictus: [45.56962, 2], epona: [30.31579, 2], mordax: [38.91892, 2], ferox: [41.14286, 2], mavortius: [45.71429, 2], ptolemaeus: [33.10345, 2], euxenius: [44.80000, 2], priscus: [36.92308, 2], verus: [37.89474, 2], ludus: [65.45454, 1], via: [48, 1], judicium: [24, 1] };
 // single pieces: how long the music waits for them, and how loud
-const STINGS = { pompa: [7.2, 1], signum: [1.7, .9], victoria: [11.5, 1], clades: [14, 1], mors: [2.6, 1], libertas: [50, 1] }, KEY = { ferrum: -2, bestiae: 2 };
+const STINGS = { pompa: [7.2, 1], signum: [1.7, .9], victoria: [11.5, 1], clades: [14, 1], mors: [2.6, 1], libertas: [50, 1] }, KEY = { ferrum: -2, bestiae: 2, celadus: -5, invictus: 2, mordax: -2, ferox: 2, mavortius: -2, euxenius: 5 };
 const LV = { crack: .5, ring: .3, splat: .6, growl: .55, growlB: .6, roarL: .95, roarB: 1, yelp: .55, boom: .75, heart: .8, crunch: .55, scrape: .3, step: .2, swing: .3, thrust: .28, whoosh: .34, clash: .72, block: .8, parry: .85, clang: .6, slash: .72, gurgle: .5, stab: .75, bash: .8, thud: .75, wood: .55, drop: .4, grunt: .45, hurt: .55, yell: .55, roar: .6, die: .75, gruntF: .42, hurtF: .5, yellF: .5, roarF: .55, dieF: .65, net: .4, netHit: .5, guard: .32, break: .8, gate: .7, coin: .35, ui: .3, paper: .35, hammer: .45, drum: .85, draw: .35, cheer: .7, ooh: .6, boo: .6, iugula: .7, mitte: .7, chant: .6, stomp: .6 };
 const VOICE = /^(grunt|hurt|yell|roar|die|growl|yelp)/, WEIGHT = { clash: .3, parry: .45, block: .3, clang: .3, bash: .45, boom: .55, break: .6, crunch: .3, roarL: .5, roarB: .55 };
 let C = null, master, sfxG, crowdG, crowdW, stG, musG, musF, duck, side, verb; const raw = {}, buf = {}, at = {}, last = {}, live = [];
 // bytes can be fetched before the first key press; the browser only lets them be decoded and played after it
 const bytes = n => raw[n] ||= (async () => { for (let i = 0; ; i++) try { const r = await fetch(DIR + n + '.mp3'); if (!r.ok) throw new Error(n + ' ' + r.status); return await r.arrayBuffer(); } catch (e) { if (i > 2) { delete raw[n]; throw e; } await new Promise(r => setTimeout(r, 600 * (i + 1))); } })();
 const load = n => buf[n] ||= bytes(n).then(b => { delete raw[n]; return new Promise((y, x) => C.decodeAudioData(b.slice(0), y, x)?.catch?.(x)); }).then(b => { if (buf[n]) buf[n].b = b; return b; }).catch(e => { delete buf[n]; throw e; });
-const files = n => LOOPS[n][1] > 1 ? ['a', 'b', 'c'].map(s => n + '-' + s) : [n]; const quiet = () => { };
+const files = n => LOOPS[n][1] > 1 ? ['a', 'b', 'c'].slice(0, LOOPS[n][1]).map(s => n + '-' + s) : [n]; const quiet = () => { };
 const G = (v, ...to) => { const g = C.createGain(); g.gain.value = v; to.forEach(t => g.connect(t)); return g; }; const F = (type, hz, db = 0, q = .7) => { const b = C.createBiquadFilter(); b.type = type; b.frequency.value = hz; b.gain.value = db; b.Q.value = q; return b; };
 const comp = (th, ratio, knee, a, r) => { const c = C.createDynamicsCompressor(); c.threshold.value = th; c.ratio.value = ratio; c.knee.value = knee; c.attack.value = a; c.release.value = r; return c; };
 const to = (p, v, tau, t = C.currentTime) => { p.cancelScheduledValues(t); p.setTargetAtTime(v, t, tau); };
@@ -36,7 +36,7 @@ export const audio = {
   // whatever is still missing: runs on every key press, so a dropped connection only costs a moment
   got: {}, grab(n, f) { if (this.got[n]) return; this.got[n] = 1; load(n).then(f).catch(() => { this.got[n] = 0; }); },
   fill() {
-    this.grab('hits', b => { at.hits = this.tick0(b); this.ok = true; for (const n in STINGS) if (n !== 'libertas') this.grab(n, quiet); }); this.grab('crowd', b => { at.crowd = this.tick0(b); });
+    this.grab('hits', b => { at.hits = this.tick0(b); this.ok = true; for (const n in STINGS) if (n !== 'libertas') this.grab(n, quiet); }); this.grab('crowd', b => { at.crowd = this.tick0(b); }); this.grab('men', b => { at.men = this.tick0(b); });
     for (const n in BEDS) this.grab(n, b => { const s = C.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = .25; s.loopEnd = .25 + BEDS[n]; s.connect(this[n].g); s.start(0, .25 + Math.random() * BEDS[n]); });
   },
   warm(n) { bytes(n).catch(quiet); },
@@ -54,15 +54,18 @@ export const audio = {
     while (live.length > 44) { const o = live.shift(); try { o.stop(); } catch { } }
     const [a, d] = L[i], s = C.createBufferSource(), g = G(v * rand(.86, 1.08)); s.buffer = b; s.playbackRate.value = rate; let o = g; s.connect(g); if (lo) { const q = F('lowpass', lo); o.connect(q); o = q; } if (pan && C.createStereoPanner) { const p = C.createStereoPanner(); p.pan.value = clamp(pan, -.8, .8); o.connect(p); o = p; } if (bus) o.connect(bus); if (wet) o.connect(G(wet, verb)); s.start(t, Math.max(0, a + (at[sheet] || 0)), d + .01); live.push(s); s.onended = () => { const k = live.indexOf(s); if (k >= 0) live.splice(k, 1); }; this.log?.push([t, n, v]); return s;
   },
-  sfx(n, v = 1, pan = 0, rate = 1) { if (!C || !this.ok || v < .02) return; const k = v * (LV[n] ?? .5), w = WEIGHT[n], still = n === 'ui' || n === 'coin' || n === 'paper' || n === 'hammer'; this.play('hits', n, k, pan, rate * rand(.95, 1.05) * (still ? 1 : this.slow), sfxG, still ? .03 : (VOICE.test(n) ? .3 : .2) * vol.sfx); if (w && v > .5) { const t = C.currentTime, g = side.gain; if (t > (this.sideT || 0)) { to(g, 1 - w * Math.min(1, v), .008); g.setTargetAtTime(1, t + .07, .13); this.sideT = t + .05; } } },
+  // vo: which man's throat. The first bank lives with the other sounds, the rest have a sheet of their own
+  sfx(n, v = 1, pan = 0, rate = 1, vo = 0) { if (!C || !this.ok || v < .02) return; const k = v * (LV[n] ?? .5), own = vo && buf.men?.b && SHEETS.men[n + vo], w = WEIGHT[n], still = n === 'ui' || n === 'coin' || n === 'paper' || n === 'hammer'; this.play(own ? 'men' : 'hits', own ? n + vo : n, k, pan, rate * (n.startsWith('say_') ? 1 : rand(.96, 1.04)) * (still ? 1 : this.slow), sfxG, still ? .03 : (VOICE.test(n) ? .3 : .2) * vol.sfx); if (w && v > .5) { const t = C.currentTime, g = side.gain; if (t > (this.sideT || 0)) { to(g, 1 - w * Math.min(1, v), .008); g.setTargetAtTime(1, t + .07, .13); this.sideT = t + .05; } } },
+  say(n, v = 1, pan = 0, rate = 1) { if (C && buf.men?.b) this.play('men', 'say_' + n, v * .95, pan, rate, sfxG, .34 * vol.sfx); },
   crowd(n, v = 1) { if (!C) return; const t = C.currentTime; if (n === 'cheer' || n === 'ooh') { const d = t - (this.chT ?? -9); if (d < .9 && n === 'ooh') return; if (d < 1.4) v *= .55; this.chT = t; } this.play('crowd', n, v * (LV[n] ?? .7), 0, rand(.95, 1.05), crowdG, .1 * vol.crowd); },
   // ---- the score
-  cue(n) { if (!C || !LOOPS[n]) return; const keep = new Set([...files(n), ...(this.cur ? files(this.cur.n) : [])]); for (const k of Object.keys(LOOPS).flatMap(files)) if (buf[k] && !keep.has(k)) delete buf[k]; return Promise.all(files(n).map(load)); },
+  ready(n) { this.next = n; if (n) this.cue(n)?.catch(quiet); },
+  cue(n) { if (!C || !LOOPS[n]) return; const keep = new Set([...files(n), ...(this.cur ? files(this.cur.n) : []), ...(this.next ? files(this.next) : [])]); for (const k of Object.keys(LOOPS).flatMap(files)) if (buf[k] && !keep.has(k)) delete buf[k]; return Promise.all(files(n).map(load)); },
   music(n) {
     if (this.want === n && (this.cur || this.wait || n === 'off')) return; this.want = n; if (this.cur && this.cur.n !== n) { const c = this.cur, t = C.currentTime; this.cur = null; const T = n === 'judicium' || n === 'off' ? .35 : .7; to(c.g.gain, 0, T); c.s.forEach(s => s.stop(t + T * 6)); } if (n === 'off' || this.cur) return;
-    const k = this.wait = {}; this.cue(n).then(B => { if (this.wait !== k) return; this.wait = null; if (this.want !== n) return; const t = Math.max(C.currentTime + .06, this.stingT || 0), g = G(n === 'bestiae' ? .85 : 1, musG), c = this.cur = { n, g, t, s: [], l: [] }; this.inten = Math.min(this.inten, .5); B.forEach((b, i) => { const s = C.createBufferSource(), l = G(this.layer(i), g); s.buffer = b; s.loop = true; s.loopStart = .25; s.loopEnd = .25 + LOOPS[n][0]; s.connect(l); s.start(t, .25); c.s.push(s); c.l.push(l); }); }).catch(() => { if (this.wait === k) { this.wait = null; this.want = 'off'; } });
+    const k = this.wait = {}; this.cue(n).then(B => { if (this.wait !== k) return; this.wait = null; if (this.want !== n) return; const t = Math.max(C.currentTime + .06, this.stingT || 0), g = G(n === 'bestiae' ? .85 : 1, musG), c = this.cur = { n, g, t, s: [], l: [] }; this.inten = Math.min(this.inten, .5); B.forEach((b, i) => { const s = C.createBufferSource(), l = G(this.layer(i, B.length), g); s.buffer = b; s.loop = true; s.loopStart = .25; s.loopEnd = .25 + LOOPS[n][0]; s.connect(l); s.start(t, .25); c.s.push(s); c.l.push(l); }); }).catch(() => { if (this.wait === k) { this.wait = null; this.want = 'off'; } });
   },
-  layer(i) { const x = this.inten, s = (a, b) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }; return i === 0 ? 1.35 - .35 * s(.2, .6) : i === 1 ? s(.16, .4) : s(.5, .72); },
+  layer(i, n = 3) { const x = this.fury ? 1 : this.inten, s = (a, b) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }; if (n === 2) return i ? .42 + .66 * s(.3, .75) : 1.12 - .12 * s(.3, .75); return i === 0 ? 1.35 - .35 * s(.2, .6) : i === 1 ? s(.16, .4) : s(.5, .72); },
   // a horn call, a victory, a death: the loop underneath steps back until it is over
   sting(n) {
     if (!C) return; const [hold, v] = STINGS[n], t = C.currentTime, wait = n === 'pompa' || n === 'signum' ? hold : hold * .9, key = this.sg = {}; this.after(t + wait);
@@ -79,7 +82,7 @@ export const audio = {
     let m = o.music || 'off'; if (m === 'ludus' && this.title) m = 'sine'; if (!C) { return; } if (this.low && !o.low) this.hold(false); if (this.low) { this.music(m); return; } const t = C.currentTime, k = o.crowd ?? 0; this.crowdL = lerp(this.crowdL, k, 1 - Math.exp(-(k > this.crowdL ? 6 : 1.1) * dt)); const c = this.crowdL, on = c > .01;
     to(this.murmur.g.gain, on ? .09 + c * .07 : 0, .2); to(this.roarbed.g.gain, Math.max(0, c - .22) * .3, .12); to(this.roarbed.q.frequency, 1800 + c * 9000, .12); to(this.wind.g.gain, (o.wind ?? 0) * .8, .4);
     const sc = o.scale ?? 1; this.slow = lerp(this.slow, clamp(.45 + sc * .55, .62, 1), 1 - Math.exp(-14 * dt)); const f = sc < .75 ? 650 : 20000; if (f !== this.mf) { this.mf = f; to(musF.frequency, f, f < 1e3 ? .05 : .18); }
-    this.music(m); const x = o.intensity || 0; this.inten = lerp(this.inten, x, 1 - Math.exp(-dt / (x > this.inten ? .7 : 5))); if (this.cur) this.cur.l.forEach((l, i, L) => { if (L.length > 1) l.gain.setTargetAtTime(this.layer(i), t, .25); }); if (this.holdT && t > this.holdT) { this.holdT = 0; this.musV(.6); }
+    this.music(m); const x = o.intensity || 0; this.inten = lerp(this.inten, x, 1 - Math.exp(-dt / (x > this.inten ? .7 : 5))); if (this.cur) this.cur.l.forEach((l, i, L) => { if (L.length > 1) l.gain.setTargetAtTime(this.layer(i, L.length), t, .25); }); if (this.holdT && t > this.holdT) { this.holdT = 0; this.musV(.6); }
     if (!this.ok) return; const hb = o.heart || 0; if (hb > 0) { this.hb = (this.hb || 0) - dt; if (this.hb <= 0) { this.hb = lerp(1.05, .66, hb); this.sfx('heart', .35 + hb * .65); } }
     if (o.stomp) { this.sb = (this.sb || 0) - dt; if (this.sb <= 0) { this.sn3 = (this.sn3 || 0) + 1; this.sb = [.33, .33, .66][this.sn3 % 3]; this.crowd('stomp', o.stomp * (this.sn3 % 3 === 2 ? 1 : .7)); } }
     // somebody up in the stands always has an opinion

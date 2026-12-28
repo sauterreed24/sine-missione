@@ -26,9 +26,12 @@ They need Python 3 with numpy and scipy, `ffmpeg`, and the recordings named in `
 | `sine` | Title |
 | `ludus`, `via` | School, map |
 | `harena`, `ferrum` | Fights, by city |
-| `imperator` | Champions and Rome |
+| `imperator` | Rome, and before a champion walks in |
+| `oceanus`, `celadus`, `invictus`, `epona`, `mordax`, `ferox`, `mavortius`, `ptolemaeus`, `euxenius`, `priscus`, `verus` | One theme for each champion, in two layers |
 | `bestiae` | Animal hunts |
 | `judicium` | The verdict |
 | `pompa`, `signum`, `mors`, `victoria`, `clades`, `libertas` | Entrance, first blow, killing blow, win, loss, the wooden sword |
+
+The sheet `men.mp3` holds four more men's voices (`grunt1` to `die4`) and the few words champions say. `sfx.py make men` builds it.
 
 Fight pieces come in three layers (`-a`, `-b`, `-c`) that start together. The game fades the upper two in as the fight heats up. Loops carry a quarter of a second of themselves at both ends, so the padding MP3 adds never reaches the loop point.

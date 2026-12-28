@@ -13,6 +13,30 @@ export const STANCES = {
   fists: S({ hYaw: -.45, hy: -.12, hPitch: .12, cPitch: .14, cYaw: .05, lf: [.15, .28, .15], rf: [.16, -.26, .8], r: [-.02, -.12, .50], rd: [-.75, .6, .2], rk: [.1, .1, 1], l: [.0, -.02, .66], ld: [-.75, .6, .1], lk: [.1, .1, 1] }),
   relaxed: S({ hYaw: -.12, hy: -.012, hPitch: .02, cPitch: .02, lf: [.12, .05, .22], rf: [.13, -.05, .35], r: [.24, -.94, .12], rd: [.15, -.72, .7], l: [.22, -.94, .10], ld: [-.6, .1, .75], lk: [.55, -.45, .5], rcurl: .9, lcurl: .8 }),
 };
+// the same shield is carried three ways: braced, hunched behind it, or sword up over the rim
+export const CARRY = {
+  thraex: { hy: -.155, hPitch: .15, cPitch: .13, r: [.50, -.10, .16], rd: [.05, .86, .40] },
+  secutor: { hYaw: -.52, hy: -.150, hPitch: .19, cPitch: .20, nPitch: -.05, lf: [.15, .37, .1], rf: [.17, -.33, .85], r: [.35, -.52, -.02], rd: [-.10, .34, .94], l: [-.10, -.26, .63], ld: [-1, .04, .05], lk: [.05, .06, 1] },
+  provocator: { hYaw: -.78, hy: -.065, hPitch: .04, cPitch: .05, cYaw: .16, lf: [.11, .33, .08], rf: [.14, -.27, .95], r: [.46, .20, .06], rd: [-.10, -.10, 1], rk: [.05, .85, .3], rel: .75, l: [-.10, -.40, .62] },
+};
+// how each man carries himself. cad: steps a second, lift: how high the feet come, sway/roll/twist/bob: how much of him moves, hop: how light he stands
+export const MANNER = {
+  murmillo: { cad: .90, lift: .85, sway: 1.40, roll: 1.35, twist: .9, bob: 1.15, hop: .35, wv: .7 }, secutor: { cad: 1.02, lift: .95, sway: .9, roll: .9, twist: .8, bob: .8, hop: .5, wv: .7 },
+  provocator: { cad: .97, lift: .9, sway: .7, roll: .7, twist: .7, bob: .8, hop: .45, wv: .6 }, thraex: { cad: 1.12, lift: 1.3, sway: 1.05, roll: 1.1, twist: 1.25, bob: 1.5, hop: 1.5, wv: 1.4 },
+  hoplomachus: { cad: .95, lift: .95, sway: .65, roll: .7, twist: .8, bob: .8, hop: .5, wv: .8 }, retiarius: { cad: 1.14, lift: 1.55, sway: 1.0, roll: .9, twist: 1.3, bob: 1.6, hop: 2.0, wv: 1.3 },
+  dimachaerus: { cad: 1.07, lift: 1.1, sway: 1.35, roll: 1.2, twist: 1.6, bob: 1.1, hop: 1.1, wv: 1.6 }, scissor: { cad: .88, lift: .8, sway: 1.25, roll: 1.6, twist: 1.0, bob: 1.2, hop: .3, wv: .9, limp: .10 },
+};
+// what he does with his hands when nobody is swinging: [pose, seconds, beats of the wrist]
+export const FIDGET = {
+  murmillo: [[{ r: [.02, -.22, .56], rd: [-.95, .25, .2], rk: [0, .2, 1], l: [-.02, -.30, .56], cPitch: .14 }, 1.15, 3], [{ cRoll: .12, hRoll: -.05, r: [.52, -.62, .02], rd: [.25, .3, .9], nRoll: .12 }, 1.3, 1]],
+  secutor: [[{ hy: -.19, cPitch: .28, nPitch: .12, l: [-.08, -.16, .66] }, 1.0, 2], [{ nRoll: .16, cRoll: -.08, r: [.48, -.38, .12], rd: [-.4, .6, .7] }, 1.1, 1]],
+  provocator: [[{ r: [-.10, -.24, .34], rd: [-.85, .5, .1], rk: [0, 0, 1], cPitch: -.05 }, 1.1, 2], [{ l: [.10, -.42, .46], r: [.56, .02, .20], rd: [.2, .2, .95], nPitch: -.08 }, 1.2, 1]],
+  thraex: [[{ r: [.56, .08, .28], rd: [.75, .55, .3], rk: [.4, .2, .8], cYaw: -.10 }, .95, 3], [{ r: [.10, -.05, .62], rd: [-.8, .55, .2], l: [.05, -.32, .66], cYaw: .15 }, .9, 2]],
+  hoplomachus: [[{ r: [.44, .06, .06], rd: [-.05, -.12, 1], rel: .6 }, 1.2, 1], [{ r: [.40, -.34, .02], rd: [.05, .4, .9], l: [-.02, -.18, .74] }, 1.2, 2]],
+  retiarius: [[{ r: [.30, -.40, .20], rd: [-.55, .42, .75], hx: .05, cRoll: -.08 }, .9, 2], [{ r: [.24, -.56, .02], rd: [-.1, .30, 1], hy: -.19 }, .9, 3]],
+  dimachaerus: [[{ r: [.05, -.06, .60], rd: [-.75, .65, .2], l: [.0, .0, .58], ld: [-.75, .65, .3], cPitch: .1 }, 1.0, 3], [{ r: [.55, -.30, .36], rd: [.7, .55, .4], l: [.42, -.24, .42], ld: [.6, .6, .5] }, 1.1, 2]],
+  scissor: [[{ r: [.05, -.22, .52], rd: [-.85, .5, .2], l: [.0, -.14, .60], ld: [-.7, .7, .1] }, 1.2, 4], [{ l: [.16, -.02, .66], ld: [-.6, .75, .3], cRoll: -.12, nRoll: -.1 }, 1.1, 1]],
+};
 const E = {}; const def = (n, m) => E[n] = { name: n, root: [], hit: [], cost: 0, ...m };
 // k: [time, overrides]; hit: [from, to, source, damage multiplier, options]; root: [from, to, metres forward]
 export const mirror = o => { const q = {}; const sw = { r: 'l', l: 'r', rd: 'ld', ld: 'rd', rk: 'lk', lk: 'rk', rel: 'lel', lel: 'rel', rcurl: 'lcurl', lcurl: 'rcurl' }; for (const k in o) { if (sw[k]) q[sw[k]] = o[k]; else if (/Yaw|Roll|^hx$|spin/.test(k)) q[k] = -o[k]; else q[k] = o[k]; } return q; };
@@ -184,10 +208,10 @@ export const MOVES = E;
 // ---- playback: Hermite through the keys, from wherever the body is to wherever the stance is
 export class Player {
   constructor() { this.a = new Float32Array(NF); this.t = 0; this.on = false; this.v = new Float32Array(NF); }
-  play(keys, dur, from, stance, speed = 1, spun = 0) { this.spun = spun; this.end = new Float32Array(NF); this.from = Float32Array.from(from); this.keys = keys.map(([t, o]) => ({ t, p: pose(stance, o) })); this.dur = dur; this.t = 0; this.speed = speed; this.on = true; }
+  play(keys, dur, from, stance, speed = 1, spun = 0, v0) { this.spun = spun; if (v0) this.v.set(v0); else this.v.fill(0); this.end = new Float32Array(NF); this.from = Float32Array.from(from); this.keys = keys.map(([t, o]) => ({ t, p: pose(stance, o) })); this.dur = dur; this.t = 0; this.speed = speed; this.on = true; }
   sample(st0, out) {
     const stance = this.end; stance.set(st0); stance[F.spin] += this.spun;
     const K = this.keys, n = K.length, t = this.t; let i = 0; while (i < n && K[i].t <= t) i++; const P = j => j < 0 ? this.from : j >= n ? stance : K[j].p, T = j => j < 0 ? 0 : j >= n ? this.dur : K[j].t; const a = i - 1, b = i, ta = T(a), tb = T(b), u = clamp((t - ta) / Math.max(1e-4, tb - ta)), h = tb - ta, u2 = u * u, u3 = u2 * u, h0 = 2 * u3 - 3 * u2 + 1, h1 = u3 - 2 * u2 + u, h2 = -2 * u3 + 3 * u2, h3 = u3 - u2; const pa = P(a), pb = P(b), pp = P(a - 1), pn = P(b + 1), tp = T(a - 1), tn = T(b + 1);
-    for (let k = 0; k < NF; k++) { const x = pa[k], y = pb[k]; let ma = a < 0 ? 0 : (y - pp[k]) / Math.max(.02, tb - tp), mb = b >= n ? 0 : (pn[k] - x) / Math.max(.02, tn - ta); const s = (y - x) / Math.max(.02, h); if (s * ma <= 0) ma = 0; else ma = Math.sign(ma) * Math.min(Math.abs(ma), 2.6 * Math.abs(s)); if (s * mb <= 0) mb = 0; else mb = Math.sign(mb) * Math.min(Math.abs(mb), 2.6 * Math.abs(s)); out[k] = h0 * x + h1 * h * ma + h2 * y + h3 * h * mb; }
+    for (let k = 0; k < NF; k++) { const x = pa[k], y = pb[k]; let ma = a < 0 ? 0 : (y - pp[k]) / Math.max(.02, tb - tp), mb = b >= n ? 0 : (pn[k] - x) / Math.max(.02, tn - ta); const s = (y - x) / Math.max(.02, h); if (s * ma <= 0) ma = 0; else ma = Math.sign(ma) * Math.min(Math.abs(ma), 2.6 * Math.abs(s)); if (s * mb <= 0) mb = 0; else mb = Math.sign(mb) * Math.min(Math.abs(mb), 2.6 * Math.abs(s)); if (a < 0) { const c = .9 / Math.max(.04, h); ma = clamp(this.v[k], -c, c); } /* an arm already moving keeps moving */ out[k] = h0 * x + h1 * h * ma + h2 * y + h3 * h * mb; }
   }
 }

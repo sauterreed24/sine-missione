@@ -15,6 +15,14 @@ export const TRICKS = {
   bait: { n: 'The trap', t: 'He stands wide open and waits. Hit him then and he cuts you down. Wait it out, or grab him.', how: ['It is a trap. Do not swing. Wait, or grab', 'none'] },
 };
 export const OWN = { Oceanus: ['rush'], Celadus: ['sand'], Invictus: ['barrage'], 'Epona\'s Son': ['whirl'], Mordax: ['haul'], Ferox: ['leaps'], Mavortius: ['iron'], Ptolemaeus: ['volley'], Euxenius: ['bait', 'whirl'], Priscus: ['rush', 'iron'], Verus: ['whirl', 'sand', 'bait'] };
+// how each of them comes in: his own music, his own throat [bank, pitch], what he does when the town looks at him, and the words he says, if any
+const WIDE = { hYaw: 0, hy: -.03, cPitch: -.16, nPitch: -.22, look: 0, lf: [.18, .08, .3], rf: [.18, -.06, .35], two: 0, r: [.92, .10, .22], rd: [.6, .7, .3], l: [.92, .10, .22], ld: [-.6, .7, .3], snarl: .8, shout: .8 };
+export const BOSS = {
+  Oceanus: { theme: 'oceanus', v: [2, .90], act: 'beat', line: ['laugh', '', .92] }, Celadus: { theme: 'celadus', v: [1, 1.0], act: 'hold1', love: 1 }, Invictus: { theme: 'invictus', v: [4, .92], act: 'victory' }, 'Epona\'s Son': { theme: 'epona', v: [0, 1.0], act: WIDE },
+  Mordax: { theme: 'mordax', v: [3, .90], act: 'roar', line: ['mercy', 'Mercy is for the weak.', .94] }, Ferox: { theme: 'ferox', v: [4, 1.06], act: 'roar' }, Mavortius: { theme: 'mavortius', v: [3, 1.0], act: 'beat', line: ['all', 'Is that all you have?', .90] }, Ptolemaeus: { theme: 'ptolemaeus', v: [1, .88], act: 'victory' },
+  Euxenius: { theme: 'euxenius', v: [0, .92], act: WIDE }, Priscus: { theme: 'priscus', v: [2, .96], act: 'salute' }, Verus: { theme: 'verus', v: [2, .84], act: WIDE },
+};
+export const bossOf = f => f?.boss && BOSS[f.name] || null;
 export const tricksOf = f => f?.boss && OWN[f.name] || [];
 export class Trick {
   constructor(me, list) { this.me = me; this.L = list; this.i = 0; this.next = rand(6, 8); this.on = null; this.t = 0; me.trick = this; if (list.length > 1) me.dmg *= .88; /* more tricks, lighter blows */ }

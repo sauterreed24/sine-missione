@@ -126,9 +126,11 @@ MIX = {
  'hn': (-.22, .8, .42, -20, [('hp', 80, 0), ('pk', 1300, 1.5, .8)]), 'tb': (.25, .7, .34, -20, [('hp', 60, 0), ('pk', 2200, 2, .8)]), 'tu': (.18, .4, .28, -22, [('hp', 35, 0)]), 'tp': (.1, .6, .38, -23, [('hp', 180, 0)]),
  'ob': (-.1, .4, .42, -22, [('hp', 180, 0), ('pk', 1400, -1, 1)]), 'bn': (.1, .4, .36, -24, [('hp', 80, 0)]), 'fl': (-.15, .4, .45, -24, [('hp', 200, 0)]), 'harp': (-.3, .7, .34, -23, [('hp', 70, 0)]), 'lute': (.22, .6, .26, -23, [('hp', 90, 0), ('hs', 6000, -1, .7)]),
  'org': (0, 1, .4, -23, [('hp', 60, 0), ('lp', 7000, 0)]), 'ch': (0, 1.1, .5, -20, [('hp', 110, 0), ('pk', 400, -1.5, 1), ('hs', 6000, 2, .7)]), 'psal': (-.2, .8, .5, -26, [('hp', 200, 0)]),
+ 'grind': (0, .5, .14, -20, [('hp', 48, 0), ('pk', 260, -3, .9), ('pk', 1500, 3, .8), ('lp', 6500, 0)]), 'slam': (0, .7, .26, -16, [('hp', 28, 0), ('ls', 80, 3, .7), ('pk', 350, -4, .9), ('pk', 2600, 3, .8)]),
  'low': (0, .5, .22, -17, [('hp', 26, 0), ('ls', 70, 2.5, .7), ('pk', 320, -3, .9), ('pk', 3000, 2.5, .8)]), 'drum': (0, .8, .24, -19, [('hp', 60, 0), ('pk', 400, -2, 1), ('hs', 5000, 3, .7)]), 'hand': (.1, .8, .2, -22, [('hp', 60, 0), ('hs', 6000, 2, .7)]), 'timp': (-.1, .5, .3, -21, [('hp', 40, 0)]),
  'metal': (.35, .8, .32, -25, [('hp', 300, 0)]), 'cym': (0, 1, .3, -25, [('hp', 250, 0), ('hs', 9000, -1.5, .7)]), 'shout': (0, 1, .4, -22, [('hp', 140, 0), ('pk', 1800, 2, .8)]), 'drone': (0, .9, .4, -25, [('hp', 34, 0)]), 'fx': (0, 1, .4, -22, []), 'sub': (0, 0, .06, -27, [('hp', 28, 0)]),
 }
+DRIVE = dict(grind=9., slam=2.6)   # sections that are pushed until they tear
 GRP = dict(vcs='vc', vcspic='vc', vctrem='vc', vcpiz='vc', cb='cb', cbspic='cb', cbtrem='cb', cbpiz='cb', va='va', vaspic='va', vatrem='va', vn='vn', vnspic='vn', vntrem='vn', hn='hn', hnst='hn', tb='tb', tbst='tb', otb='tb', otbst='tb', tu='tu', tust='tu', tp='tp', tpst='tp', ob='ob', obn='ob', bn='bn', fl='fl', harp='harp', charp='harp', lute='lute', org='org', pipe='org', pped='org', psal='psal', psalp='psal',
  giant='low', bd='low', gstick='drum', tenl='drum', tomh='drum', log='drum', logh='drum', frame='hand', framem='hand', darb='hand', darb2='hand', tamb='metal', tambs='metal', anvil='metal', brake='metal', crash='cym', gong='cym', swell2='cym', swell4='cym', bow='cym', fcym='metal')
 SHORT = {'vcspic', 'cbspic', 'vaspic', 'vnspic', 'vcpiz', 'cbpiz', 'hnst', 'tbst', 'otbst', 'tust', 'tpst', 'harp', 'charp', 'lute', 'psalp'}
@@ -198,7 +200,9 @@ class Song:
         wrap = (lambda x, f: f(np.concatenate([x[-SR:], x]))[SR:]) if s.loop else (lambda x, f: f(x)); gr = sorted({g for _, g in s.b}); rep = {}
         lv = {g: loud(sum(b for (q, h), b in s.b.items() if h == g)) for g in gr}   # one level per section, whole piece, so stems keep their balance
         for (q, g), b in s.b.items():
-            pan, wid, hl, tg, e = MIX[g]; x = b*db(np.clip(tg+trim.get(g, 0)-lv[g], -30, 30)); mid, sd = x.mean(1), (x[:, 0]-x[:, 1])/2*wid; x = np.stack([(mid+sd)*np.sqrt(1-pan)*1.0, (mid-sd)*np.sqrt(1+pan)], 1); x = wrap(x, lambda z: eq(z, e)); w = conv(x)
+            pan, wid, hl, tg, e = MIX[g]
+            if g in DRIVE: k = DRIVE[g]; b = b/(np.percentile(np.abs(b), 99.8)+1e-9); b = b*.35+np.tanh(b*k+.12*k*b*b)*.65; b = b-b.mean(0); b = b*db(lv[g]-loud(b))
+            x = b*db(np.clip(tg+trim.get(g, 0)-lv[g], -30, 30)); mid, sd = x.mean(1), (x[:, 0]-x[:, 1])/2*wid; x = np.stack([(mid+sd)*np.sqrt(1-pan)*1.0, (mid-sd)*np.sqrt(1+pan)], 1); x = wrap(x, lambda z: eq(z, e)); w = conv(x)
             st[q] = st.get(q, 0)+x*(1-hl*.35)+w*hl*1.05
         full = sum(st.values())
         if tilt:   # nudge the long-term spectrum towards that of big film music, gently

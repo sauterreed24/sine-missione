@@ -52,7 +52,8 @@ def harena():
         B = b*4; sec = b//8; r = root(c, 38); f = r+7; m3 = [x for x in tones(c, r+1, r+5)][:1] or [r+3]; cm = c.endswith('m')
         pat = [r, None, r, r, f, None, r, r, r+12, None, r, r, f, m3[0], r, r] if b % 2 == 0 else [r, None, r, r, f, None, r, r, m3[0], None, r, r, f, m3[0], r+(1 if cm and r % 12 == 2 else 2), r]
         for i, m in enumerate(pat):
-            if m: s.note('vcspic', m, B+i/4, .22, .92 if i in acc else .5, 'a')
+            if m: s.note('vcspic', m, B+i/4, .22, .92 if i in acc else .5, 'a'); s.note('vcspic', m-12 if m > 45 else m, B+i/4, .3, .95 if i in acc else .55, 'b', g='grind')
+        for i, v in ((0, 1.), (6, .8), (8, .85))+(((13, .7), (14, .8)) if b % 4 == 3 else ()): s.hit('giant', B+i/4, v, 'b', rate=.72, g='slam'); s.hit('bd', B+i/4, v, 'b', rate=.8, g='slam')
         for i in acc: s.note('cbspic', root(c, 28 if root(c, 28) > 27 else 40), B+i/4, .3, .85 if i in (0, 8) else .62, 'a')
         s.note('cb', root(c, 33), B, 4, .45, 'a')
         for i in range(16):                                   # hand drums: the pulse that never stops
@@ -101,7 +102,8 @@ def ferrum():
         B = b*4; sec = b//8; r = root(c, 36); f = r+7
         for q in range(4):
             seq = [(r, r, r), (f, r, r), (r+12, f, r), (f, r+3 if c.endswith('m') else r+4, r)][q]
-            for i, m in enumerate(seq): s.note('vcspic', m, B+q+i*T, .28, (.92, .4, .6)[i], 'a')
+            for i, m in enumerate(seq): s.note('vcspic', m, B+q+i*T, .28, (.92, .4, .6)[i], 'a'); s.note('vcspic', m-12 if m > 43 else m, B+q+i*T, .36, (.95, .5, .65)[i], 'b', g='grind')
+            if q % 2 == 0: s.hit('giant', B+q, .95-.1*q/2, 'b', rate=.72, g='slam'); s.hit('bd', B+q, .95, 'b', rate=.8, g='slam')
             s.note('cbspic', root(c, 28), B+q, .4, .85 if q in (0, 2) else .6, 'a'); s.note('cbspic', root(c, 28), B+q+2*T, .25, .5, 'a')
             for i in range(3): s.hit('frame' if i == 0 else 'framem', B+q+i*T, ((.95, .7, .85, .7)[q], .2, .55)[i], 'a', pan=.15)
             if q % 2: s.hit('darb', B+q+T, .5, 'a', pan=-.4); s.hit('darb2', B+q+2*T, .6, 'a', pan=-.4)
@@ -143,6 +145,8 @@ def imperator():
         for i, m in enumerate((r, r+12, f, r+12, r+cm+12 if r < 41 else f, r+12) if b % 2 == 0 else (r, f, r+12, f, r+cm, f)): s.note('vcspic', m, B+i*e, .4, .92 if i in ((0, 3) if b % 2 else (0, 2, 4)) else .5, 'a')
         s.note('cbspic', root(c, 28), B, .5, .9, 'a'); s.note('cbspic', root(c, 28), B+(1.5 if b % 2 else 2), .4, .65, 'a'); s.note('cb', root(c, 31), B, 3, .5, 'a')
         for i in range(6): s.hit('frame' if i in ((0, 3) if b % 2 else (0, 2, 4)) else 'framem', B+i*e, (.95, .3, .6, .7, .6, .35)[i], 'a', pan=.15)
+        for i in range(6): s.note('vcspic', r, B+i*e, .45, .95 if i in ((0, 3) if b % 2 else (0, 2, 4)) else .5, 'b', g='grind')
+        s.hit('giant', B, 1., 'b', rate=.72, g='slam'); s.hit('bd', B, .95, 'b', rate=.8, g='slam')
         s.hit('bd', B, .8, 'a')
         if b % 4 == 3: s.hit('darb', B+2, .6, 'a', pan=-.4); s.hit('darb', B+2.5, .7, 'a', pan=-.4)
         for i, v in (((0, 1), (3, .75), (5, .6)) if b % 2 else ((0, 1), (2, .65), (4, .8))): s.hit('giant', B+i*e, v, 'b')
@@ -337,7 +341,130 @@ def libertas():
     for b in (32, 48, 60): s.hit('swell4' if b == 32 else 'swell2', b, .9); s.hit('crash', b, .95); boom(s, b, 'a')
     s.timp(45, 30, .8, roll=2); s.timp(38, 60, .9, roll=6, swell=(.6, 1, .3)); s.hit('gong', 60, .8)
     return s, dict(lufs=-15.5, t60=2.9)
-PIECES = dict(harena=harena, ferrum=ferrum, imperator=imperator, bestiae=bestiae, sine=sine, ludus=ludus, via=via, judicium=judicium, pompa=pompa, signum=signum, victoria=victoria, clades=clades, mors=mors, libertas=libertas)
+# --- the champions: every one of them walks out to music of his own
+def duel(name, bpm, bpb, grid, prog, riffs, drums, lines=(), chant=(), seed=100, ring='', more=None, lo=36, lufs=-14.2, holds='ah'):
+    """A champion's theme in two layers. riffs: one bar each, steps above the chord root ('.' rests, ! leans in); drums: name -> bars of 0-9."""
+    s = Song(bpm, bpb, len(prog), ('a', 'b'), seed); st = 1/grid
+    for b, c in enumerate(prog):
+        B = b*bpb; r = root(c, lo); q = riffs[b % len(riffs)].split(); assert len(q) == bpb*grid, (name, b, len(q)); low = root(c, 28)
+        for i, w in enumerate(q):
+            if w == '.': continue
+            acc = w[-1] == '!'; m = r+int(w.rstrip('!')); t = B+i*st; v = .97 if acc else .6
+            s.note('vcspic', m, t, st*.95, v, 'a'); s.note('cbspic', m-12 if m-12 >= 28 else m, t, st*.95, v*.9, 'a')
+            s.note('vcspic', m, t, st*1.5, v, 'b', g='grind'); s.note('otbst', m, t, st*1.4, v, 'b', g='grind')
+            if acc: s.note('tbst', m+12, t, st*1.3, .9, 'b'); s.note('tust', m, t, st*1.3, .95, 'b'); s.note('vaspic', m+24, t, st*.9, .8, 'b')
+        s.note('cb', low, B, bpb, .5, 'a')
+        for k, L in drums.items():
+            stem = 'b' if k[0] == '+' else 'a'; kk = k.lstrip('+'); L = [L] if isinstance(L, str) else L; pt = L[b % len(L)].replace(' ', ''); assert len(pt) == bpb*grid, (name, k, pt)
+            for i, w in enumerate(pt):
+                if w == '.': continue
+                v = (int(w)+1)/10; t = B+i*st
+                if kk == 'slam': s.hit('giant', t, v, stem, rate=.72, g='slam'); s.hit('bd', t, v, stem, rate=.8, g='slam')
+                elif kk == 'timp': s.timp(root(c, 40), t, v, stem)
+                elif kk == 'shout': shout(s, t, stem, v, 11, (.72, .92))
+                else: s.hit(kk, t, v, stem, pan=dict(tenl=.3, darb=-.4, darb2=-.35, anvil=.35, brake=-.3, tamb=.4, logh=-.5, log=.5, tomh=-.2).get(kk))
+        if b % 8 == 0: s.hit('crash', B, .95, 'b'); boom(s, B, 'b', 1.1, (90, 32), 1.6); s.hit('gong', B, .75, 'b') if b % 16 == 0 else None
+        if b % 8 == 7: s.hit('swell2', B+bpb, .95, 'b'); [s.hit('tomh', B+bpb-2+i/3, .55+.07*i, 'b', pan=-.5+i*.18) for i in range(6)]
+        if b % 4 == 3: s.timp(root(c, 40), B+bpb-1, .85, 'b', roll=1)
+    for ins, tr, at, mel, vel, stem in lines:
+        for k in ins.split('+'): s.line(k, mel, at*bpb, stem, vel, tr=tr+(-12 if k in ('otb', 'tb') else 0), det=6 if k == 'hn' else 0)
+    for at, n, rhy, vow, hi in chant:   # men barking the harmony in time
+        for b in range(at, at+n):
+            c = prog[b % len(prog)]
+            for w in rhy.split():
+                t, d = map(float, w.split(':'))
+                for m in [root(c, 45)]+voice(c, 50, 64, 3)+(voice(c, 66, 76, 2) if hi else []): s.sing(m, b*bpb+t, d, 1, vow, 'b', .9)
+    if more: more(s, prog)
+    return s, dict(lufs=lufs, t60=2.0, glue=2.6)
+def oceanus():   # the bull: head down, one weight after another
+    return duel('oceanus', 92, 4, 4, ['Dm', 'Dm', 'Dm', 'Eb', 'Dm', 'Dm', 'Bb', 'A']*2,
+        ['0! . . 0 0 . 1! . 0! . . 0 0 3 1 .', '0! . . 0 0 . 1! . 0! . 7! . 5! . 3 1'],
+        {'slam': ['9.....7.8.......', '9.....7.8...7.8.'], 'frame': '7.3.5.3.7.3.5.35', '+anvil': '....8.......9...', '+tenl': '9.336.337.336.66', '+shout': ['................', '............9...'], 'timp': '9.......7.......'},
+        [('hn+otb', 0, 0, 'D3:3! Eb3:1 D3:2 A3:2 F3:3 E3:1 Eb3:4 D3:3! F3:1 A3:2 C4:2 Bb3:4 A3:4', .9, 'b'), ('hn+tb+tp', 12, 8, 'D3:3! Eb3:1 D3:2 A3:2 F3:3 A3:1 Bb3:4 D4:3! C4:1 A3:2 F3:2 Bb3:2 D4:2 C#4:4', 1, 'b'), ('tu', 0, 0, 'D2:8 D2:4 Eb2:4 D2:8 Bb1:4 A1:4', .8, 'a')],
+        [(0, 8, '0:.5 1.5:.5', 'oh', 0), (8, 8, '0:.9 1.5:.4 2:1.8', 'ah', 1)], 101)
+def celadus():   # the crowd's darling: a strut on plucked strings, then teeth
+    return duel('celadus', 126, 4, 4, ['Am', 'Am', 'F', 'E', 'Am', 'Dm', 'Bb', 'E']*2,
+        ['0! . 0 12 . 0 0! . 0 . 7! . 0 0 3 .', '0! . 0 12 . 0 0! . 0 . 8! . 7! . 0 0'],
+        {'frame': '9..6..8.9..6..8.', 'darb': '9.4583498.458369', 'tamb': '....7.......7...', 'slam': '9.....8.........', '+slam': '......8.9.....7.', '+anvil': '....7.......8...', '+tenl': '7336733673367377', '+shout': ['................']*3+['........9...9...']},
+        [('lute+charp', 0, 0, 'A4:.5! C5:.5 B4:.5 A4:.5 E5:1! D5:.5 C5:.5 B4:.5 C5:.5 A4:1 -:1 E4:.5 G#4:.5 A4:1! C5:1 F5:1 E5:1 G#4:1.5 B4:.5 D5:1 B4:1 A4:.5! C5:.5 B4:.5 A4:.5 E5:1! G5:1 F5:1 A5:.5 G5:.5 F5:1 D5:1 D5:1 F5:1 Bb4:2 E5:1 D5:1 B4:1 G#4:1', .9, 'a'),
+         ('hn+tp', 0, 8, 'A4:1.5! C5:.5 E5:2 D5:1 C5:1 A4:2 F4:1.5 A4:.5 C5:2 B4:2 G#4:2 A4:1.5! C5:.5 E5:2 F5:2 D5:2 D5:1.5 C5:.5 Bb4:2 B4:2 E5:2', .95, 'b'), ('otb', 0, 0, 'A3:1.5! A3:.5 -:2 A3:1.5! C4:.5 -:2 F3:4 E3:4 A3:1.5! A3:.5 -:2 D3:4 Bb3:4 E3:4', .9, 'b')],
+        [(4, 4, '0:.4 .75:.4 1.5:.9', 'ah', 0), (8, 8, '0:1.4 2:.4 2.75:.4', 'ah', 1)], 102, lo=38)
+def invictus():   # four stabs and a step: a limping five
+    return duel('invictus', 158, 5, 2, ['Em', 'Em', 'F', 'Em', 'Em', 'G', 'Am', 'B']*3,
+        ['0! 0! 0! 0! . 0 7 . 1! 0', '0! 0! 0! 0! . 0 7 . 8! 7'],
+        {'slam': '9999..7...', 'frame': '86867.6.76', 'logh': '....7..86.', '+tenl': '9999365377', '+anvil': '....9.....', '+timp': '9.9...7...', '+shout': ['..........']*3+['......9.9.']},
+        [('hn+otb', 0, 8, 'E4:4! G4:1 F#4:3 E4:2 F4:4! A4:1 G4:3 B3:2 E4:4! B4:1 D5:3 B4:2 C5:3 A4:2 B4:5', .95, 'b'), ('hn+otb+tp', 0, 16, 'E5:4! D5:1 B4:3 G4:2 A4:3 C5:2 B4:5 E5:4! F#5:1 G5:3 D5:2 E5:3 C5:2 D#5:5', 1, 'b'), ('ob', 12, 0, 'E4:3 F4:2 E4:5 F4:3 A4:2 G4:3 E4:2 B4:3 A4:2 G4:3 D4:2 C4:3 E4:2 D#4:5', .7, 'a')],
+        [(0, 8, '0:.4 .5:.4 1:.4 1.5:.8', 'eh', 0), (8, 8, '0:1.9 3:1.8', 'oh', 0), (16, 8, '0:.4 .5:.4 1:.4 1.5:3', 'ah', 1)], 103, lo=40)
+def epona():   # a Gaulish reel gone to war: drone, pipe, galloping horns
+    def more(s, P):
+        for b in range(0, 32, 2): s.note('vcs', 38, b*3, 6.1, .6, 'a', g='drone'); s.note('vcs', 45, b*3, 6.1, .6, 'a', g='drone')
+    return duel('epona', 190, 3, 2, ['Dm', 'Dm', 'C', 'C', 'Dm', 'F', 'Gm', 'A']*4,
+        ['0! 0 0 0! 0 7', '0! 0 12 0! 7 5'],
+        {'slam': ['9..7..', '9..7.8'], 'frame': '945735', 'log': '..6..6', '+giant': '9.68.6', '+tenl': '935746', '+anvil': ['......', '...8..'], '+shout': ['......']*7+['9..9..']},
+        [('pipe+fl', 0, 0, 'D5:1! E5:.5 F5:1 A5:.5 G5:1 F5:.5 E5:.5 D5:.5 F5:.5 E5:1! C5:.5 G5:1 E5:.5 C5:1 E5:.5 G5:1.5 D5:1! F5:.5 A5:1.5 C6:1 A5:.5 F5:1.5 Bb5:1 A5:.5 G5:1.5 A5:1 G5:.5 E5:1.5', .95, 'a'), ('pipe+fl', 0, 16, 'D5:1! E5:.5 F5:1 A5:.5 G5:1 F5:.5 E5:.5 D5:.5 F5:.5 E5:1! C5:.5 G5:1 E5:.5 C5:1 E5:.5 G5:1.5 D5:1! F5:.5 A5:1.5 C6:1 A5:.5 F5:1.5 Bb5:1 A5:.5 G5:1.5 A5:1 G5:.5 E5:1.5', .95, 'a'),
+         ('hn+otb', 0, 8, 'D4:3! F4:1.5 A4:1.5 G4:3 E4:1.5 C4:1.5 D4:3! A4:1.5 C5:1.5 Bb4:3 A4:3', .95, 'b'), ('hn+otb+tp', 0, 16, 'A4:3! D5:1.5 C5:1.5 G4:3 C5:1.5 E5:1.5 F5:3! C5:1.5 A4:1.5 Bb4:1.5 D5:1.5 C#5:3', 1, 'b'), ('hn+otb+tp', 0, 24, 'D5:3! F5:1.5 D5:1.5 C5:3 G4:1.5 E4:1.5 F4:3! A4:1.5 C5:1.5 D5:3 E5:3', 1, 'b')],
+        [(8, 8, '0:1.4 1.5:1.4', 'eh', 0), (16, 16, '0:.4 .5:.4 1:.4 1.5:1.4', 'ah', 1)], 104, more=more)
+def mordax():   # butcher's work in the rain: a slow hook dragged over iron
+    def more(s, P):
+        for b, c in enumerate(P):
+            for m in voice(c, 48, 66, 4): s.note('org', m, b*4, 4.02, .6, 'b')
+            s.note('pped', root(c, 26), b*4, 4.02, .8, 'b', g='org')
+            if b % 2: s.hit('bow', b*4+2, .7, 'a', dur=2.5)
+    return duel('mordax', 74, 4, 4, ['Cm', 'Cm', 'Db', 'Cm', 'Ab', 'Fm', 'Gb', 'G', 'Cm', 'Cm', 'Db', 'Cm'],
+        ['0! . . . . . 1! 0 . . . . 6! . 5 .', '0! . . . . . 1! 0 . . 0 0 3! . 1 0'],
+        {'slam': ['9.....8.....7...', '9.....8...7.7.88'], 'anvil': '....9.......9..4', '+brake': '....9..6....9.66', '+tenl': '8...3.66..337.66', 'timp': '9.....7.........', '+shout': ['................', '....9.......9...']},
+        [('bn+obn', 0, 0, 'C3:3 Db3:1 C3:4 F3:3 Db3:1 G3:2 C3:2 Eb3:3 C3:1 Ab3:4 Gb3:3 Bb3:1 B2:4 C3:3 Db3:1 C3:4 F3:3 Db3:1 C3:4', .85, 'a'), ('hn+otb', 0, 0, 'C4:3! Db4:1 C4:2 G3:2 Ab3:3! F4:1 Eb4:4 C4:3! Eb4:1 F4:2 C4:2 Bb3:3 Db4:1 D4:2 G4:2 C5:3! Bb4:1 G4:2 Eb4:2 F4:3! Ab4:1 G4:4', .98, 'b')],
+        [(0, 8, '0:1.8 2.5:.5 3:.9', 'oh', 0), (8, 4, '0:1.4 1.5:2.3', 'ah', 1)], 105)
+def ferox():   # three leaps: 3+3+2, heels and strings
+    return duel('ferox', 140, 4, 4, ['Em', 'Em', 'F', 'F', 'G', 'F', 'Em', 'E']*3,
+        ['0! 0 0 0! 0 0 0! 0 0! 0 0 0! 0 0 1! 0', '0! 0 0 0! 0 0 0! 0 7! 0 0 5! 0 0 3! 1'],
+        {'slam': ['9..8..8.........', '9..8..8.9..8..8.'], 'darb': '9359359395835969', 'tamb': '7..7..7.7..7..7.', '+slam': '........9..8..8.', '+tenl': '9339339393393397', '+anvil': '......9.......9.', '+shout': ['................']*3+['9..9..9.........']},
+        [('lute+charp', 0, 0, 'E4:.75! E4:.75 F4:.5 G#4:.75 F4:.75 E4:.5 B4:.75! A4:.75 G#4:.5 F4:1 E4:1 F4:.75! A4:.75 C5:.5 B4:.75 A4:.75 F4:.5 A4:2 C5:2 D5:.75! B4:.75 G4:.5 D5:2 C5:.75! A4:.75 F4:.5 C5:2 B4:.75! A4:.75 G4:.5 F4:.75 E4:.75 F4:.5 E4:2 G#4:2', .95, 'a'),
+         ('hn+tp', 0, 8, 'E4:.75! G4:.75 B4:2.5 A4:2 G4:2 F4:.75! A4:.75 C5:2.5 B4:2 A4:2 B4:.75! D5:.75 G5:2.5 F5:2 C5:2 E5:3 D5:1 B4:2 G#4:2', .98, 'b'), ('hn+otb+tp', 0, 16, 'B4:.75! B4:.75 E5:2.5 D5:2 B4:2 C5:.75! C5:.75 F5:2.5 E5:2 C5:2 D5:.75! D5:.75 G5:2.5 A5:2 F5:2 E5:3! F5:1 E5:4', 1, 'b')],
+        [(8, 8, '0:.6 .75:.6 1.5:.4', 'eh', 0), (16, 8, '0:.6 .75:.6 1.5:2.3', 'ah', 1)], 106, lo=40)
+def mavortius():   # the wall: everybody on the same step
+    return duel('mavortius', 84, 4, 4, ['Cm', 'Cm', 'Ab', 'Cm', 'Cm', 'Db', 'Bb', 'G']*2,
+        ['0! . 0! . 0! . . 0 0! . 0! . 3! . 1! .', '0! . 0! . 0! . . 0 0! . 7! . 5! . 3! .'],
+        {'slam': ['9...9...9...9...', '9...9...9.8.9.88'], 'frame': '8.4.8.4.8.4.8.44', '+anvil': '..8...8...8...8.', '+tenl': '9.339.339.339.99', '+shout': '....8.......9...', 'timp': '9.......9.......'},
+        [('tb+tu', 0, 0, 'C3:4! G3:4 Eb3:4 D3:2 C3:2 C3:4! Ab3:3 F3:1 Bb3:4 G3:4', .9, 'a'), ('hn+otb', 0, 0, 'C4:2! C4:2! G4:3 F4:1 Eb4:2 C4:2 D4:2 Eb4:2 C4:2! C4:2! Ab4:3 F4:1 D4:2 F4:2 G4:4', .98, 'b'), ('hn+otb+tp', 0, 8, 'C5:2! C5:2! G4:3 Ab4:1 C5:2 Eb5:2 D5:2 C5:2 Eb5:2! Eb5:2! F5:3 Db5:1 D5:2 F5:2 D5:4', 1, 'b')],
+        [(0, 8, '0:.8 1:.8 2:.8 3:.8', 'oh', 0), (8, 8, '0:.8 1:.8 2:1.8', 'ah', 1)], 107)
+def ptolemaeus():   # the Pharos at night: reeds, hand drums, a spear out of the dark
+    return duel('ptolemaeus', 116, 4, 4, ['Dm', 'Dm', 'Eb', 'Dm', 'Gm', 'Eb', 'A', 'Dm']*2,
+        ['0! . 0 1 . 0 0! . 0 . 0! . 1 0 . 0', '0! . 0 1 . 0 0! . 7 . 8! . 7 . 4! 1'],
+        {'frame': '9.....7.8...6...', 'darb': '9.67.6978.67.697', 'darb2': '..5..5..5..5..56', 'fcym': '8...8...8...8...', 'slam': '9.....7.........', '+slam': '........9.....8.', '+tenl': '9.66366379663677', '+anvil': '......8.......8.', '+shout': ['................']*3+['......9...9.....']},
+        [('ob+psal', 0, 0, 'D5:1.5! Eb5:.5 F#5:1 Eb5:1 D5:2 A4:1 Bb4:1 G5:1.5! F#5:.5 Eb5:1 D5:1 D5:3 C#5:1 Bb4:1.5! D5:.5 G5:1 F#5:1 Eb5:2 Bb4:2 C#5:1.5 Eb5:.5 E5:1 C#5:1 D5:4', .85, 'a'), ('hn+otb', 0, 8, 'D4:1.5! Eb4:.5 F4:2 A4:3 Bb4:1 G4:1.5! F4:.5 Eb4:2 D4:4 G4:1.5! A4:.5 Bb4:2 G4:3 Eb4:1 C#4:2 E4:2 D4:4', .98, 'b'), ('tp', 0, 8, 'A4:4 D5:4 Bb4:4 A4:4 D5:4 Eb5:4 E5:4 D5:4', .85, 'b')],
+        [(4, 4, '0:.4 .75:.4 1.5:2.3', 'oh', 0), (8, 8, '0:1.4 1.5:.4 2:.9 3:.9', 'ah', 1)], 108)
+def euxenius():   # the trap: seven beats, and the last one is missing
+    def more(s, P):
+        for b, c in enumerate(P):
+            t = voice(c, 60, 77, 4)
+            for i in (0, 1, 2, 4, 5): s.note('vcpiz', t[i % 4]-12, b*7+i/2, .5, .7, 'a'); s.note('harp', t[(i+1) % 4], b*7+i/2, .5, .6, 'a'); s.note('vcpiz', t[(i+2) % 4]-12, b*7+3.5+i/2, .5, .55, 'a')
+    s = duel('euxenius', 150, 7, 2, ['Gm', 'Gm', 'Ab', 'Gm', 'Cm', 'Ab', 'D', 'D']*2, ['0! . 0 0! . 0 0! 0 0 1! 0 . . .', '0! . 0 0! . 0 0! 0 7 6! 5 3! 1 .'],
+        {'slam': '9..8..8..9....', 'frame': '9.68.6879.6...', 'darb': '..7..5.67.8...', '+tenl': '93383383793676', '+anvil': '......9....8..', '+giant': '9..8..8..9.888', '+shout': ['..............', '.........9.9..']},
+        [('hn+otb', 0, 0, 'G4:1.5! A4:1.5 Bb4:4 D5:1.5! C5:1.5 Bb4:2 A4:2 Ab4:1.5! C5:1.5 Eb5:4 D5:1.5! Bb4:1.5 G4:4 C5:1.5! Eb5:1.5 G5:4 Eb5:1.5! C5:1.5 Ab4:4 F#4:1.5! A4:1.5 D5:4 F#5:3 D5:4', .98, 'b'), ('hn+otb+tp', 0, 8, 'G5:1.5! D5:1.5 Bb4:4 D5:1.5! C5:1.5 Bb4:2 A4:2 Ab4:1.5! C5:1.5 Eb5:4 D5:1.5! Bb4:1.5 G4:4 C5:1.5! Eb5:1.5 G5:4 Eb5:1.5! C5:1.5 Ab4:4 F#4:1.5! A4:1.5 D5:4 F#5:3 D5:4', 1, 'b'), ('ob+psal', 0, 0, 'G5:3 F#5:1 G5:3 Bb5:3 A5:4 Ab5:3 G5:4 G5:7 Eb5:3 G5:4 C6:3 Ab5:4 F#5:3 A5:4 D5:7', .7, 'a')],
+        [(0, 4, '0:1.3 1.5:1.3 3:.4', 'oh', 0), (4, 4, '0:1.3 1.5:1.3 3:3', 'ah', 0), (8, 8, '0:1.3 1.5:1.3 3:.4 3.5:3', 'ah', 1)], 109, lo=36)
+    return s
+def priscus():   # the equal: the game's own theme, in armour
+    return duel('priscus', 104, 4, 4, THC+THC2,
+        ['0! . 0 0 0! . 0 . 0! . 0 0 7! . 5 .', '0! . 0 0 0! . 0 . 0! 0 0 0 7! . 12! .'],
+        {'slam': ['9.....8.9.......', '9.....8.9...8.8.'], 'frame': '9.4.7.4.8.4.7.46', '+tenl': '9.669.669.669677', '+anvil': '....9.......9...', 'timp': '9.......7.....6.', '+shout': ['................']*3+['........9...9...'], '+giant': '9..7..8.9..7.877'},
+        [('hn+otb', 0, 0, TH+END1, .95, 'b'), ('hn+otb+tb+tp', 0, 8, TH+END2, 1, 'b'), ('vcs', -12, 0, TH+END1, .8, 'a'), ('va', 0, 8, TH+END2, .8, 'a')],
+        [(0, 8, '0:1.8 2:.4 2.75:.4', 'oh', 0), (8, 8, '0:1.4 1.5:.4 2:1.8', 'ah', 1)], 110)
+def verus():   # the last man: everything at once
+    def more(s, P):
+        for b, c in enumerate(P):
+            if b >= 8:
+                for m in voice(c, 48, 72, 5): s.note('org', m, b*4, 4.02, .7, 'b')
+                s.note('pped', root(c, 26), b*4, 4.02, .8, 'b', g='org')
+            tt = tones(c, 67, 86)
+            for j in range(16): s.note('vnspic', tt[(0, 2, 1, 3, 2, 4, 3, 5)[j % 8] % len(tt)], b*4+j/4, .22, .8 if j % 4 == 0 else .45, 'b')
+    F_ = ['Fm', 'Db', 'Eb', 'Cm', 'Db', 'Ab', 'Gb', 'C']
+    return duel('verus', 152, 4, 4, ['Dm', 'Dm', 'Eb', 'Dm', 'Bb', 'Gm', 'Eb', 'A']+THC2+F_,
+        ['0! 0 0 0! 0 0 0! 0 0! 0 0 0! 0 1! 0 1!', '0! 0 0 0! 0 0 0! 0 7! 0 0 8! 0 7! 5! 3!'],
+        {'slam': ['9..7..8.9.....7.', '9..7..8.9..8.888'], 'frame': '9369369396936966', '+tenl': '9336933693369377', '+giant': '9..8..8.9..8..8.', '+anvil': '....9.......9...', '+timp': '9.....7.9.......', '+shout': ['................', '....8.......9...']},
+        [('hn+otb', 0, 0, 'D4:1.5! D4:.5 D4:2 A4:3 F4:1 G4:1.5! G4:.5 Bb4:2 A4:4 Bb4:1.5! A4:.5 F4:2 G4:3 Bb4:1 G4:2 Eb4:2 E4:2 C#4:2', .98, 'b'), ('hn+otb+tp', 0, 8, TH+END2, 1, 'b'), ('hn+otb+tp', 0, 16, 'F4:2! C5:2 Db5:1.5 C5:.5 Ab4:2 Bb4:2 G4:1 Bb4:1 C5:4 F5:3! Eb5:.5 Db5:.5 C5:2 Ab4:2 Bb4:2 Gb4:2 G4:2 E4:2', 1, 'b'), ('vcs', 0, 0, 'D3:4 A3:4 Bb3:4 A3:4 F3:4 D3:4 Eb3:4 E3:4', .8, 'a')],
+        [(0, 8, '0:.4 .75:.4 1.5:.4 2:1.8', 'eh', 0), (8, 8, '0:1.8 2:1.8', 'ah', 1), (16, 8, '0:.4 .75:.4 1.5:2.3', 'ah', 1)], 111, lufs=-13.8, more=more)
+PIECES = dict(oceanus=oceanus, celadus=celadus, invictus=invictus, epona=epona, mordax=mordax, ferox=ferox, mavortius=mavortius, ptolemaeus=ptolemaeus, euxenius=euxenius, priscus=priscus, verus=verus, harena=harena, ferrum=ferrum, imperator=imperator, bestiae=bestiae, sine=sine, ludus=ludus, via=via, judicium=judicium, pompa=pompa, signum=signum, victoria=victoria, clades=clades, mors=mors, libertas=libertas)
 if __name__ == '__main__':
     import time; n, out = sys.argv[1], sys.argv[2]; t0 = time.time(); s, o = PIECES[n](); t1 = time.time(); r = s.render(report=n, **o); full = sum(r.values())
     if not s.loop: f = np.abs(full).max(1); e = np.nonzero(nd.maximum_filter1d(f, 4800) > .0012)[0][-1]; r = {q: z[:e]*np.clip((e-np.arange(e))/(.4*SR), 0, 1)[:, None] for q, z in r.items()}

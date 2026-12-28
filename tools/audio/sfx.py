@@ -1,5 +1,5 @@
 """Builds every sound effect from real recordings: each one is several layers (the snap, the body, the weight, the tail), several takes per sound.
-   python3 -I sfx.py make <group> <work folder>     groups: steel body air voice beast props crowd beds
+   python3 -I sfx.py make <group> <work folder>     groups: steel body air voice men beast props crowd beds
    python3 -I sfx.py pack <work folder> <assets/audio folder> <src/sounds.js>        (REC is the folder with the recordings; see README.md)"""
 import sys, os, re, glob, json, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -113,6 +113,19 @@ def voice():
     put('die', [V(a, r, s=1.6) for a, r in [*((a, .92) for a in die), *((a, .85) for a in od[:1]), *((a, .95) for a in ds[:3]), (pain[0], .9), (pain[1], .85)]])
     fv = [a for a in fv if len(a) > .14*SR]; print('female takes', len(fv), len(fw)); fl = sorted(fv, key=len)
     put('gruntF', [V(a, 1.0, 140) for a in fl[:8]]); put('hurtF', [V(a, 1.03, 140) for a in fl[4:12]]); put('yellF', [V(a, .97, 140) for a in fl[-5:]]); put('roarF', [V(a, .97, 140, 1.8) for a in sorted(fw, key=len)[-3:]+fl[-2:]]); put('dieF', [V(a, .92, 140) for a in fl[-4:]])
+def men():
+    """Four men with throats of their own, so no two fighters shout with the same voice. V0 is the first set above."""
+    o = lambda pat, **k: [one(f, floor=-36, **k) for f in F(pat)]; V = lambda a, r=1., s=1.5, lo=80, w=-20: fin(room(mix((a, 0, dict(r=r))), w, .4), s, lo, floor=-38); A = 'RPG Male Adventurer/'; Y = 'yelling_sounds|male-gruntyelling'
+    def bank(i, grunt, hurt, yell, roar, die, r, lo=80):
+        for n, L, s in (('grunt', grunt, 1.5), ('hurt', hurt, 1.5), ('yell', yell, 1.6), ('roar', roar, 1.9), ('die', die, 1.6)):
+            assert L, (i, n); put(n+str(i), [V(cap(a, 2.4), r, s, lo, -15 if n == 'roar' else -20) for a in L[:4]])
+    by = lambda L: sorted(L, key=len); a, b, h, d = o(A+r'attack\d'), by(o(A+r'attackbig')), o(A+r'hurt'), o(A+r'(death|gameover)')
+    bank(1, by(a)[:4], h[:4], b[:3], b[-3:], d, 1.06, 100)                                                         # young and quick
+    q = [z for f in F(r'death_pain_grunts|death pain grunts') for z in hits(f, 1.6, .3, -20)]; q = by([z for z in q if .16*SR < len(z)]); print('older man', len(q)); y = by(o(r'/3yell(1|10|12|14|15)\.')); g = by(o(r'/3grunt'))
+    bank(2, g[:4] if len(g) > 3 else g+y[:2], (q[:4] or y[:3]), y[:3], y[-3:], (q[-3:] or y[-2:]), .88)               # a big chest
+    w = lambda n: o(r'ORC '+n); bank(3, w(r'GRUNT (1|2|4)\.')+w(r'FIGHT\.'), w(r'GRUNT (3|2|4)\.'), w(r'FIGHT'), w(r'(GROWL|GRUNT 3|FIGHT 2)'), w(r'DIES')+w(r'GRUNT 5'), .93, 70)   # gravel
+    p, e, t = o(r'Painsounds'), by(o(r'exewinDeath')), by(o(r'slightscream')); y1 = by(o(r'/1yell\d+\.')); bank(4, t[:4], p[:4], y1[:3], y1[-3:], e[-4:], .97)  # hoarse
+    for k, pat in dict(fight='KEEP CHARGING', begun='BATTLE HAS JUST BEGUN', all='IS THAT ALL YOU HAVE', better='I EXPECTED BETTER', mercy='MERCY IS FOR THE WEAK', laugh='ORC LAUGH', die='/DIE', ours='THE VICTORY IS OURS').items(): put('say_'+k, [V(o(pat)[0], .90, 1.7, 70, -15)])
 def beast():
     P = lambda L, i: L[i % len(L)]; o = lambda pat: [one(f, floor=-34) for f in F(pat)]; cat = o(r'silent_beast_growl|creature_roar_03|grunt_09|rpg_sound_pack.*/burp\.'); bear = o(r'bear_0[12]'); gr = o(r'(Beast or Animal/Growl (1|2)\.|monster_06|growl_0\.)'); org = o(r'ORC (GROWL 2|GRUNT 3)'); mn = o(r'mnstr(7|13|3)\.')
     R = lambda *L: cap(fin(room(mix(*L), -12, .9), 1.8, 34, floor=-38), 2.4, .9)
@@ -211,14 +224,15 @@ def beds():
     ro = flat(bed((1.0, 1.12), 2)); r2 = stands('yl', D, yl, 260, (), 2.0, 1, 6, True); ro = ro/lev(ro.mean(1), 400)+r2/lev(r2.mean(1), 400)*db(-3)+flat(cut(ap, 0, 1.))/lev(flat(cut(ap, 0, 1.)).mean(1), 400)*db(-7)
     w = raw(F('wind background noise 2')[0]).astype('f8'); w = far(loop(w[:14*SR+X], 14*SR, X), 3500); w = np.stack([flt(w[:, c], 60) for c in (0, 1)], 1)
     for k, a in (('murmur', mur), ('roarbed', ro), ('wind', w)): a = a if k == 'wind' else air_eq(np.concatenate([a[-SR:], a]), 5. if k == 'murmur' else 8.)[SR:]; a = a/np.percentile(abs(a), 99.9)*.8; put(k, [np.tanh(a*1.2)/np.tanh(1.2)])
-GROUPS = dict(steel=steel, body=body, air=air, voice=voice, beast=beast, props=props, crowd=crowd, beds=beds)
+GROUPS = dict(steel=steel, body=body, air=air, voice=voice, men=men, beast=beast, props=props, crowd=crowd, beds=beds)
 def mp3(x, name, *a): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', str(x.shape[1] if x.ndim > 1 else 1), '-i', '-', '-c:a', 'libmp3lame', *a, '-map_metadata', '-1', name], input=x.astype('f4').tobytes(), check=True); return os.path.getsize(name)
+MEN = re.compile(r'(grunt|hurt|yell|roar|die)\d\.|say_')
 def pack(work, out, js):
     """One file per kind, one after another, with a click at .1 s so the game can tell where the codec moved everything."""
     T = {}; Z = {}
     for f in sorted(glob.glob(work+'/*.npz')): z = np.load(f); Z.update({k: z[k] for k in z.files})
-    for sheet, want in (('hits', lambda k, a: a.ndim == 1), ('crowd', lambda k, a: a.ndim == 2 and len(a) < 9*SR)):
-        ks = sorted((k for k, a in Z.items() if want(k, a)), key=lambda k: (k.split('.')[0], int(k.split('.')[1]))); st = 1 if sheet == 'hits' else 2; S = [np.zeros((int(.3*SR), st))]; S[0][int(.1*SR)] = .9; p = len(S[0]); t = {}
+    for sheet, want in (('hits', lambda k, a: a.ndim == 1 and not MEN.match(k)), ('men', lambda k, a: a.ndim == 1 and bool(MEN.match(k))), ('crowd', lambda k, a: a.ndim == 2 and len(a) < 9*SR)):
+        ks = sorted((k for k, a in Z.items() if want(k, a)), key=lambda k: (k.split('.')[0], int(k.split('.')[1]))); st = 1 if sheet != 'crowd' else 2; S = [np.zeros((int(.3*SR), st))]; S[0][int(.1*SR)] = .9; p = len(S[0]); t = {}
         for k in ks: a = Z[k].reshape(-1, st); t.setdefault(k.split('.')[0], []).append([round(p/SR, 4), round(len(a)/SR, 3)]); S += [a, np.zeros((int(.06*SR), st))]; p += len(a)+int(.06*SR)
         n = mp3(np.concatenate(S), f'{out}/{sheet}.mp3', *(('-b:a', '128k') if st == 1 else ('-q:a', '3'))); T[sheet] = t; print(sheet, f'{p/SR:.0f}s {n/1e6:.2f} MB', {k: len(v) for k, v in t.items()})
     from kit import save
