@@ -1,4 +1,4 @@
-// Every man (and woman) on the tour, one by one: the frame he was born with, what he wears, and how he fights.
+// Every man on the tour, one by one: the frame he was born with, what he wears, and how he fights.
 // body: a frame from BODIES, or [frame, changes]. look, kit: anything lookFor and kitFor would otherwise draw by lot.
 // habit: n its name, t what to do about it, s his strings. A string is learned by watching: L quick cut, H heavy, h a heavy he holds back, F a swing he pulls,
 // J jumps in with a heavy, S his class skill, P his special, G grab, B steps back, R steps round you, C covers up, T taunts, '.' a held breath.
@@ -62,8 +62,8 @@ export const MEN = {
     habit: { n: 'Twenty years in the legion', t: 'Shield up, short stab, shield up. He will not chase and he will not tire. Go round the shield or break it.', s: ['LC', 'LLC', 'SLC'], ag: .5, gd: 1.8, cover: 1 } },
   Baeticus: { body: ['barrel', { sh: .024 }], look: { muscle: .95, mass: .85, definition: .5, height: .80, age: .38, hair: 'curled', hairCol: '#0f0b08', beard: 'full', skin: '#a06a44' }, kit: { metalH: 'brass', metalG: 'brass', metalS: 'brass', trim: 'gold', s1: rd, s2: bl, emblem: 'gorgo', field: 'chevron', cloth: bl, cut: 'apron', plume: rd, x: { sash: rd, pauldron: 'l', wide: 1 } }, v: 2,
     habit: { n: 'The bull', t: 'Head down and straight through you. Step aside at the last moment and he finds the wall.', s: ['JH', 'PH', 'SJ'], ag: .95, hv: 2, rush: 1 } },
-  Achillia: { look: { muscle: .75, mass: .30, definition: .8, height: .72, age: .15, hair: 'long', hairCol: '#5a3218', skin: '#b17a55' }, kit: { metalH: 'brass', metalB: 'brass', metalG: 'brass', trim: 'gold', s1: wh, s2: or, emblem: 'gorgo', field: 'rays', cloth: or, cut: 'strips', x: { garter: or } },
-    habit: { n: 'Turns it on you', t: 'She wants you to swing. When she stands braced, wait, or grab her and throw her.', s: ['SL', 'LS', 'L'], ag: .35, gd: 1.4, wait: 1, skillful: 1 } },
+  Mansuetus: { body: ['wedge', { ch: 1.03 }], look: { muscle: .80, mass: .34, definition: .85, height: .66, age: .30, hair: 'curled', beard: 'short', hairCol: '#5a3218', skin: '#b17a55' }, kit: { metalH: 'brass', metalB: 'brass', metalG: 'brass', trim: 'gold', s1: wh, s2: or, emblem: 'gorgo', field: 'rays', cloth: or, cut: 'strips', x: { garter: or } }, v: 4,
+    habit: { n: 'Turns it on you', t: 'He wants you to swing. When he stands braced, wait, or grab him and throw him.', s: ['SL', 'LS', 'L'], ag: .35, gd: 1.4, wait: 1, skillful: 1 } },
   Ferox: { body: ['athlete', { sh: .024, ch: 1.05, ar: 1.08, ne: 1.14 }], habit: { n: 'Mauls', t: 'All teeth. He gets worse the more he bleeds and he bleeds you back.', s: ['LLJ', 'LLLL', 'JLH'], ag: .9, rage: 1, spite: 1 } },
   // ---- Leptis Magna
   Barcas: { body: ['long', { sh: .02 }], look: { muscle: .82, mass: .22, definition: 1, height: .92, age: .26, hair: 'wool', hairCol: '#0f0b08', beard: 'short', skin: '#4a2d1c', oil: .8, tattoo: 6, tatCol: '#d8d0bc' }, kit: { metalB: 'bronze', trim: 'gold', cloth: wh, cut: 'apron', linen: '#d9cfb8', x: { band: or, garter: or, teeth: 1, ring: 'r' } }, v: 0,
@@ -78,8 +78,8 @@ export const MEN = {
     habit: { n: 'Opens your guard', t: 'Hold your guard up and he will hook it away. Parry or move, do not hide.', s: ['SHL', 'SLL', 'HSL'], ag: .65, skillful: 1.5 } },
   Ammonius: { body: ['wedge', { lg: 1.02 }], look: { muscle: .86, mass: .28, definition: 1, height: .66, age: .24, hair: 'wool', hairCol: '#0f0b08', beard: 'stubble', skin: '#6a4126', oil: .8 }, kit: { metalH: 'gold', metalG: 'gold', trim: 'gold', s1: tl, s2: ye, emblem: 'scorpio', field: 'rays', cloth: tl, cut: 'long', plume: ye, crest: 'feather', x: { ring: 'l', garter: ye } }, v: 1,
     habit: { n: 'Lies with his shoulders', t: 'Half his heavy swings are never finished. Watch the ring, and hit him when he pulls one.', s: ['FL', 'FFH', 'LFL'], ag: .6, ft: 3.4 } },
-  Amazon: { look: { muscle: .80, mass: .24, definition: 1, height: .82, age: .20, hair: 'long', hairCol: '#0f0b08', skin: '#c1906c' }, kit: { metalH: 'silver', metalG: 'silver', metalS: 'silver', trim: 'silver', s1: pu, s2: wh, emblem: 'luna', field: 'plain', cloth: pu, cut: 'kilt', x: { garter: wh } },
-    habit: { n: 'Gives no rest', t: 'She is on you again before you have your breath. Win room with a throw or a shove.', s: ['LLJ', 'JLL', 'LLSL'], ag: 1.0, hunt: 1, spite: 1 } },
+  Urbicus: { body: ['wiry', { sh: .016, ca: 1.05 }], look: { muscle: .80, mass: .24, definition: 1, height: .78, age: .15, hair: 'cropped', beard: 'none', hairCol: '#0f0b08', skin: '#c1906c' }, kit: { metalH: 'silver', metalG: 'silver', metalS: 'silver', trim: 'silver', s1: pu, s2: wh, emblem: 'luna', field: 'plain', cloth: pu, cut: 'kilt', x: { garter: wh } }, v: 1,
+    habit: { n: 'Gives no rest', t: 'He is on you again before you have your breath. Win room with a throw or a shove.', s: ['LLJ', 'JLL', 'LLSL'], ag: 1.0, hunt: 1, spite: 1 } },
   Ptolemaeus: { body: ['long', { sh: .024, ch: 1.04, ar: 1.0 }], habit: { n: 'The lighthouse', t: 'Still, tall and very far away. His third stab reaches further than the first two.', s: ['LLH', 'L.LH', 'PB'], ag: .45, far: 1.4 } },
   // ---- Ephesus
   Palumbus: { body: ['wiry', { th: .95, ca: 1.05 }], look: { muscle: .66, mass: .06, definition: 1, height: .48, age: .36, hair: 'knot', hairCol: '#8a4a20', beard: 'short', skin: '#cf9d7e' }, kit: { metalB: 'silver', trim: 'silver', cloth: '#9aa6ae', cut: 'apron', x: { band: wh, legs: '#9aa6ae' } }, v: 1,
