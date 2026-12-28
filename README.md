@@ -93,7 +93,8 @@ python3 -m http.server 8000
 | `src/ui.js`, `style.css` | Panels and styling |
 | `src/match.js` | One bout: intro, camera, referee, verdict |
 | `src/fighter.js`, `src/ai.js`, `src/moves.js` | Combat, opponents, key-pose animation |
-| `src/beast.js` | Lion, leopard and bear: shape, fur, movement and behaviour |
+| `src/beast.js` | Lion, leopard and bear: teeth, claws, eyes, movement and behaviour |
+| `src/hide.js` | Their bodies, heads and coats, sculpted in code when the game starts |
 | `src/career.js` | Special shows, bets, events, rivals, mastery, trophies |
 | `src/figure.js`, `src/body.js`, `src/gear.js` | Bodies, faces, armour |
 | `src/arena.js`, `src/ludus.js`, `src/map.js` | Places |
