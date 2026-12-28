@@ -61,6 +61,12 @@ Watch the ring over your opponent. Gold: guard as it closes. Red: dodge, it goes
 
 End a combo with K: J K is a kick that shoves him back, J J K sends him flying. Hold a direction while you grab to choose where he goes.
 
+Every opponent shrugs off one kind of attack and is weak to another. You see both before the fight, and his weak spot stays under his health bar. Every opponent but the very first also has a signature move of his own.
+
+Don't swing without a break. He reads it, parries and hits back. A guard, a dodge or a short pause starts the count again. The same heavy attack over and over also loses its force.
+
+Beat a city's champion and you learn his move. Under Upgrades you can carry it on O in place of your class special. The eight fighting traits are there too: you earn them by the way you fight, and wear one at a time.
+
 When blades lock, hammer J. If your weapon is knocked away, run over it to pick it up.
 
 Space skips the entrance, and the ending once the verdict is in.
