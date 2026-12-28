@@ -135,7 +135,8 @@ export function dress(fig, kit) { // kit: {helm, shield, weapon, off, manica:'r'
   if (k.body === 'tunic') add(torsoMail(sh), garmentMaterial('linen', { col: k.linen || '#efe8d8' }));
   add(GARMENTS.waist(sh, { y0: .045, y1: .125, off: .02 }), garmentMaterial('belt', { col: METALS[k.trim || 'bronze'].c, c2: k.leather || '#40260f' }));
   for (const s of 'lr') {
-    if ((k.manica || '').includes(s)) { const K = k.manicaType || 'quilt'; add(GARMENTS.manica(sh, s, { from: .10, to: .98, off: K === 'quilt' ? .013 : .015 }), garmentMaterial(K === 'quilt' ? 'quilt' : 'scale', K === 'quilt' ? { col: k.linen || '#cdbf9f', f: 26 } : { col: METALS[k.metalA || 'iron'].c, f: 40 })); }
+    if ((k.manica || '').includes(s)) { const K = k.manicaType || 'quilt'; add(GARMENTS.manica(sh, s, { from: -.10, to: .98, off: K === 'quilt' ? .012 : .014 }), garmentMaterial(K === 'quilt' ? 'quilt' : 'scale', K === 'quilt' ? { col: k.linen || '#cdbf9f', f: 26 } : { col: METALS[k.metalA || 'iron'].c, f: 40 })); }
+    if ((k.manica || '').includes(s) && !['mail', 'tunic', 'plate'].includes(k.body)) add(GARMENTS.sling(sh, s), garmentMaterial('leather', { col: k.leather || '#4a2d16' }));
     const gr = k.greaves?.[s], pads = k.pads;
     if (pads) add(GARMENTS.shin(sh, s, { from: -.62, to: .55, off: .013 }), garmentMaterial('quilt', { col: k.linen || '#cdbf9f', f: 20 }));
     add(GARMENTS.shin(sh, s, gr ? { from: .06, to: .98, off: .008 } : { from: .62, to: 1.0, off: .006 }), garmentMaterial('wrap', { col: k.linen || '#cdbf9f', f: 30 }));

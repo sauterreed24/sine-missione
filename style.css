@@ -150,3 +150,6 @@ button:focus,input:focus,summary:focus{outline:0}.kbd button:focus,.kbd input:fo
 .dem em{font-style:normal;white-space:nowrap}
 
 .lordc b{font-size:19px}.lordc p{margin:2px 0}
+
+.snd{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#b08a5a40 0 14%,#a5804fd0 46%,#7d5d36f5 78%)}
+@media (max-height:560px){.tip{font-size:16px;padding:7px 13px;top:112px}}
