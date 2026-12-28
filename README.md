@@ -40,7 +40,7 @@ When blades lock, hammer J. If your weapon is knocked away, run over it to pick 
 
 Space skips the entrance, and the ending once the verdict is in.
 
-In menus: WASD or arrows to move, Enter to choose, Q and E to switch tabs, Esc to go back.
+In menus: WASD or arrows to move, Enter to choose, Q and E to switch tabs or cities, Esc to go back.
 
 Touch controls appear on phones and tablets.
 

@@ -153,7 +153,7 @@ export class Figure {
     const loc = P.copy(world).sub(this.wp[best]).applyQuaternion(q1.copy(this.wq[best]).invert()).add(this.J[best]); const S = this.shape, D = S.D; let bi = 0, b2 = 1e9; for (let v = 0; v < 13380; v += 2) { const d = (S.P[v * 3] - loc.x) ** 2 + (S.P[v * 3 + 1] - loc.y) ** 2 + (S.P[v * 3 + 2] - loc.z) ** 2; if (d < b2) { b2 = d; bi = v; } }
     return V(D.ref[bi * 3], D.ref[bi * 3 + 1], D.ref[bi * 3 + 2]); }
   clean() { this.uSkin.uW.value.forEach(w => w.set(0, -9, 0, 0)); this.uSkin.uG.value.forEach(w => w.set(0, -9, 0, 0)); this.uSkin.uDirt.value = .12; this.wi = -1; }
-  dispose() { this.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); this.skeleton.dispose(); this.group.removeFromParent(); }
+  dispose() { this.group.traverse(o => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) { if (m.map?.isCanvasTexture) m.map.dispose(); m.dispose(); } }); this.skeleton.dispose(); this.group.removeFromParent(); }
 }
 const M = new THREE.Matrix4();
 export const HAIR = { // n: locks, w: width of a lock, dir: which way it is combed

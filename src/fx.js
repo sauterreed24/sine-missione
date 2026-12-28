@@ -28,7 +28,7 @@ export class FX {
     for (const p of P) { if (n >= MAX) break; const j = n * 4, f = p.t / p.life; this.A[j] = p.x; this.A[j + 1] = p.y; this.A[j + 2] = p.z; this.A[j + 3] = p.s; this.B[j] = p.k ? p.vx : (p.x0 ?? (p.x0 = rand(9))); this.B[j + 1] = p.vy; this.B[j + 2] = p.vz; this.B[j + 3] = p.k; this.C[j] = p.r; this.C[j + 1] = p.gg; this.C[j + 2] = p.b; this.C[j + 3] = p.a * (p.k === 1 ? Math.min(1, (1 - f) * 5) : (1 - f) * Math.min(1, p.t * 14)); n++; }
     this.geo.instanceCount = n; this.at.forEach(a => { a.clearUpdateRanges(); a.addUpdateRange(0, n * 4); a.needsUpdate = true; }); this.floor.flush(); for (const t of this.trails) t.update(dt);
   }
-  dispose() { this.scene.remove(this.mesh); this.floor.rt.dispose(); }
+  dispose() { this.scene.remove(this.mesh); this.floor.dispose(); }
 }
 // The sand remembers: R = blood, G = disturbed sand height, B = wet.
 export class Floor {
@@ -38,6 +38,7 @@ export class Floor {
     this.pool = []; this.g = g; this.clear();
   }
   clear() { const r = engine.renderer, o = r.getRenderTarget(), c = new THREE.Color(); r.getClearColor(c); const a = r.getClearAlpha(); r.setRenderTarget(this.rt); r.setClearColor(0, 0); r.clear(); r.setClearColor(c, a); r.setRenderTarget(o); this.q.length = 0; }
+  dispose() { this.rt.dispose(); this.g.dispose(); for (const k in this.m) this.m[k].dispose(); }
   stamp(x, z, s, kind = 'blood', rot = rand(TAU), stretch = 1, k = 1, o = rand(9)) { if (this.q.length < 90) this.q.push([x, z, s, kind, rot, stretch, k, o]); }
   flush() { if (!this.q.length) return; const r = engine.renderer; const o = r.getRenderTarget(), ac = r.autoClear; r.autoClear = false; r.setRenderTarget(this.rt); const m = this.one || (this.one = new THREE.Mesh(this.g)); this.scene.add(m); for (const [x, z, s, kind, rot, st, k, o] of this.q) { m.material = this.m[kind]; m.material.uniforms.k.value = k; m.material.uniforms.o.value = o; m.position.set(x, -z, 0); m.rotation.z = rot; m.scale.set(s * 2, s * 2 * st, 1); r.render(this.scene, this.cam); } r.setRenderTarget(o); r.autoClear = ac; this.q.length = 0; }
 }

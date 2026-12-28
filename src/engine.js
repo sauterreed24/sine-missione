@@ -18,6 +18,8 @@ class Engine {
     this.sunPos = new THREE.Vector3(0, 1, 0);
     this.makeMats(); this.setQuality(quality); addEventListener('resize', () => this.resize()); this.resize();
   }
+  // compiled surface shaders outlive the scene that made them, so the next fight does not build them again
+  keep() { const P = this.renderer.info.programs || []; for (const p of P) if (!p.kept && P.length < 260 && !/ShaderMaterial/.test(p.type)) { p.kept = 1; p.usedTimes++; } }
   setQuality(q) { this.qname = q; this.q = QUALITY[q] || QUALITY.medium; this.res = 1; if (this.rt) { this.disposeRT(); this.resize(); } }
   makeMats() {
     const mk = (u, fs) => new THREE.ShaderMaterial({ uniforms: u, vertexShader: quadVS, fragmentShader: fs, depthTest: false, depthWrite: false });

@@ -11,6 +11,7 @@ export const LESSONS = [
   { id: 'counter', t: 'Counter', d: L => `Parry him again, then hit ${key(L.heavy)} while he reels. It knocks him flat.`, n: 1, mode: 'swing', ev: 'hit', ok: a => !a[0].player && a[1].counter, slow: 1 },
   { id: 'dodge', t: 'Dodge', d: L => `A <b class="red">red ring</b> goes through any guard. Press ${key(L.evade)} to dodge, with a direction if you like.`, n: 2, mode: 'red', slow: 1 },
   { id: 'skill', t: 'Class skill', d: (L, p) => `${key(L.skill)} uses your class skill: <b>${p.cls.skillEn.toLowerCase()}</b>. ${p.cls.skillTip}`, n: 1, mode: 'idle', ev: 'attack', ok: (a, p) => a[0].player && a[1].name === p.cls.skill },
+  { id: 'special', t: 'Special move', d: (L, p) => `${key(L.special)} is your big one: <b>${p.cls.specialEn.toLowerCase()}</b>. It hits hard, then needs a few seconds before you can use it again.`, n: 1, mode: 'idle', ev: 'attack', ok: (a, p) => a[0].player && a[1].name === p.cls.special, start: c => { c.p.cd.special = 0; c.p.sk.add('special' + c.p.clsId); } },
   { id: 'sig', t: 'Finisher', d: L => `Fighting well fills the <b>crowd bar</b>. It is full now: press ${key(L.sig)}.`, n: 1, mode: 'idle', ev: 'sig', ok: a => a[0].player, start: c => { c.p.favor = 100; c.p.sk.add('sig' + c.p.clsId); } },
 ];
 export class Coach { // stands in for the opponent's brain
