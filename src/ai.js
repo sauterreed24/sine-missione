@@ -44,7 +44,7 @@ export class Brain {
     if (f.state === 'attack' && f.foe === this.me && this.swing !== f.t0ref()) { const e = f.eta(); if (e < .5) { this.swing = f.t0ref(); if (Math.random() < lerp(.4, .85, k)) this.react = { a: f.mv.red || Math.random() < .5 ? 'evade' : 'block', t: Math.max(.02, e - .1), hold: .5 }; } } return 0; }
   freed() { this.rest = 0; this.react = null; this.guard = 0; this.chain = 0; this.next = Math.random() < lerp(.45, .85, this.sk) ? .05 : .5; }
   strike(D, R, open, f, k, down, to, sd) {
-    const m = this.me; this.next = rand(.6, 1.7) * lerp(1.5, .52, k) / lerp(.8, 1.25, this.ag); if (down) return; if (m.st < 16) { this.next = .8; return; }
+    const m = this.me; if (!down && k > .22 && !f.beast && D < 1.75 && m.st > 22 && !(f.grabT > 0) && !(this.gcd > this.t) && ['free'].includes(f.state) && Math.random() < (f.blocking ? .42 : .07) * (.6 + k)) { this.gcd = this.t + rand(5, 9); this.next = rand(.6, 1.2); if (m.attack('grab')) return; } this.next = rand(.6, 1.7) * lerp(1.5, .52, k) / lerp(.8, 1.25, this.ag); if (down) return; if (m.st < 16) { this.next = .8; return; }
     if ((D > R + 3.2 && Math.random() < .12 * this.A.tn) || (this.A.tn > 2 && D > R + 1 && Math.random() < .16)) { m.cmd('taunt'); return; } if (D > R + 3.4) return; const u = Math.random(), guard = f.blocking;
     if (m.favor >= 100 && D < R + .7 && (open || u < .5) && m.sk.has('sig' + m.clsId)) return m.cmd('sig');
     if (!m.armed) { if (D < 1.9) m.cmd(u < .3 ? 'heavy' : 'light'); return; }
