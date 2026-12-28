@@ -2,7 +2,7 @@
 
 A gladiator fighting game set in AD 79 to 80. One fighter, eight classes, ten arenas.
 
-[![A duel in Capua, a leopard hunt in Pompeii and a champion in Rome: click to play](docs/fight.webp)](https://claude.ai/artifact/QgDqi675ESvsnSrRixpLPm)
+[![Titus in his box, a man thrown into a fire bowl, and lightning in Lugdunum: click to play](docs/fight.webp)](https://claude.ai/artifact/QgDqi675ESvsnSrRixpLPm)
 
 ## [Play it in your browser](https://claude.ai/artifact/QgDqi675ESvsnSrRixpLPm)
 
@@ -11,6 +11,10 @@ The link opens only for the owner's claude.ai account until the page is shared f
 | The school | The tour map |
 | --- | --- |
 | ![Choosing a class at the school](docs/school.jpg) | ![The map at Alexandria, with the list of opponents](docs/map.jpg) |
+
+| Titus and Domitian in the box at Rome | About to be thrown into the fire at Alexandria |
+| --- | --- |
+| ![The emperor Titus in the box, with his name on the cloth below](docs/box.jpg) | ![A murmillo grabbing his opponent beside a burning bowl](docs/fire.jpg) |
 
 | A hunt at Leptis Magna | |
 | --- | --- |
