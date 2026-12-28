@@ -33,6 +33,8 @@ No mouse needed, in fights or menus. Left hand moves, right hand fights.
 | Guard (tap in time to parry) | L | Down arrow | LB |
 | Grab and throw | Hold L, tap J | | LB with X |
 | Break free when grabbed | J | | X |
+| Brutal strike | K, when he reels and the prompt shows | | Y |
+| Play to the crowd (walk-out and lap of honour) | J raise, K roar, L beat | | X / Y / LB |
 | Throw a javelin you picked up | K from a distance | | Y |
 | Dodge | Space | Right arrow | A |
 | Skill / special / finisher | I / O / U | | B / RB / RT |
@@ -81,6 +83,7 @@ python3 -m http.server 8000
 | `src/stands.js`, `src/people.js` | The crowd, the emperor or governor in the box with his guests, the horn players |
 | `src/mats.js` | Scanned metal, leather, cloth, wood, stone and sand, shared by everything |
 | `src/physics.js`, `src/fx.js` | Cloth, nets, ragdolls, props, blood, dust |
+| `src/gore.js` | Blood that runs down skin and soaks into cloth, and blood in the air |
 | `src/audio.js`, `src/sounds.js` | The mix, the layered score, where each sound sits in its file |
 | `src/data.js` | Classes, cities, opponents, history notes. Start here to change content or balance |
 | `tools/` | Python scripts that built the body, map and font assets. `tools/audio` has the score and the sound recipes, `tools/graphics` the skin, relief, hair and surface bakes |

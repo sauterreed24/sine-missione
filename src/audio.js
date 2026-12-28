@@ -76,7 +76,7 @@ export const audio = {
   fanfare(k = 0) { this.sting(['pompa', 'victoria', 'signum'][k]); },
   hold(v) { this.low = v; if (C) { this.musV(.2); to(musF.frequency, v ? 600 : 20000, .15); if (v) { to(this.murmur.g.gain, .05, .3); to(this.roarbed.g.gain, 0, .3); } } },
   update(dt, o = {}) {
-    let m = o.music || 'off'; if (m === 'ludus' && this.title) m = 'sine'; if (!C) { return; } if (this.low) this.hold(false); const t = C.currentTime, k = o.crowd ?? 0; this.crowdL = lerp(this.crowdL, k, 1 - Math.exp(-(k > this.crowdL ? 6 : 1.1) * dt)); const c = this.crowdL, on = c > .01;
+    let m = o.music || 'off'; if (m === 'ludus' && this.title) m = 'sine'; if (!C) { return; } if (this.low && !o.low) this.hold(false); if (this.low) { this.music(m); return; } const t = C.currentTime, k = o.crowd ?? 0; this.crowdL = lerp(this.crowdL, k, 1 - Math.exp(-(k > this.crowdL ? 6 : 1.1) * dt)); const c = this.crowdL, on = c > .01;
     to(this.murmur.g.gain, on ? .09 + c * .07 : 0, .2); to(this.roarbed.g.gain, Math.max(0, c - .22) * .3, .12); to(this.roarbed.q.frequency, 1800 + c * 9000, .12); to(this.wind.g.gain, (o.wind ?? 0) * .8, .4);
     const sc = o.scale ?? 1; this.slow = lerp(this.slow, clamp(.45 + sc * .55, .62, 1), 1 - Math.exp(-14 * dt)); const f = sc < .75 ? 650 : 20000; if (f !== this.mf) { this.mf = f; to(musF.frequency, f, f < 1e3 ? .05 : .18); }
     this.music(m); const x = o.intensity || 0; this.inten = lerp(this.inten, x, 1 - Math.exp(-dt / (x > this.inten ? .7 : 5))); if (this.cur) this.cur.l.forEach((l, i, L) => { if (L.length > 1) l.gain.setTargetAtTime(this.layer(i), t, .25); }); if (this.holdT && t > this.holdT) { this.holdT = 0; this.musV(.6); }
