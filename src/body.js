@@ -83,7 +83,9 @@ const wsum = (sh, v, set) => { const D = sh.D; let s = 0; for (let c = 0; c < 4;
 export const GARMENTS = {
   manica: (sh, s, o = {}) => { const j = sh.j, U = armUp(s), L = armLo(s), H = [D.bi['hand_' + s]], a = j['upperarm_' + s], b = j['lowerarm_' + s], c = j['hand_' + s]; return v => {
     const wu = wsum(sh, v, U), wl = wsum(sh, v, L), wh = wsum(sh, v, H); if (wu + wl + wh < .35) return null; const q = limb(sh, v, a, b), r = limb(sh, v, b, c); const low = r.t > 0 && wl + wh > .3; const m = low ? q.L + r.t * r.L : q.t * q.L; const top = o.from ?? .02;
-    return { e: Math.min(m - top * q.L, (q.L + r.L * (o.to ?? 1.02)) - m), t: m, a: low ? r.ang : q.ang, off: (o.off ?? .011) * (1 + .5 * smooth(.5, 0, q.t)) }; }; },
+    return { e: Math.min(m - top * q.L, (q.L + r.L * (o.to ?? 1.02)) - m), t: m, a: low ? r.ang : q.ang, off: (o.off ?? .011) * (1 + .25 * smooth(.5, .1, q.t)) * (1 - .72 * smooth(.05, 0, m - top * q.L)) }; }; },
+  // the strap that holds an arm guard up: over its own shoulder, across the chest and back, under the other arm
+  sling: (sh, s) => { const j = sh.j, sg = s === 'l' ? 1 : -1, x0 = Math.abs(j.upperarm_l.x), y0 = j.upperarm_l.y, ax = sg * x0 * .62, ay = y0 + .05 * sh.scale, bx = -sg * x0 * .95, by = y0 - .21 * sh.scale, l = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / l, ny = (bx - ax) / l, arms = [...armUp('l'), ...armUp('r'), ...armLo('l'), ...armLo('r')]; return v => { if (wsum(sh, v, arms) > .55) return null; const p = sh.P, x = p[v * 3], y = p[v * 3 + 1]; if (y > y0 + .12 || Math.abs(x) > x0 * 1.1) return null; const d = (x - ax) * nx + (y - ay) * ny; return { e: .017 - Math.abs(d), t: d, a: (x - ax) / l * 3, off: .006 }; }; },
   shin: (sh, s, o = {}) => { const j = sh.j, C = legLo(s), F = [D.bi['foot_' + s]], U = legUp(s), a = j['calf_' + s], b = j['foot_' + s], h = j['thigh_' + s]; return v => {
     const wc = wsum(sh, v, C), wf = wsum(sh, v, F), wu = wsum(sh, v, U); if (wc + wf + wu < .5) return null; const q = limb(sh, v, a, b), u = limb(sh, v, h, a); const up = q.t < 0; const m = up ? (u.t - 1) * u.L : q.t * q.L; const ang = Math.atan2(sh.P[v * 3] - (a.x + (b.x - a.x) * clamp(q.t)), sh.P[v * 3 + 2] - (a.z + (b.z - a.z) * clamp(q.t)));
     const t0 = o.from ?? .12, t1 = o.to ?? .95; let e = Math.min(m - t0 * q.L, t1 * q.L - m); if (o.arc) e = Math.min(e, (o.arc - Math.abs(ang)) * .055); if (o.dip) e = Math.min(e, t1 * q.L - m - Math.abs(ang) * .03);
@@ -119,7 +121,7 @@ export function skinMaterial(look) {
       float tattoo(vec3 p,float k){ float o=0.; float ax=abs(p.x);
         if(k<1.5){ if(ax>.2&&p.y<.62&&p.y>.2){ float t=(ax-.2)*1.4+(.62-p.y); float a=atan(p.z+.02,p.y-.45+ax*.6); float z=abs(fract(t*16.)-.5); o=step(.33,z)*step(.18,t)*step(t,.29); o=max(o,step(.42+.2*sin(a*9.),abs(fract(t*16.)*2.-1.))*step(.30,t)*step(t,.42)); } }
         else if(k<2.5){ vec2 q=vec2(ax-.085,p.y-.50); float r=length(q),a=atan(q.y,q.x); if(p.z>.03&&r<.085) o=smoothstep(.12,.0,abs(fract(r*24.-a/6.283)-.5)-.24); if(ax>.17&&p.y>.3){ float t=(ax-.17)+(.55-p.y); o=max(o,step(.55,sin(t*70.+sin(p.z*60.)*1.6))*step(t,.33)); } }
-        else { float d=abs(p.y-.44+.8*abs(ax-.05)); if(p.z>.03&&ax<.16) o=step(fract((p.y+ax*.7)*22.),.32)*step(.30,p.y)*step(p.y,.58);  }
+        else { vec2 q=vec2(ax,p.y-.675); float r=length(q),a=atan(q.x,-q.y); if(p.z>.0&&ax<.19){ float th=abs(fract(a*7.)-.5)*2.; o=step(.128,r)*step(r,.142)+step(.150,r)*step(r,.155)+step(.162,r)*step(r,.162+.030*th)*step(a,1.15); } if(ax>.2&&p.y>.2){ float t=(ax-.2)*1.4+(.62-p.y),z=abs(fract(atan(p.z+.02,.3)*5.)-.5)*2.; o=max(o,step(.17,t)*step(t,.195)+step(.205,t)*step(t,.212)+step(.222,t)*step(t,.222+.045*z)); } }
         return o; }`)
       .replace('#include <map_fragment>', `
         vec3 mA=texture2D(tA,vU).rgb, mB=texture2D(tB,vU).rgb; vec3 n1=texture2D(tN,vU*9.).rgb, n2=texture2D(tN,vU*46.).rgb; gAO=mix(1.,mA.r,.9); gCut=0.;

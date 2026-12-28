@@ -18,7 +18,7 @@ The link opens only for the owner's claude.ai account until the page is shared f
 
 | A hunt at Leptis Magna | |
 | --- | --- |
-| ![A murmillo facing a lion in the arena](docs/hunt.jpg) | **What is in it**<br>40 opponents and 10 special shows across ten cities: group fights, three in a row, and hunts against a leopard, a bear and a lion.<br>Eight classes you can switch between, each with its own mastery.<br>The real men who ruled each place in AD 79 and 80 watch from the box. Do what they order and win their favour.<br>Something different to use or fear in every arena: fire bowls, spikes, a chained bear, lightning, mud, an earthquake.<br>Side bets, school events, returning rivals, forging, training and trophies.<br>Ten champions, each with a named weapon, piece of armour or charm to win and use.<br>Four kinds of execution, with blood you can turn down or off in Options.<br>Four difficulty levels, a practice lesson and an endless mode. |
+| ![A murmillo facing a lion in the arena](docs/hunt.jpg) | **What is in it**<br>40 opponents and 10 special shows across ten cities: group fights, three in a row, and hunts against a leopard, a bear and a lion.<br>Eleven champions, each with a trick of his own: a charge across the sand, sand in your eyes, a whirlwind, three javelins, a trap you must not spring.<br>Eight classes you can switch between, each with its own mastery.<br>The real men who ruled each place in AD 79 and 80 watch from the box. Do what they order and win their favour.<br>Something different to use or fear in every arena: fire bowls, spikes, a chained bear, lightning, mud, an earthquake.<br>Side bets, school events, returning rivals, forging, training and trophies.<br>Ten champions, each with a named weapon, piece of armour or charm to win and use.<br>Four kinds of execution, with blood you can turn down or off in Options.<br>Four difficulty levels, a practice lesson and an endless mode. |
 
 ## Controls
 
@@ -75,6 +75,7 @@ python3 -m http.server 8000
 | `src/career.js` | Special shows, bets, events, rivals, mastery, trophies |
 | `src/figure.js`, `src/body.js`, `src/gear.js` | Bodies, faces, armour |
 | `src/arena.js`, `src/ludus.js`, `src/map.js` | Places |
+| `src/boss.js` | Each champion's own trick, how it is announced and how it is beaten |
 | `src/rulers.js` | Who sits in the box in each city: name, office, tastes, sources |
 | `src/stage.js` | What each arena does to the fighters: posts, fire, spikes, lightning, tremors, mud, wind, javelins, chained beasts |
 | `src/stands.js`, `src/people.js` | The crowd, the emperor or governor in the box with his guests, the horn players |

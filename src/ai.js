@@ -16,6 +16,7 @@ export class Brain {
   update(dt) {
     const m = this.me, f = m.foe; let k = this.sk; this.t += dt; m.move.set(0, 0, 0); m.heavyHeld = false; if (!f || !f.alive || !m.alive) { m.blockHeld = false; m.sprint = false; return; }
     const D = m.dist(), to = V(f.pos.x - m.pos.x, 0, f.pos.z - m.pos.z).normalize(), sd = V(to.z, 0, -to.x), R = m.armed ? m.cls.range : .95, tired = m.st < 24, A = this.A, turn = m.w.mayStrike?.(m) ?? true; if (m.raged && !this.hot) { this.hot = true; this.ag = Math.min(1.2, this.ag + .35); this.sk = k = Math.min(1, k + .1); }
+    if (m.trick?.drive(dt)) { this.react = null; this.guard = 0; this.was = m.state; return; }
     if (m.state === 'netted') { m.mash = Math.min(1, (m.mash || 0) + dt * (2 + k * 3)); return; }
     // ---- defence: notice an incoming strike once, after a human delay
     if (f.beast ? this.beastly(f, dt, D, k) : 0) { /* noticed */ }
