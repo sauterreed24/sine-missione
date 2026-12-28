@@ -161,9 +161,10 @@ button:focus,input:focus,summary:focus{outline:0}.kbd button:focus,.kbd input:fo
 
 
 /* a champion: bigger plate, a mark where his second half begins */
-.man.chief .n{color:#ffd98a}.man.chief .hp{height:26px;box-shadow:inset 0 0 0 1px #000,0 0 0 1px #b8862f}.man.chief .hp::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;background:#ffe2a0;opacity:.8}.man.chief.mad .hp::after{display:none}.man.chief.mad .n{color:#ff8a5c}
+.man.chief .n{color:#ffd98a}.man.chief .hp{height:26px;box-shadow:inset 0 0 0 1px #000,0 0 0 1px #b8862f}.man.chief .hp::after{content:"";position:absolute;top:0;bottom:0;left:40%;width:2px;background:#ffe2a0;opacity:.8}.man.chief.mad .hp::after{display:none}.man.chief.mad .n{color:#ff8a5c}
+.man.mini .n{color:#e6dcc8}.man.mini .hp{box-shadow:inset 0 0 0 1px #000,0 0 0 1px #8d8373}.man.mini .hp::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;background:#e6dcc8;opacity:.7}.man.mini.mad .hp::after{display:none}.man.mini.mad .n{color:#ff8a5c}
 .card.chief{left:0;right:0;max-width:none;bottom:0;padding:16vh 20px 6vh;text-align:center;background:linear-gradient(#0a070500,#0a0705e0 70%)}.card.chief .r{font-size:clamp(64px,13vw,180px);line-height:.95;color:#ffe3a6;animation:chief .55s cubic-bezier(.1,.8,.2,1)}.card.chief p{font-size:clamp(20px,2vw,28px)}@keyframes chief{from{transform:scale(1.35);opacity:0}}
-.card.words{left:0;right:0;max-width:none;bottom:9%;text-align:center}.card.words p{font-size:clamp(26px,3vw,42px);font-weight:600;color:#fff0d2}
+.card.words{left:0;right:0;max-width:none;bottom:9%;text-align:center}.card.words.up{bottom:17%}.card.words p{font-size:clamp(26px,3vw,42px);font-weight:600;color:#fff0d2}
 @media (prefers-reduced-motion:reduce){.card.chief .r{animation:none}}
 
 .man .wk{color:#ffd27a;font-size:15px;font-weight:600;line-height:1.2;margin-top:5px;text-shadow:0 1px 4px #000,0 0 2px #000}.man .wk:empty{display:none}@media (max-width:860px){.man .wk{font-size:12px;margin-top:3px}}.foec .sw2 .wk{color:#ffd27a}.foec .sw2 kbd{font-size:13px}

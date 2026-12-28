@@ -97,7 +97,7 @@ export const buffText = () => S.buff ? Object.entries(S.buff).filter(([, v]) => 
 // ---- men who remember, and men who are afraid
 export const FEAR = .07; export const fear = () => FEAR * Math.min(3, S.dread || 0);
 const SUBS = ['Felix', 'Iuvenis', 'Sergius', 'Kalendio', 'Pugnax', 'Severus', 'Rapidus', 'Ursus', 'Fortis', 'Nereus', 'Maximus', 'Aptus'];
-export const standIn = f => S.riv[f.name]?.dead ? { ...f, name: SUBS[hash(f.name) % SUBS.length], was: f.name, real: null, title: null, boss: 0, sex: 'm' } : f; // someone has to take a dead man's place on the bill
+export const standIn = f => S.riv[f.name]?.dead ? { ...f, name: SUBS[hash(f.name) % SUBS.length], was: f.name, real: null, title: null, boss: 0, mini: 0, sex: 'm' } : f; // someone has to take a dead man's place on the bill
 export function remember(foe, city, won, kill) { if (!foe || (foe.final && !(won && kill))) return; const r = S.riv[foe.name] || (S.riv[foe.name] = { n: foe.name, c: foe.cls, city: city.id, sp: 0, wn: 0 }); r.at = S.V; if (won) { if (kill) r.dead = true; else r.sp++; } else r.wn++; }
 export const cardFor = id => SHOWS[id];
 export const vsBeast = f => f?.beast ? SPECIES[f.beast] : null;
