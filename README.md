@@ -14,7 +14,7 @@ The link opens only for the owner's claude.ai account until the page is shared f
 
 | A hunt at Leptis Magna | |
 | --- | --- |
-| ![A murmillo facing a lion in the arena](docs/hunt.jpg) | **What is in it**<br>40 opponents and 10 special shows across ten cities: group fights, three in a row, and hunts against a leopard, a bear and a lion.<br>Eight classes you can switch between, each with its own mastery.<br>Side bets, school events, returning rivals, forging, training and trophies.<br>Ten champions, each with a named weapon, piece of armour or charm to win and use.<br>Four kinds of execution, with blood you can turn down or off in Options.<br>Four difficulty levels, a practice lesson and an endless mode. |
+| ![A murmillo facing a lion in the arena](docs/hunt.jpg) | **What is in it**<br>40 opponents and 10 special shows across ten cities: group fights, three in a row, and hunts against a leopard, a bear and a lion.<br>Eight classes you can switch between, each with its own mastery.<br>The real men who ruled each place in AD 79 and 80 watch from the box. Do what they order and win their favour.<br>Something different to use or fear in every arena: fire bowls, spikes, a chained bear, lightning, mud, an earthquake.<br>Side bets, school events, returning rivals, forging, training and trophies.<br>Ten champions, each with a named weapon, piece of armour or charm to win and use.<br>Four kinds of execution, with blood you can turn down or off in Options.<br>Four difficulty levels, a practice lesson and an endless mode. |
 
 ## Controls
 
@@ -27,6 +27,9 @@ No mouse needed, in fights or menus. Left hand moves, right hand fights.
 | Heavy attack (hold to charge) | K | Up arrow | Y |
 | Leap in, step back and stab, or sweep | K with W, S, or A / D | | Y with the stick |
 | Guard (tap in time to parry) | L | Down arrow | LB |
+| Grab and throw | Hold L, tap J | | LB with X |
+| Break free when grabbed | J | | X |
+| Throw a javelin you picked up | K from a distance | | Y |
 | Dodge | Space | Right arrow | A |
 | Skill / special / finisher | I / O / U | | B / RB / RT |
 | Taunt | T | | D-pad |
@@ -35,6 +38,8 @@ No mouse needed, in fights or menus. Left hand moves, right hand fights.
 The number pad works too: 4 quick, 8 heavy, 5 guard, 0 dodge, 6 skill, 9 special, 7 finisher.
 
 Watch the ring over your opponent. Gold: guard as it closes. Red: dodge, it goes through a guard. Green: hit back now.
+
+End a combo with K: J K is a kick that shoves him back, J J K sends him flying. Hold a direction while you grab to choose where he goes.
 
 When blades lock, hammer J. If your weapon is knocked away, run over it to pick it up.
 

@@ -46,4 +46,4 @@ export const RULERS = {
 export const rulerOf = c => RULERS[c.id || c];
 // Orders he may call down in the middle of a fight. What he likes comes up more often.
 export const ORDERS = {
-  parry: 'Parry him', heavy: 'Hit him with a heavy attack', broken: 'Break his guard', hits: 'Land 4 hits without being hit', skill: 'Use your skill on him', counter: 'Land a counter hit', dodge: 'Dodge at the last moment', wall: 'Throw him into something', taunt: 'Taunt him', safe: 'Do not get hit', blood: 'Draw blood', ground: 'Strike him while he is down', sig: 'Land a finisher' };
+  parry: 'Parry him', heavy: 'Hit him with a heavy attack', broken: 'Break his guard', hits: 'Land 4 hits without being hit', skill: 'Use your skill on him', counter: 'Land a counter hit', dodge: 'Dodge at the last moment', wall: 'Throw him into something', taunt: 'Taunt him', safe: 'Do not get hit', blood: 'Draw blood', ground: 'Strike him while he is down', sig: 'Land a finisher', leap: 'Leap in from a distance', throw: 'Grab and throw him' };
