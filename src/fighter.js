@@ -260,5 +260,5 @@ export function strikeHit(me, foe, h, c, k = 1) {
 }
 const METTRIM = { bronze: '#c08a4a', brass: '#d6aa55', gold: '#e6b64c', silver: '#d9d6cc', iron: '#8a857e', steel: '#b9bdc0', black: '#2c2826' };
 export function separate(a, b) { // bodies do not overlap
-  if (a.fig.ragdoll || b.fig.ragdoll) return; const dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, d = Math.hypot(dx, dz) || 1e-4, close = m => m.state === 'attack' && m.mv?.close, min = close(a) || close(b) ? .74 : .98 + (a.gear.shield ? .05 : 0) + (b.gear.shield ? .05 : 0); if (d < min) { const k = (min - d) / d / 2; a.pos.x -= dx * k; a.pos.z -= dz * k; b.pos.x += dx * k; b.pos.z += dz * k; }
+  if (a.fig.ragdoll || b.fig.ragdoll) return; const dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, d = Math.hypot(dx, dz) || 1e-4, close = m => m.state === 'attack' && m.mv?.close, min = close(a) || close(b) ? .74 : .98 + (a.gear.shield ? .05 : 0) + (b.gear.shield ? .05 : 0); if (a.beast && b.beast && d < 1.8 && a.hp > 0 && b.hp > 0) { const k = Math.min(.03, 1.8 - d) / d / 2; a.pos.x -= dx * k; a.pos.z -= dz * k; b.pos.x += dx * k; b.pos.z += dz * k; return; } /* two animals are long: they ease apart */ if (d < min) { const k = (min - d) / d / 2; a.pos.x -= dx * k; a.pos.z -= dz * k; b.pos.x += dx * k; b.pos.z += dz * k; }
 }
