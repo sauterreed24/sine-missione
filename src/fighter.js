@@ -9,6 +9,7 @@ import { capsules, segSeg, Flap, Net, Ragdoll, PTS } from './physics.js';
 import { Trail } from './fx.js';
 import { engine } from './engine.js';
 import { CLASSES, EDGE } from './data.js';
+import { MEN } from './fighters.js';
 import { audio } from './audio.js';
 const o1 = V(), o2 = V(), pa = V(), pb = V(), tmp = V(), UP = V(0, 1, 0);
 const WEIGHT = [F.cPitch, F.cYaw, F.cRoll, F.hYaw, F.hPitch, F.hRoll, F.rx, F.ry, F.rz];
@@ -19,7 +20,7 @@ const LAGS = { h: 1, c: .95, n: .85, r: .84, l: .88 };
 export const ARMS = { hp: 1 }; // parts the crowd can see come off
 export const masteryOf = n => [1, 3, 6, 10, 16].filter(x => n >= x).length;
 // whose throat it is: heavy men and old men sound like it, and no two names are pitched quite alike
-export const voiceOf = o => { const L = o.look || {}, m = L.mass ?? .5, a = L.age ?? .2; let h = 7; for (const c of o.name || '') h = (h * 31 + c.charCodeAt(0)) >>> 0; if (L.sex === 'f') return [0, 1.08 - m * .14 + (h % 9 - 4) * .012]; const B = m > .72 ? [2, 3, 2] : a > .42 ? [4, 2, 0] : m < .5 ? [1, 4, 1] : [0, 4, 1]; return [B[h % 3], 1.13 - m * .20 - (L.height ?? .5) * .08 + ((h >> 4) % 9 - 4) * .012]; };
+export const voiceOf = o => { if (MEN[o.name]?.v !== undefined) { let h = 5; for (const c of o.name) h = (h * 33 + c.charCodeAt(0)) >>> 0; return [MEN[o.name].v, 1.05 - (o.look?.height ?? .6) * .08 + (h % 7 - 3) * .012]; } const L = o.look || {}, m = L.mass ?? .5, a = L.age ?? .2; let h = 7; for (const c of o.name || '') h = (h * 31 + c.charCodeAt(0)) >>> 0; if (L.sex === 'f') return [0, 1.08 - m * .14 + (h % 9 - 4) * .012]; const B = m > .72 ? [2, 4, 2] : a > .42 ? [4, 2, 0] : m < .5 ? [1, 4, 1] : [0, 4, 1]; return [B[h % 3], 1.13 - m * .20 - (L.height ?? .5) * .08 + ((h >> 4) % 9 - 4) * .012]; };
 export class Fighter {
   constructor(world, o) { // o {name, cls, look, kit, stat:{vir,fir,cel,spi,ars}, tier:{weapon,helm,armour,shield}, skills:Set, hpMul, dmgMul, player}
     this.id = FID++; this.team = o.team ?? (o.player ? 0 : 1); this.boss = !!o.boss; this.w = world; this.o = o; this.name = o.name; this.player = !!o.player; this.cls = CLASSES[o.cls]; this.clsId = o.cls; const c = this.cls, s = this.s = { vir: 0, fir: 0, cel: 0, spi: 0, ars: 0, ...o.stat }; this.tier = { weapon: 0, helm: 0, armour: 0, shield: 0, ...o.tier }; this.sk = o.skills || new Set();
@@ -189,7 +190,7 @@ export class Fighter {
     const early = m.hit.length ? t1 < m.hit[0][0] : t1 < .3; if (!m.spun) this.turn(dt, early ? 10 : m.through ? .3 : this.player ? 3 : 1.6);
     // forward drive, pulled towards the foe's range
     let v = 0; for (const [a, b, d] of m.root) if (t1 > a && t0 < b) { const D = this.dist(), ideal = this.cls.range * .82; let need = d; if (d > 0 && this.foe && Math.abs(this.angTo(this.foe.pos)) < .9) { need = clamp(this.rootBase - ideal, d * .25, this.player ? Math.max(d * 1.7, d + .75) : d * 1.7); if (D < ideal * .88) need = 0; if (m.through) need = d; } v += need / (b - a) * r; } if (!m.root.some(x => x[1] > t0) || m.root.some(x => x[2] < 0 && t0 < x[1] + .05)) this.rootBase = this.dist(); const fw = V(Math.sin(f.yaw), 0, Math.cos(f.yaw)).multiplyScalar(v); this.vel.lerp(fw, 1 - Math.exp(-30 * dt)); f.rooted = !m.run;
-    m.hit.forEach((h, i) => { if (t1 >= h[0] - .05 && !this.swung.has(i)) { this.swung.add(i); w.sfx(h[2] === 'r' || h[2] === 'l' || h[2] === 'both' || h[2][0] === 'f' && h[2] !== 'foot' ? (h[4]?.thrust ? 'thrust' : 'swing') : 'whoosh', this.pos, h[4]?.heavy ? .9 : .55); if (h[4]?.heavy) w.sfx('yell', this.pos, .55, this); else if (Math.random() < .28) w.sfx('grunt', this.pos, .38, this); this.nearM = null; this.multi = 0; } });
+    m.hit.forEach((h, i) => { if (t1 >= h[0] - .05 && !this.swung.has(i)) { this.swung.add(i); w.sfx(h[2] === 'r' || h[2] === 'l' || h[2] === 'both' || h[2][0] === 'f' && h[2] !== 'foot' ? (h[4]?.thrust ? 'thrust' : 'swing') : 'whoosh', this.pos, h[4]?.heavy ? .9 : .55); if (h[4]?.heavy) w.sfx(m.sig || this.charge > .5 || Math.random() < .4 ? 'yell' : 'grunt', this.pos, .55, this); else if (Math.random() < .3) w.sfx('grunt', this.pos, .34, this); this.nearM = null; this.multi = 0; } });
     if (this.player && !m.sig && this.charge < .2 && t1 < (m.hit[0]?.[0] ?? .2) - .04 && this.buf && (this.buf.a === 'evade' || (this.buf.a === 'block' && this.blockHeld))) { this.st = Math.min(this.maxSt, this.st + m.cost * .7); if (this.buf.a === 'block') this.buf = null; this.over(); return; }
     const lh = m.hit[m.hit.length - 1], end = lh ? lh[1] : t1 > .4 ? 0 : 9, b = this.buf;
     if (b && t1 > end + .03) { if (t1 >= m.next || ((b.a === 'evade' || (b.a === 'block' && this.blockHeld)) && t1 > end + .05)) { this.over(); return; } } if (this.blockHeld && t1 > Math.max(end + .06, m.next * .85)) { this.over(); return; }

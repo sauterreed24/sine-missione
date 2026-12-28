@@ -103,29 +103,27 @@ def air():
     put('whoosh', [W((P(sw, i*3+2), 0, dict(r=.7, lo=80)), (cut(40+i, 420, 1500+90*i, .55), -2), (P(cl, i), -12, dict(r=.8, o=.1))) for i in range(6)])
     rope = [one(f) for f in F(r'(quiver-leather-squeeze|arrow-return|sheath-squeeze)')]; put('net', [fin(mix((P(sw, 3+i), 0, dict(r=.6, lo=80)), (cut(60+i, 500, 1900, .7), -2), (P(rope, i*2), -7, dict(o=.05)), (P(rope, i*2+1), -9, dict(o=.2))), 1.2, 60)[:int(1.1*SR)] for i in range(2)]); put('netHit', [fin(mix((P(cl, i+1), 0, dict(r=.8)), (P(rope, i+5), -3), (P(rope, i+8), -6, dict(o=.12)), (thump(110, 55, .2), -5)), 1.3)[:int(.9*SR)] for i in range(2)])
     put('draw', [fin(mix((P(dr, i), 0, dict(r=.85)), (P(dr, i+3), -8, dict(r=.6))), 1.2, 90) for i in range(3)])
+def man(i, r, **T):
+    """One recorded man is one voice. Efforts are kept short and near the pitch they were made at: nothing layered, nothing echoed, only a little chest put back."""
+    A, E, S, Y, P, X = 'RPG Male Adventurer/', 'enemy_dead_', 'slightscream-', '/yelling sounds/', 'Painsounds v2 - Track ', 'exewinDeathSoundsPack/'
+    for n, L in T.items():
+        out = []
+        for q in L.split():
+            k, _, x = q.partition('*'); src, num = re.match(r'([a-z]+?)_?(\d.*)$', k).groups() if k[0] not in 'ADJHB' else (k[0], k[1:]); pat = {'e': E+num, 's': S+num, 'y': Y+num, 'p': P+num, 'x': X+num, 'A': A+'attack'+num, 'B': A+'attackbig'+num, 'H': A+'hurt'+num, 'D': A+'death'+num, 'J': A+'jump'+num}[src]+r'(\.|\b)'
+            a = cap(one(F(pat)[0], floor=-32), {'grunt': .5, 'hurt': .9, 'yell': 1.1, 'roar': 1.9, 'die': 2.4}[n], .16); a = shift(np.stack([a, a], 1), r*float(x or 1))[:, 0]
+            a = a+(db(3.5)-1)*flt(a, 90, 320, 1); a = flt(a, 75, 9000, 1); h = flt(a, 450, o=1); cen = lambda z: (lambda S: (S*np.fft.rfftfreq(len(z), 1/SR)).sum()/S.sum())(abs(np.fft.rfft(z))**2); g = 0   # a dull take gets its mouth back, so it carries on small speakers
+            while cen(a+(db(g)-1)*h) < 430 and g < 15: g += 1
+            a = a+(db(g)-1)*h; out.append(fin(a, 1.15, 70, floor=-36))
+        put(n+(str(i) if i else ''), out)
 def voice():
-    A = 'RPG Male Adventurer/'; P = lambda L, i: L[i % len(L)]; o = lambda pat, **k: [one(f, floor=-36, **k) for f in F(pat)]; atk, big, hrt, die = o(A+r'attack\d'), o(A+r'attackbig'), o(A+r'hurt'), o(A+r'death'); y3 = o(r'/3yell(1|12|14|15|10)\.'); y1 = o(r'/(1yell(4|5|12|16)|2yell(8|11|2))\.'); g3 = o(r'/3grunt'); ss = o(r'slightscream'); od, of = o(r'(ORC DIES|ORC GRUNT 5)'), o(r'ORC (FIGHT|GRUNT 1|GRUNT 4)'); ds = o(r'exewinDeath'); pain = o(r'Painsounds')
-    fv = [h for f in F(r'female_hurt_grunts') for h in hits(f, 1.1, .3, -22)]; fw = [shift(np.stack([a, a], 1), 1.5)[:, 0] for a in [cap(x, 2.) for x in y3[:3]]]
-    V = lambda a, r=1., lo=90, s=1.5: fin(room(mix((a, 0, dict(r=r))), -20, .35), s, lo, floor=-38)
-    put('grunt', [V(a, r) for a, r in [*((a, .93) for a in atk[:7]), *((a, .92) for a in g3[:3]), *((a, .9) for a in hrt[:2])]]); put('hurt', [V(a, r) for a, r in [*((a, .94) for a in hrt), *((a, .9) for a in ss[:5])]])
-    put('yell', [V(a, r) for a, r in [*((a, .92) for a in big[:3]), *((a, .95) for a in y1[:5])]])
-    put('roar', [fin(room(mix((P(L := y3+big[3:], i), 0, dict(r=.95)), (P(L, i+2), -9, dict(r=.86)), (P(of, i), -15, dict(r=.95))), -15, .7), 1.8, 80, floor=-38) for i in range(6)])
-    put('die', [V(a, r, s=1.6) for a, r in [*((a, .92) for a in die), *((a, .85) for a in od[:1]), *((a, .95) for a in ds[:3]), (pain[0], .9), (pain[1], .85)]])
-    fv = [a for a in fv if len(a) > .14*SR]; print('female takes', len(fv), len(fw)); fl = sorted(fv, key=len)
-    put('gruntF', [V(a, 1.0, 140) for a in fl[:8]]); put('hurtF', [V(a, 1.03, 140) for a in fl[4:12]]); put('yellF', [V(a, .97, 140) for a in fl[-5:]]); put('roarF', [V(a, .97, 140, 1.8) for a in sorted(fw, key=len)[-3:]+fl[-2:]]); put('dieF', [V(a, .92, 140) for a in fl[-4:]])
+    man(0, 1, grunt='A1*.95 A8*.92 A5 J1 A7*.85', hurt='H5*.95 H7 H6*.86 H1*.84', yell='B0 B1*.95 B2 B3*.9 B4*.92', roar='B0*.88 B1*.88 B5*.82', die='D1*.82 D0*.80')
+    fv = [h for f in F(r'female_hurt_grunts') for h in hits(f, 1.1, .3, -22)]; fl = sorted([a for a in fv if len(a) > .14*SR], key=len); V = lambda a, r=1.: fin(flt(a, 140, 10000, 1), 1.15, 140, floor=-36); G = lambda a, r: V(shift(np.stack([a, a], 1), r)[:, 0])
+    put('gruntF', [G(a, .97) for a in fl[:7]]); put('hurtF', [G(a, 1.) for a in fl[4:12]]); put('yellF', [G(a, .95) for a in fl[-5:]]); put('roarF', [G(a, .90) for a in fl[-3:]]); put('dieF', [G(a, .90) for a in fl[-4:]])
 def men():
-    """Four men with throats of their own, so no two fighters shout with the same voice. V0 is the first set above."""
-    o = lambda pat, **k: [one(f, floor=-36, **k) for f in F(pat)]; V = lambda a, r=1., s=1.5, lo=80, w=-20: fin(room(mix((a, 0, dict(r=r))), w, .4), s, lo, floor=-38); A = 'RPG Male Adventurer/'; Y = 'yelling_sounds|male-gruntyelling'
-    def bank(i, grunt, hurt, yell, roar, die, r, lo=80):
-        for n, L, s in (('grunt', grunt, 1.5), ('hurt', hurt, 1.5), ('yell', yell, 1.6), ('roar', roar, 1.9), ('die', die, 1.6)):
-            assert L, (i, n); put(n+str(i), [V(cap(a, 2.4), r, s, lo, -15 if n == 'roar' else -20) for a in L[:4]])
-    by = lambda L: sorted(L, key=len); a, b, h, d = o(A+r'attack\d'), by(o(A+r'attackbig')), o(A+r'hurt'), o(A+r'(death|gameover)')
-    bank(1, by(a)[:4], h[:4], b[:3], b[-3:], d, 1.06, 100)                                                         # young and quick
-    q = [z for f in F(r'death_pain_grunts|death pain grunts') for z in hits(f, 1.6, .3, -20)]; q = by([z for z in q if .16*SR < len(z)]); print('older man', len(q)); y = by(o(r'/3yell(1|10|12|14|15)\.')); g = by(o(r'/3grunt'))
-    bank(2, g[:4] if len(g) > 3 else g+y[:2], (q[:4] or y[:3]), y[:3], y[-3:], (q[-3:] or y[-2:]), .88)               # a big chest
-    w = lambda n: o(r'ORC '+n); bank(3, w(r'GRUNT (1|2|4)\.')+w(r'FIGHT\.'), w(r'GRUNT (3|2|4)\.'), w(r'FIGHT'), w(r'(GROWL|GRUNT 3|FIGHT 2)'), w(r'DIES')+w(r'GRUNT 5'), .93, 70)   # gravel
-    p, e, t = o(r'Painsounds'), by(o(r'exewinDeath')), by(o(r'slightscream')); y1 = by(o(r'/1yell\d+\.')); bank(4, t[:4], p[:4], y1[:3], y1[-3:], e[-4:], .97)  # hoarse
-    for k, pat in dict(fight='KEEP CHARGING', begun='BATTLE HAS JUST BEGUN', all='IS THAT ALL YOU HAVE', better='I EXPECTED BETTER', mercy='MERCY IS FOR THE WEAK', laugh='ORC LAUGH', die='/DIE', ours='THE VICTORY IS OURS').items(): put('say_'+k, [V(o(pat)[0], .90, 1.7, 70, -15)])
+    man(1, 1, grunt='e28*1.05 e41 e43 e39*.95 e51', hurt='e04*1.04 e31*1.05 e22*1.08 e03*1.06', yell='e29*.95 e11*.92 e05*.86', roar='e11*.86 e05*.80 e46*.82', die='e11*.84 e03*.95 e23')          # young and quick
+    man(2, 1, grunt='e21 e27 e25 e40 e20*.9', hurt='e01*1.05 e30*.92 e26 e23*.85', yell='e33 e34 e32', roar='y2yell9*.82 e34*.94 e33*.94', die='e32*.92 e33*.90 e34*.90')                                # a big chest
+    man(3, 1, grunt='s03*.85 s14*.85 s01*.85 s08*.80', hurt='s05*.88 s06*.82 s11*.80', yell='s05*.84 s06*.80 s10*.80', roar='y3yell2*.84 y1yell11*.86', die='s10*.78 s05*.78')                            # strained, through the teeth
+    man(4, 1, grunt='p5 p3 p1 p4*.94', hurt='p4 p6*.90 p3*.95 p2*.82', yell='y3yell10*.86 y1yell14*.86 y2yell9', roar='y3yell16*.90 y3yell10*.80', die='p6*.86 x2 p2*.78')                               # older, hoarse
 def beast():
     P = lambda L, i: L[i % len(L)]; o = lambda pat: [one(f, floor=-34) for f in F(pat)]; cat = o(r'silent_beast_growl|creature_roar_03|grunt_09|rpg_sound_pack.*/burp\.'); bear = o(r'bear_0[12]'); gr = o(r'(Beast or Animal/Growl (1|2)\.|monster_06|growl_0\.)'); org = o(r'ORC (GROWL 2|GRUNT 3)'); mn = o(r'mnstr(7|13|3)\.')
     R = lambda *L: cap(fin(room(mix(*L), -12, .9), 1.8, 34, floor=-38), 2.4, .9)
