@@ -33,6 +33,7 @@ No mouse needed, in fights or menus. Left hand moves, right hand fights.
 | Guard (tap in time to parry) | L | Down arrow | LB |
 | Grab and throw | Hold L, tap J | | LB with X |
 | Break free when grabbed | J | | X |
+| Answer a blow | K, right after you guard one | | Y |
 | Brutal strike | K, when he reels and the prompt shows | | Y |
 | Play to the crowd (walk-out and lap of honour) | J raise, K roar, L beat | | X / Y / LB |
 | Throw a javelin you picked up | K from a distance | | Y |

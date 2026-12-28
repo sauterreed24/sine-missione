@@ -158,3 +158,5 @@ button:focus,input:focus,summary:focus{outline:0}.kbd button:focus,.kbd input:fo
 @media (max-height:560px){.tip{font-size:16px;padding:7px 13px;top:112px}}
 @media (min-width:900px){.sheet.res{width:min(980px,94vw)}.res .cols{display:grid;grid-template-columns:5fr 7fr;gap:0 34px;align-items:start}.res .cols h3:first-child{margin-top:0}}
 @media (max-width:1560px){body:has(.sheet.res) #hint{top:6px;bottom:auto;right:12px;max-width:none;line-height:1.4;white-space:nowrap;font-size:14px;padding:3px 10px}}
+
+.stm.bal i{background:linear-gradient(#ffd873,#b8812a)}.stm.bal.low i{background:linear-gradient(#ffb04a,#c4501c)}.stm.reel{box-shadow:0 0 0 1px #ffd873,0 0 12px #ffb43acc;animation:reel .22s infinite alternate}@keyframes reel{to{opacity:.45}}.pops .heal{color:#a9e08a;font-size:21px}
