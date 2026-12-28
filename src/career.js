@@ -43,7 +43,8 @@ export const PRIZES = {
 };
 export const SLOTS = { weapon: 'Weapon', armour: 'Armour', charm: 'Charm' };
 export const prizeWon = id => { const c = TOUR.find(t => t.id === id); return !!c && (S.beat[id] || 0) >= c.foes.length; };
-export const learnt = (s = S) => LEARN[s.move] && prizeWon(s.move) ? LEARN[s.move].k : ''; // the champion's move you carry
+export const learnWon = id => id === 'roma' ? (S.beat.roma || 0) >= 3 : prizeWon(id); // Priscus teaches his before Verus walks in
+export const learnt = (s = S) => LEARN[s.move] && learnWon(s.move) ? LEARN[s.move].k : ''; // the champion's move you carry
 export const traitOwn = k => (S.deeds?.[TRAITS[k]?.deed] || 0) >= TRAITS[k]?.need; export const traitOn = (s = S) => TRAITS[s.trait] && traitOwn(s.trait) ? s.trait : '';
 export const prizeFx = (s = S) => { const o = {}; for (const k in SLOTS) { const p = PRIZES[s.prize?.[k]]; if (p && p.slot === k) Object.assign(o, p.fx); } return o; };
 export const trophies = () => TOUR.map(c => c.id).filter(id => S.shows[id]).map(id => SHOWS[id].trophy);

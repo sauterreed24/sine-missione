@@ -24,7 +24,7 @@ export class Brain {
     }
     if (m.trick?.drive(dt)) { this.react = null; this.guard = 0; this.was = m.state; return; }
     if (m.state === 'netted') { m.mash = Math.min(1, (m.mash || 0) + dt * (2 + k * 3)); return; }
-    if (m.blind > 0) { m.move.addScaledVector(to, -.5).addScaledVector(sd, this.side * .6); this.react = null; this.str = []; this.swing = f.P.keys; if (m.state === 'free') { this.guard = 0; this.flail = (this.flail ?? .7) - dt; if (this.flail <= 0) { this.flail = rand(1.1, 1.8); m.cmd('light'); } } return; } this.flail = undefined;
+    if (m.blind > 0) { m.blockHeld = false; m.sprint = false; m.move.addScaledVector(to, -.5).addScaledVector(sd, this.side * .6); this.react = null; this.str = []; this.swing = f.P.keys; if (m.state === 'free') { this.guard = 0; this.flail = (this.flail ?? .7) - dt; if (this.flail <= 0) { this.flail = rand(1.1, 1.8); m.cmd('light'); } } return; } this.flail = undefined;
     // ---- defence: notice an incoming strike once, after a human delay
     if (f.beast ? this.beastly(f, dt, D, k) : 0) { /* noticed */ }
     const inc = !f.beast && f.foe === m && f.state === 'attack' && f.mv.hit.length && f.P.t < f.mv.hit[0][0] + .05, key = f.mv; if (inc && this.swing !== f.P.keys && D < f.cls.range + 1.1 + (f.mv.root[0]?.[2] || 0) * .5) {
