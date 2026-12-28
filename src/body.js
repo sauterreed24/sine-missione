@@ -167,7 +167,7 @@ const GP = {
 const SC = { linen: [4, '7.', '.8', '1.1'], toga: [4, '5.', '.7', '.9'], quilt: [4, '9.', '.8', '1.1'], wrap: [4, '9.', '1.0', '1.2'], scale: [2, '6.', '.4', '.9'], plate: [2, '3.', '.4', '.9'], mail: [2, '3.', '.0', '.4'], belt: [3, '6.', '.8', '1.0'], leather: [3, '6.', '.9', '1.1'] };
 export function garmentMaterial(kind, o = {}) {
   const u = { tN: { value: noiseTex() }, uF: { value: o.f || 40 }, uC2: { value: new THREE.Color(o.c2 || '#3a2213') }, uDirt: { value: kind === 'plate' || kind === 'scale' ? .16 : .5 }, uBlood: { value: 0 }, uOrn: { value: o.orn || 0 } };
-  const m = new THREE.MeshStandardMaterial({ color: o.col || '#c8b48c', side: THREE.DoubleSide, roughness: .9 }); m.userData.u = u; m.envMapIntensity = kind === 'plate' || kind === 'scale' ? 1.35 : 1.0;
+  const m = new THREE.MeshStandardMaterial({ color: o.col || '#c8b48c', side: THREE.DoubleSide, roughness: .9 }); m.userData.u = u; m.userData.cloth = kind === 'linen' || kind === 'wrap' || kind === 'quilt'; m.envMapIntensity = kind === 'plate' || kind === 'scale' ? 1.35 : 1.0;
   m.onBeforeCompile = s => { Object.assign(s.uniforms, u, { tM: matU });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aG; varying vec3 vG; attribute vec3 aRef; varying vec3 vRef;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvG=aG; vRef=aRef;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vG; varying vec3 vRef; uniform sampler2D tN; uniform float uF,uDirt,uBlood,uOrn; uniform vec3 uC2; float H,rough,metal; vec2 wU; vec3 wM;
