@@ -18,7 +18,7 @@ The link opens only for the owner's claude.ai account until the page is shared f
 
 | A hunt at Leptis Magna | |
 | --- | --- |
-| ![A murmillo facing a lion in the arena](docs/hunt.jpg) | **What is in it**<br>40 opponents and 10 special shows across ten cities: group fights, three in a row, and hunts against a leopard, a bear and a lion.<br>Eleven champions, each with his own look, voice, entrance and music, and a trick of his own: a charge across the sand, sand in your eyes, a whirlwind, three javelins, a trap you must not spring. Break one down and he throws off his helmet; bring him to the edge and he locks blades with you one last time.<br>Eight classes you can switch between, each with its own mastery.<br>The real men who ruled each place in AD 79 and 80 watch from the box. Do what they order and win their favour.<br>Something different to use or fear in every arena: fire bowls, spikes, a chained bear, lightning, mud, an earthquake.<br>Side bets, school events, returning rivals, forging, training and trophies.<br>Ten champions, each with a named weapon, piece of armour or charm to win and use.<br>Four kinds of execution, with blood you can turn down or off in Options.<br>Four difficulty levels, a practice lesson and an endless mode. |
+| ![A murmillo facing a lion in the arena](docs/hunt.jpg) | **What is in it**<br>40 opponents, each with his own body, gear, voice and habits you can learn and beat, and 10 special shows across ten cities: group fights, three in a row, and hunts against a leopard, a bear and a lion.<br>Eleven champions, each with his own look, voice, entrance and music, and a trick of his own: a charge across the sand, sand in your eyes, a whirlwind, three javelins, a trap you must not spring. Break one down and he throws off his helmet; bring him to the edge and he locks blades with you one last time.<br>Eight classes you can switch between, each with its own mastery and a power only it has: fill it your class's way, then press heavy attack.<br>The real men who ruled each place in AD 79 and 80 watch from the box. Do what they order and win their favour.<br>Something different to use or fear in every arena: fire bowls, spikes, a chained bear, lightning, mud, an earthquake.<br>Side bets, school events, returning rivals, forging, training and trophies.<br>Ten champions, each with a named weapon, piece of armour or charm to win and use.<br>Four kinds of execution, with blood you can turn down or off in Options.<br>Four difficulty levels, a practice lesson and an endless mode. |
 
 ## Controls
 
@@ -43,6 +43,19 @@ No mouse needed, in fights or menus. Left hand moves, right hand fights.
 | Pause | Esc | | |
 
 The number pad works too: 4 quick, 8 heavy, 5 guard, 0 dodge, 6 skill, 9 special, 7 finisher.
+
+Each class has one power. Fill the small diamonds on the K key, and your next heavy attack uses it:
+
+| Class | How to fill it | What the heavy attack does |
+|---|---|---|
+| Murmillo | Take blows on your shield | Smashes through any guard |
+| Thraex | Land cuts without being hit | Curls round the shield and opens a deep wound |
+| Hoplomachus | Hit from the far end of your spear | Puts him on his back |
+| Secutor | Keep hitting and never let up | Gives all your breath back and staggers him |
+| Retiarius | Dodge at the last moment, or land the net | Hits for nearly double |
+| Dimachaerus | Land cuts without being hit | Makes you a third faster for six seconds |
+| Provocator | Parry | Hits for nearly double |
+| Scissor | Hit his guard, or hook him | Tears his shield off |
 
 Watch the ring over your opponent. Gold: guard as it closes. Red: dodge, it goes through a guard. Green: hit back now.
 
@@ -78,6 +91,7 @@ python3 -m http.server 8000
 | `src/career.js` | Special shows, bets, events, rivals, mastery, trophies |
 | `src/figure.js`, `src/body.js`, `src/gear.js` | Bodies, faces, armour |
 | `src/arena.js`, `src/ludus.js`, `src/map.js` | Places |
+| `src/fighters.js` | The 40 opponents: body, face, gear, voice and fighting habit, one entry each |
 | `src/boss.js` | Each champion's entrance, music and voice, and his own trick: how it is announced and how it is beaten |
 | `src/rulers.js` | Who sits in the box in each city: name, office, tastes, sources |
 | `src/stage.js` | What each arena does to the fighters: posts, fire, spikes, lightning, tremors, mud, wind, javelins, chained beasts |
