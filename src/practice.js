@@ -2,9 +2,10 @@
 import { V, clamp, lerp, esc } from './util.js';
 import { CLASSES, TOUR } from './data.js';
 import { Brain } from './ai.js';
-import { foeSpec, archOf, BODIES } from './roster.js';
+import { foeSpec, BODIES } from './roster.js';
 import { opt, save } from './save.js';
 import { R, btn } from './ui.js';
+import { setBlood } from './gear.js';
 // how he fights: the first three do one thing only, so that one thing can be practised
 export const LEVELS = [
   ['still', 'Stands still', 'He takes whatever you throw. Good for learning combos.'],
@@ -29,7 +30,7 @@ const manOf = p => p.who ? { ...men(p.foe).find(m => m.f.name === p.who).f } : {
 export const bout = p => ({ mode: 'spar', city: TOUR[p.city], foe: manOf(p), cls: p.cls, diff: diffOf(p), lvl: 5, k: 0 });
 const paint = (look, kit, b, c, helm) => { if (BUILDS[b]) { Object.assign(look, BUILDS[b]); delete look.frame; } if (c) { kit.cloth = kit.s1 = kit.plume = c; if (kit.s2 === c) kit.s2 = '#d39b2c'; } if (!helm) { kit.helm = 'none'; } };
 // put the chosen build, colours and helmet on both men, on copies: the career's own man is never touched
-export function dressUp(p, me, foe) { me.look = { ...me.look }; me.kit = { ...me.kit }; foe.look = { ...foe.look }; foe.kit = { ...foe.kit }; paint(me.look, me.kit, p.build, p.col, p.helm); paint(foe.look, foe.kit, p.fbuild, p.fcol, p.fhelm); foe.boss = foe.mini = false; }
+export function dressUp(p, me, foe) { me.look = { ...me.look }; me.kit = { ...me.kit }; foe.look = { ...foe.look }; foe.kit = { ...foe.kit }; if (p.helm && me.kit.helm === 'none') { me.kit.helm = CLASSES[p.cls].helm; me.kit.bare = false; } paint(me.look, me.kit, p.build, p.col, p.helm); paint(foe.look, foe.kit, p.fbuild, p.fcol, p.fhelm); foe.boss = foe.mini = false; }
 export function sheet(p, paused) {
   const row = (k, list) => `<div class="ch">${list.map(([v, n]) => `<button data-a="px" data-v="${k}|${esc(String(v))}" aria-pressed="${String(p[k]) === String(v)}">${esc(n)}</button>`).join('')}</div>`, C = Object.entries(CLASSES).map(([k, c]) => [k, c.en]), mine = l => l.map(([v, n]) => [v, v ? n : 'Your own']);
   const how = c => `<p class="note">${CLASSES[c].name}. ${CLASSES[c].how}</p>`, L = LEVELS[p.lvl], M = men(p.foe), who = M.find(m => m.f.name === p.who);
@@ -48,12 +49,13 @@ export class Practice {
   // may be called at any moment: everything but the men themselves changes at once
   set(p) {
     this.o = p; const { M, f } = this, L = LEVELS[p.lvl][0], d = diffOf(p), was = this.mode; this.mode = typeof L === 'number' ? 'fight' : L; const s = foeSpec(manOf(p), { ...TOUR[p.city], lvl: 5 }, d), sk = s.skill, r = f.hp / f.maxHp; f.dmg = this.d0 * s.fighter.dmgMul; f.maxHp = this.h0 * s.fighter.hpMul * (p.fhp === 1 ? 2 : 1); f.hp = f.ghost = f.maxHp * r; f.skill = sk; f.wind = this.mode === 'swing' ? 1.15 : [.98, .72, .55, .43][d] * lerp(1.06, .84, sk); M.parryWin = [.36, .28, .21, .16][d]; M.assist = L === 0 || L === 'swing';
-    this.p.immortal = p.hp === 1; f.immortal = p.fhp === 2; f.tutor = false; if (this.mode === 'fight') f.brain = new Brain(f, { skill: sk, aggr: .5 + sk * .4, arch: s.fighter.arch, habit: s.fighter.habit }); else f.brain = null; f.blockHeld = f.sprint = f.heavyHeld = false; f.wise = 0; if (was !== this.mode) this.next = 1.4; this.paint();
+    this.p.immortal = p.hp === 1; f.immortal = p.fhp === 2; f.tutor = false; this.mind = () => { f.brain = new Brain(f, { skill: sk, aggr: .5 + sk * .4, arch: s.fighter.arch, habit: s.fighter.habit }); }; if (this.mode === 'fight') this.mind(); else f.brain = null; f.blockHeld = f.sprint = f.heavyHeld = false; f.wise = 0; if (was !== this.mode) this.next = 1.4; this.paint();
   }
   paint() { const k = n => n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`, L = []; if (this.n) L.push(`you floored him ${k(this.n)}`); if (this.falls) L.push(`he floored you ${k(this.falls)}`); const t = L.join(', '); if (this.el) this.el.innerHTML = `<b>${LEVELS[this.o.lvl][1]}.</b>${t ? `${t[0].toUpperCase()}${t.slice(1)}. ` : ''}<kbd class="w">Esc</kbd> to change anything`; }
   fell(m) { m.hp = 1; m.inv = 2.4; m.fellT = .001; m.bleed = 0; if (m === this.f) this.n++; else this.falls++; this.M.on('floored', m); this.paint(); }
-  give(m, all) { for (const L of [...m.lostG]) { if (!all && (L.t > 0 || m.state !== 'free')) continue; m.lostG.splice(m.lostG.indexOf(L), 1); const P = this.M.props, r = L.pr; if (m.gear[L.w] || !r) continue; while (r.o.children.length) L.g.add(r.o.children[0]); L.g.traverse(x => { if (x.isMesh) x.frustumCulled = false; }); const j = P.list.indexOf(r); if (j >= 0) P.list.splice(j, 1); P.scene.remove(r.o); m.fig.group.add(L.g); m.fig.att.push(L.g); m.gear[L.w] = L.g; if (L.w === 'weapon') m.dropped = null; if (L.w === 'helm') { m.helmHp = m.kit0.he; m.fig.hideHair = m.kit0.hair; m.fig.hideBeard = m.kit0.beard; m.fig.uSkin.uHelm.value = m.kit0.uh; } if (L.w === 'shield') { m.shieldHp = m.kit0.sh; m.guard = m.kit0.gd; } if (m.gear.weapon && (m.gear.shield || !m.cls.shield)) m.setStyle(m.kit0.sty); this.M.sfx('guard', m.pos, .5); } }
-  fresh(m) { this.give(m, true); m.hp = m.maxHp; m.st = m.maxSt; m.bal = m.maxBal; m.bleed = 0; m.reelT = 0; m.wounds.leg = m.wounds.arm = 0; m.kb = 0; m.gore = 0; m.fig.clean(); for (const q of m.flaps) { const u = q.c.mesh.material.userData.u; if (u) u.uBlood.value = 0; } if (m.gear.shield) m.shieldHp = m.kit0.sh; if (m.gear.helm) m.helmHp = m.kit0.he; }
+  stand(m) { if (m.gear.weapon && (m.gear.shield || !m.cls.shield) && m.style !== m.kit0.sty) m.setStyle(m.kit0.sty); }
+  give(m, all) { for (const L of [...m.lostG]) { if (!all && (L.t > 0 || m.state !== 'free')) continue; m.lostG.splice(m.lostG.indexOf(L), 1); const P = this.M.props, r = L.pr; if (m.gear[L.w] || !r) { this.stand(m); continue; } while (r.o.children.length) L.g.add(r.o.children[0]); L.g.traverse(x => { if (x.isMesh) x.frustumCulled = false; }); const j = P.list.indexOf(r); if (j >= 0) P.list.splice(j, 1); P.scene.remove(r.o); m.fig.group.add(L.g); m.fig.att.push(L.g); m.gear[L.w] = L.g; if (L.w === 'weapon') m.dropped = null; if (L.w === 'helm') { m.helmHp = m.kit0.he; m.fig.hideHair = m.kit0.hair; m.fig.hideBeard = m.kit0.beard; m.fig.uSkin.uHelm.value = m.kit0.uh; } if (L.w === 'shield') { m.shieldHp = m.kit0.sh; m.guard = m.kit0.gd; } this.stand(m); this.M.sfx('guard', m.pos, .5); } }
+  fresh(m) { this.give(m, true); this.stand(m); if (m === this.f && this.mode === 'fight') this.mind(); m.hp = m.maxHp; m.st = m.maxSt; m.bal = m.maxBal; m.bleed = 0; m.reelT = 0; m.wounds.leg = m.wounds.arm = 0; m.kb = 0; m.gore = 0; m.fig.clean(); for (const q of m.flaps) { const u = q.c.mesh.material.userData.u; if (u) { u.uBlood.value = 0; u.uSo?.value.forEach(z => z.set(0, 0, 0, 0)); } } setBlood(m.fig, 0); if (m.gear.shield) m.shieldHp = m.kit0.sh; if (m.gear.helm) m.helmHp = m.kit0.he; }
   update(dt) {
     const { p, f, M, o } = this; this.t += dt; M.demT = 99; M.liveT = Math.min(M.liveT, 60);
     for (const m of [p, f]) { for (const L of m.lostG) L.t -= dt; if (m.lostG.length && !m.fellT) this.give(m); if (m.fellT) { m.fellT += dt; m.hp = m.ghost = Math.min(m.maxHp, Math.max(1, m.maxHp * clamp(m.fellT / 1.5))); if (m.fellT > 1.2 && m.state !== 'down') { m.fellT = 0; this.fresh(m); m.inv = Math.max(m.inv, .5); } } else if (m.immortal) m.hp = Math.min(m.maxHp, m.hp + dt * m.maxHp * .10); }
