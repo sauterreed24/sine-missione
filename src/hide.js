@@ -55,8 +55,8 @@ function headCat(p, both, sp) { // a cat's skull: wide cheekbones, flat broad no
     p('head', [.084 * s, .088, -.040], .036, [.100 * s, .122, -.046], .029, { k: .018 }); // ear
     p('head', [.104 * s, .122, -.008], .029, [.092 * s, .100, -.008], .021, { cut: 1, k: .010 });
     p('head', [.0530 * s, .0265, .124], .0170, [.0565 * s, .0265, .108], .0165, { cut: 1, k: .008 }); // socket
-    p('head', [.033 * s, .0285, .1225], .0085, [.0720 * s, .0375, .0965], .0075, { k: .012 }); // lids
-    p('head', [.034 * s, .0130, .1210], .0065, [.0690 * s, .0150, .0960], .0055, { k: .012 });
+    p('head', [.034 * s, .0310, .1280], .0085, [.0740 * s, .0400, .1040], .0080, { k: .009 }); // lids
+    p('head', [.034 * s, .0110, .1250], .0065, [.0710 * s, .0135, .1010], .0058, { k: .009 });
     p('head', [.0110 * s, -.0080, m(.1950)], .0090, [.0070 * s, -.0175, m(.2010)], .0075, { k: .008 }); // nose leather
     p('head', [.0130 * s, -.0160, m(.2115)], .0045, [.0215 * s, -.0140, m(.2010)], .0040, { cut: 1, k: .004 }); // nostril
     p('jaw', [.040 * s, -.092, .030], .026, [.018 * s, -.102, m(.140)], .025, { k: .02 });
@@ -74,7 +74,7 @@ function headBear(p, both) { // a bear's: great round skull, small close eyes, a
     p('head', [.020 * s, .056, .082], .0180, [.066 * s, .060, .052], .0220, { k: .018 }); p('head', [.040 * s, .086, .01], .044, [.026 * s, .074, .058], .030, { k: .025 });
     p('head', [.022 * s, -.050, .130], .0290, [.015 * s, -.050, .186], .0225, { k: .014 });
     p('head', [.104 * s, .098, -.055], .036, [.120 * s, .130, -.060], .030, { k: .02 }); p('head', [.124 * s, .130, -.026], .027, [.114 * s, .110, -.024], .020, { cut: 1, k: .012 });
-    p('head', [.0445 * s, .0325, .1045], .0125, [.0470 * s, .0325, .0920], .0125, { cut: 1, k: .008 }); p('head', [.030 * s, .0400, .1030], .0060, [.0610 * s, .0430, .0840], .0065, { k: .007 }); p('head', [.030 * s, .0250, .1020], .0050, [.0590 * s, .0235, .0830], .0055, { k: .006 });
+    p('head', [.0445 * s, .0325, .1045], .0125, [.0470 * s, .0325, .0920], .0125, { cut: 1, k: .008 }); p('head', [.030 * s, .0410, .1070], .0065, [.0620 * s, .0440, .0890], .0068, { k: .007 }); p('head', [.030 * s, .0225, .1050], .0052, [.0600 * s, .0220, .0870], .0055, { k: .006 });
     p('head', [.0110 * s, -.010, .206], .0155, [.0095 * s, -.0215, .209], .0125, { k: .008 }); p('head', [.0130 * s, -.0150, .2260], .0062, [.0250 * s, -.0130, .2120], .0050, { cut: 1, k: .004 });
     p('jaw', [.040 * s, -.094, .010], .028, [.014 * s, -.098, .130], .0200, { k: .02 });
   });
@@ -87,7 +87,7 @@ const seg = (g, x, y, z) => { const a = g.a, c = g.c, dx = (c.x - a.x), dy = c.y
 function field(P) { // only the shapes near a point are asked
   const C = .10, M = .17, box = new Map(), at = (i, j, k) => (i + 40) + 80 * ((j + 40) + 80 * (k + 40)), near = P.map((g, i) => { const r = Math.max(g.ra, g.rc) * Math.max(1, g.sx) + (g.cut ? .03 : M); return [Math.min(g.a.x, g.c.x) - r, Math.min(g.a.y, g.c.y) - r, Math.min(g.a.z, g.c.z) - r, Math.max(g.a.x, g.c.x) + r, Math.max(g.a.y, g.c.y) + r, Math.max(g.a.z, g.c.z) + r]; });
   const list = (i, j, k) => { const key = at(i, j, k); let l = box.get(key); if (!l) { l = P.filter((g, n) => { const b = near[n]; return b[0] < (i + 1) * C && b[3] > i * C && b[1] < (j + 1) * C && b[4] > j * C && b[2] < (k + 1) * C && b[5] > k * C; }); box.set(key, l); } return l; };
-  return (x, y, z) => { let d = .4; const l = list(Math.floor(x / C), Math.floor(y / C), Math.floor(z / C)); for (let n = 0; n < l.length; n++) { const g = l[n], e = seg(g, x, y, z), k = g.k; if (g.cut) { if (d + e < -k) continue; const h = clamp(.5 - .5 * (d + e) / k); d = d + (-e - d) * h + k * h * (1 - h); continue; } if (e > d + k) continue; const h = clamp(.5 + .5 * (d - e) / k); d = d + (e - d) * h - k * h * (1 - h); } return d; };
+  return (x, y, z) => { let d = .4; const l = list(Math.floor(x / C), Math.floor(y / C), Math.floor(z / C)); for (let n = 0; n < l.length; n++) { const g = l[n], e = seg(g, x, y, z), k = g.k; if (g.cut) { if (d + e > k) continue; const h = clamp(.5 - .5 * (d + e) / k); d = d + (-e - d) * h + k * h * (1 - h); continue; } if (e > d + k) continue; const h = clamp(.5 + .5 * (d - e) / k); d = d + (e - d) * h - k * h * (1 - h); } return d; };
 }
 function nets(f, lo, hi, h, keep) { // naive surface nets: one vertex per crossed cell
   const nx = Math.ceil((hi[0] - lo[0]) / h) + 1, ny = Math.ceil((hi[1] - lo[1]) / h) + 1, nz = Math.ceil((hi[2] - lo[2]) / h) + 1, g = new Float32Array(nx * ny * nz), I = (x, y, z) => x + nx * (y + ny * z); for (let z = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) g[I(x, y, z)] = f(lo[0] + x * h, lo[1] + y * h, lo[2] + z * h);
@@ -117,12 +117,12 @@ function painter(sp, J) {
     if (jaw) { F = .005; c.copy(bear ? belly : white); if (bear) c.lerp(base, .4); if (gy > .35) { c.copy(gum).lerp(tongue, smooth(.026, .018, hx) * smooth(.02, .06, hz)); F = 0; } else if (gy > -.1 && hz > .05) c.lerp(dark, .75); }
     // where long hair grows
     let m = 0; if (sp.mane) { const rim = Math.hypot(hx, (hy - .005) * (hy > 0 ? .95 : .86)) + .9 * Math.max(0, .055 - hz) - .25 * Math.max(0, hz - .055), nk = smooth(.10, .34, z) * smooth(.52, .68, y); m = head || hz > -.05 ? smooth(.086, .106, rim) * smooth(.105, .075, hz) * (jaw ? 0 : 1) : nk; if (hx > .066 && hy > .092 && hx < .14 && hz > -.075) m = 0; if (!head && y > .5 && y < .72 && gy < -.35 && z < .36) m = Math.max(m, .7 * smooth(-.10, .10, z)); if (z < -1.15) m = 1; c.lerp(mane, m * .9); F = lerp(F, z < -1.1 ? .02 : .030, m); }
-    else if (sp.shag) m = jaw ? (gy < -.2 && hz < .10 ? .5 : 0) : head ? smooth(.135, .075, hz) * smooth(.018, .034, Math.hypot(hx - E[0], hy - E[1], hz - E[2])) * (hx > .076 && hy > .080 ? 0 : 1) : smooth(.05, .17, y); if (sp.shag && !jaw) c.lerp(dark, .30 * m); if (hx > (sp.mane ? .066 : .080) && hy > .085 && hz > -.13 && hz < .02 && hx < .16) { m = 0; F = sp.fur * .5; }
+    else if (sp.shag) m = jaw ? (gy < -.2 && hz < .10 ? .5 : 0) : head ? smooth(.135, .075, hz) * smooth(.018, .034, Math.hypot(hx - E[0], hy - E[1], hz - E[2])) * (hx > (bear ? .092 : .076) && hy > (bear ? .102 : .080) && (!bear || hz < -.010) ? 0 : 1) : smooth(.05, .17, y); if (sp.shag && !jaw) c.lerp(dark, .30 * m); if (hx > (sp.mane ? .066 : .086) && hy > (sp.mane ? .085 : .098) && hz > -.13 && hz < (sp.mane ? .02 : -.012) && hx < .16) { m = 0; F = sp.fur * .5; }
     return [F, m]; };
 }
 const cache = {};
 export function build(kind, sp) {
-  const L = engine.q?.shells || 9, key = kind + L; if (cache[key]) return cache[key]; sp.kind = kind; if (kind === 'bear') Object.assign(sp, headBear); const { J, P } = sculpt(sp), main = P.filter(g => !g.jaw), jaw = P.filter(g => g.jaw), fm = field(main), fj = field(jaw), hz = J.hz - .07, hy = J.hy - .20; const inHead = (x, y, z) => z > hz && y > hy, fine = engine.q?.fine, hb = fine ? .0195 : .0245, hh = fine ? .0066 : .0092;
+  const L = engine.q?.shells || 9, key = kind + L + (engine.q?.fine ? 'f' : ''); if (cache[key]) return cache[key]; sp.kind = kind; if (kind === 'bear') Object.assign(sp, headBear); const { J, P } = sculpt(sp), main = P.filter(g => !g.jaw), jaw = P.filter(g => g.jaw), fm = field(main), fj = field(jaw), hz = J.hz - .07, hy = J.hy - .20; const inHead = (x, y, z) => z > hz && y > hy, fine = engine.q?.fine, hb = fine ? .0195 : .0245, hh = fine ? .0066 : .0092;
   const A = nets(fm, [-.46, -.02, -1.34], [.46, 1.40, J.hz + .06], hb, (x, y, z) => !(z > hz + .014 && y > hy + .014)), B = nets(fm, [-.24 * J.rh, hy - .02, hz - .02], [.24 * J.rh, J.hy + .21 * J.rh, J.hz + .25 * J.rh], hh, inHead), C = nets(fj, [-.12 * J.rh, J.hy - .16 * J.rh, J.hz - .08], [.12 * J.rh, J.hy - .02, J.hz + .23 * J.rh], hh);
   const pos = [], idx = [], tag = []; for (const [m, t] of [[A, 0], [B, 1], [C, 2]]) { const o = pos.length / 3; for (const v of m.pos) pos.push(v); for (const i of m.idx) idx.push(i + o); for (let i = 0; i < m.pos.length / 3; i++) tag.push(t); }
   const n = pos.length / 3, nor = new Float32Array(n * 3), col = new Float32Array(n * 3), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), fl = new Float32Array(n), mm = new Float32Array(n), cb = new Float32Array(n * 3), c = C0, dark = cc(sp.col[2]), byB = new Float32Array(BN.length), paint = painter(sp, J), ribs = !sp.shag;

@@ -167,3 +167,4 @@ button:focus,input:focus,summary:focus{outline:0}.kbd button:focus,.kbd input:fo
 @media (prefers-reduced-motion:reduce){.card.chief .r{animation:none}}
 
 .man .wk{color:#ffd27a;font-size:15px;font-weight:600;line-height:1.2;margin-top:5px;text-shadow:0 1px 4px #000,0 0 2px #000}.man .wk:empty{display:none}@media (max-width:860px){.man .wk{font-size:12px;margin-top:3px}}.foec .sw2 .wk{color:#ffd27a}.foec .sw2 kbd{font-size:13px}
+@media (max-aspect-ratio:1/1){.istouch .haz{bottom:auto;top:27%}}
