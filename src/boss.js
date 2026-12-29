@@ -2,6 +2,8 @@
 import { V, clamp, lerp, rand, pick } from './util.js';
 import { MOVES } from './moves.js';
 import { audio } from './audio.js';
+import { LEGS } from './legends.js';
+const idOf = o => o?.key || o?.name;
 // n: its name, t: shown before the fight, how: what to do about it (keys filled in by the HUD)
 export const TRICKS = {
   rush: { n: 'Bull rush', t: 'He puts his head down and charges right across the sand. Dodge aside and he runs on into whatever is behind you.', how: ['Dodge aside. Let him run into something', 'evade'] },
@@ -27,6 +29,13 @@ export const TRICKS = {
   kiss: { n: 'Kisses for the crowd', t: 'He turns his back on you to blow kisses. If you let him finish, the crowd loves him, forgets you, and he feels much better.', how: ['He is not even looking. Hit him', 'light'] },
   stalk: { n: 'The hunt', t: 'He runs circles around you and leaps in from the side, three times. Dodge as he comes down.', how: ['Dodge each leap as he comes down', 'evade'] },
   hurl: { n: 'Throws his shield', t: 'He is done hiding. The shield comes at your head. Dodge it, and there is nothing in front of him any more.', how: ['Dodge the shield', 'evade'] },
+  trade: { n: 'Blow for blow', t: 'He walks onto your sword on purpose. Quick cuts do not stop him, and while you swing he stabs. Keep your hands still, dodge his big blow, or meet him with a heavy one.', how: ['Do not trade quick cuts. Wait, or go heavy', 'heavy'] },
+  frenzy: { n: 'Battle fury', t: 'He attacks without a pause and quick cuts will not stop him, but he does not guard at all. Hold your guard or keep away. When it is over he can hardly stand.', how: ['Weather it. He will be spent after', 'block'] },
+  encore: { n: 'One more, and one more', t: 'Three attacks, each a blow longer than the last, and the end of the third is a heavy one. Count them.', how: ['Two blows, then three, then four and a heavy', 'block'] },
+  seen: { n: 'Seen it before', t: 'He has watched which attack you like best, quick or heavy, and for a while he turns every one of them. Use the other.', how: ['Hit him before he has read you', 'light'] },
+  guards: { n: 'The guards take aim', t: 'He gives the order and spears come down from the wall. Each one lands inside a red ring, so step out of it.', how: ['Hit him before he gives the order', 'light'] },
+  blunt: { n: 'Your blade is dulled', t: 'He has your edge taken off. For a while your blade does half its harm. Throws, walls and kicks still hurt him as much as ever.', how: ['Hit him before he gives the order', 'light'] },
+  form: { n: 'Into the sand', t: 'He vanishes in a wall of sand and comes out with other weapons.', how: ['He is changing his weapons. Watch what comes out', 'none'] },
   bait: { n: 'The trap', t: 'He stands wide open and waits. Hit him then and he cuts you down. Wait it out, or grab him.', how: ['It is a trap. Do not swing. Wait, or grab', 'none'] },
 };
 // every other man on the tour brings one trick, used now and then
@@ -49,16 +58,22 @@ export const BOSS = {
   Mordax: { fury: 'Under the mud with you.', theme: 'mordax', v: [3, .97], act: 'roar', line: ['mercy', 'Mercy is for the weak.', .94] }, Ferox: { fury: 'Run. I like it when they run.', theme: 'ferox', v: [4, 1], act: 'roar' }, Mavortius: { fury: 'The desert hides me. What hides you?', theme: 'mavortius', v: [3, 1.02], act: 'beat', line: ['all', 'Is that all you have?', .90] }, Ptolemaeus: { fury: 'Light the points!', theme: 'ptolemaeus', v: [1, .97], act: 'victory' },
   Euxenius: { fury: 'You thought I was dead?', theme: 'euxenius', v: [0, .97], act: WIDE }, Priscus: { fury: 'Again. Harder!', theme: 'priscus', v: [2, 1.02], act: 'salute' }, Verus: { fury: 'Open the floor!', theme: 'verus', v: [5, .97], act: WIDE },
 };
-export const bossOf = f => f?.boss && BOSS[f.name] || null;
+for (const l of Object.values(LEGS)) { OWN[l.id] = l.own; BOSS[l.id] = l.boss; }
+export const bossOf = f => f?.boss && BOSS[idOf(f)] || null;
 export const miniOf = f => f?.mini && !f.boss && (MINI[f.name] || { act: 'roar' }) || null;
 const PLAIN = f => { const h = HAS[f.name] || 'hammer'; return { a: [h], b: [[h], ['pounce'], ['hammer']] }; }; // anyone can be put on the bill as champion of the endless games
-export const bookOf = f => f?.boss ? OWN[f.name] || PLAIN(f) : f?.mini ? MINI[f.name] || PLAIN(f) : null;
-export const tricksOf = f => bookOf(f)?.a || (HAS[f?.name] ? [HAS[f.name]] : []);
-const DOWN = ['down', 'getup', 'beaten', 'held'], QUIET = ['cry', 'breath', 'kiss'];
+export const bookOf = f => f?.boss ? OWN[idOf(f)] || PLAIN(f) : f?.mini ? MINI[f.name] || PLAIN(f) : null;
+export const tricksOf = f => bookOf(f)?.a || (f?.key ? OWN[f.key]?.a : null) || (HAS[f?.name] ? [HAS[f.name]] : []);
+const DOWN = ['down', 'getup', 'beaten', 'held'], QUIET = ['cry', 'breath', 'kiss', 'seen', 'guards', 'blunt'];
 export class Trick {
-  constructor(me, list, late) { this.me = me; this.L = list; this.late = late; this.i = 0; this.q = []; this.calm = !late; this.next = this.calm ? rand(8, 12) : rand(5.5, 7.5); this.on = null; this.t = 0; me.trick = this; if (late) me.dmg *= me.boss ? .88 : .94; /* more tricks, lighter blows */ }
+  constructor(me, list, late) { this.me = me; this.L = list; this.late = late; this.i = 0; this.q = []; this.calm = !late; this.next = this.calm ? rand(8, 12) : rand(5.5, 7.5); this.on = null; this.t = 0; me.trick = this; if (late) { this.forms = (late.forms || []).slice(); this.nf = this.forms.length; me.rises = late.rises || 0; me.leech = late.leech || 0; if (late.half) me.hp = me.ghost = me.maxHp * late.half; } this.cnt = 0; this.cntT = 0; if (late) me.dmg *= me.boss ? .88 : .94; /* more tricks, lighter blows */ }
   can(k) { const m = this.me, w = m.w, D = m.dist(); if (w.gentle || !m.armed) return false; switch (k) {
-    case 'rush': return !!m.gear.shield && D > 2.4 && D < 8; case 'iron': return !!m.gear.shield; case 'whirl': return D < 4.6; case 'haul': return D > 1.5 && D < 4 && !w.hold; case 'barrage': return D < 2.3; case 'leaps': return D > 1.6 && D < 4.6; case 'sand': return D < 3.4; case 'volley': return !!w.stage; case 'bait': return D < 3.4; case 'sweep': case 'hammer': case 'flurry': return D < 3; case 'pounce': return D > 1.4 && D < 4.8; case 'cry': return D > 1.3 && !(this.cryT > 0); case 'kiss': return D > 1.5; case 'quake': return D < 7; case 'fire': return !!w.stage; case 'bolt': case 'stalk': case 'storm': return true; case 'hurl': return !!m.gear.shield; case 'lion': return this.lionIn(); case 'breath': return D > 1.5 && m.hp < m.maxHp * .8; case 'dart': return !!w.stage; } return true; }
+    case 'rush': return !!m.gear.shield && D > 2.4 && D < 8; case 'iron': return !!m.gear.shield; case 'whirl': return D < 4.6; case 'haul': return D > 1.5 && D < 4 && !w.hold; case 'barrage': return D < 2.3; case 'leaps': return D > 1.6 && D < 4.6; case 'sand': return D < 3.4; case 'volley': return !!w.stage; case 'bait': return D < 3.4; case 'sweep': case 'hammer': case 'flurry': return D < 3; case 'pounce': return D > 1.4 && D < 4.8; case 'cry': return D > 1.3 && !(this.cryT > 0); case 'kiss': return D > 1.5; case 'quake': return D < 7; case 'fire': return !!w.stage; case 'bolt': case 'stalk': case 'storm': return true; case 'hurl': return !!m.gear.shield; case 'lion': return this.lionIn(); case 'breath': return D > 1.5 && m.hp < m.maxHp * .8; case 'dart': case 'guards': return !!w.stage && !(k === 'guards' && this.shots > 0); case 'trade': return D < 5; case 'frenzy': return D < 5; case 'encore': return D < 3; case 'seen': return D > 1.3 && !(m.seenT > 0); case 'blunt': return D > 1.3 && !(this.me.foe.bluntT > 0); } return true; }
+  // what goes on whatever else he is doing: every frame of the fight
+  tick(dt) { const m = this.me, w = m.w, B = this.late, f = m.foe; if (!w.live || w.phase !== 'fight' || m.hp <= 0) return; if (m.seenT > 0 && (m.seenT -= dt) <= 0) w.ev('unseen', m);
+    if (B?.poison && m.raged) { if (!this.sick) { this.sick = 1; m.dmg *= 1.12; w.ev('poisoned', m); } if (m.hp > 1) m.hp = Math.max(1, m.hp - m.maxHp * .011 * dt); if (Math.random() < dt * 5) { const p = m.fig.bone('spine_03', V()); w.fx.add({ x: p.x + rand(-.15, .15), y: p.y + rand(-.2, .2), z: p.z + rand(-.15, .15), vx: rand(-.2, .2), vy: rand(-.1, .2), vz: rand(-.2, .2), s: rand(.03, .07), gs: .05, life: rand(.4, .9), r: .18, gg: .26, b: .06, a: .4, k: 0 }); } }
+    if (B?.counts && this.cnt < 5 && (this.cntT += dt) > 15 && m.state === 'free') { this.cntT = 0; this.cnt++; m.dmg *= 1.07; w.sfx('yell', m.pos, 1, m); w.arena.excite(.8); w.ev('count', m, this.cnt); }
+    if (this.shots > 0 && w.stage && f && (this.shotT -= dt) <= 0) { this.shotT = m.raged ? .72 : .95; this.shots--; if (f.state !== 'down') { const p = V().copy(f.pos).addScaledVector(f.vel, .45), b = w.bounds, e = Math.hypot(p.x / b[0], p.z / b[1]); if (e > .97) p.multiplyScalar(.97 / e); w.stage.fromWall(m, p, 1.0); w.show?.aim(m, p.x, p.z, 1.0, .95); } } }
   lionIn() { const S = this.me.w.stage; return S?.k === 'lion' && !S.H0 && !(S.warn > 0) && (!S.h || S.h.s === 'shut'); }
   // the next thing on his list; a man without a shield comes over the top instead
   pick() { const m = this.me, B = this.late; if (this.hot && B) { if (B.hurl && !this.hurled && m.gear.shield && m.hp < m.maxHp * .38) return ['hurl']; let s = B.b[this.i % B.b.length]; if (s[0] === 'lion' && !this.lionIn()) s = B.b[++this.i % B.b.length]; return this.bare(s); } return this.bare([this.L[this.i % this.L.length]]); }
@@ -67,6 +82,7 @@ export class Trick {
   // called while he is thinking; true while the trick is in charge of him
   drive(dt) {
     const m = this.me, f = m.foe, w = m.w; if (!f || !w.live || w.lock || w.hold) return !!this.on && !['iron'].includes(this.on); this.t += dt; if (this.cryT > 0 && (this.cryT -= dt) <= 0) { m.dmg /= 1.18; m.spd /= 1.06; }
+    if (this.forms?.length && !this.on && m.state === 'free' && m.hp < m.maxHp * this.forms.length / (this.nf + 1)) { this.q = []; return this.begin('form', f, w); }
     if (this.on) { if (['stagger', 'down', 'getup', 'held', 'netted', 'rage', 'lock', 'beaten', 'hit'].includes(m.state) && !(this.on === 'iron' && m.state === 'hit')) { const q = QUIET.includes(this.on) && !this.done; this.q = []; this.end(); if (q && m.state === 'hit') { m.react('stagger', 1.1, V(-Math.sin(m.yaw), 0, -Math.cos(m.yaw)), .8, 'headB'); m.riposteT = Math.max(m.riposteT || 0, 1); } if (q) w.ev('hushed', m); return false; } return this['do_' + this.on](dt, m, f, w); }
     if (m.raged && !this.hot) { this.hot = true; this.next = .4; this.i = 0; this.wait = 0; } this.next -= dt;
     if (this.q.length) { // the next blow of the same run comes straight away
@@ -76,7 +92,7 @@ export class Trick {
     if (k !== 'hurl') this.i++; this.q = S.slice(1); this.run = S.length; this.took = f.stats.taken; return this.begin(k, f, w);
   }
   back(m) { m.blockHeld = false; const d = V().subVectors(m.pos, m.foe.pos).setY(0).normalize(), B = m.w.bounds; if (Math.hypot(m.pos.x / B[0], m.pos.z / B[1]) > .84) d.copy(m.pos).setY(0).normalize().negate(); m.move.copy(d); return true; }
-  end(rest) { const m = this.me; if (m.iron) m.iron = 0; if (['volley', 'dart', 'fire'].includes(this.on) && m.jav) this.toss(m); this.last = this.on; this.on = null; this.next = rest ?? (this.q.length ? .28 : this.hot ? this.me.boss ? rand(8, 11) : rand(10, 13) : this.calm ? rand(12, 17) : rand(9.5, 13)); }
+  end(rest) { const m = this.me; if (m.iron) m.iron = 0; m.trade = m.fury = 0; if (['volley', 'dart', 'fire'].includes(this.on) && m.jav) this.toss(m); this.last = this.on; this.on = null; this.next = rest ?? (this.q.length ? .28 : this.hot ? this.me.boss ? rand(8, 11) : rand(10, 13) : this.calm ? rand(12, 17) : rand(9.5, 13)); }
   cried() { const m = this.me; this.done = true; if (!(this.cryT > 0)) { m.dmg *= 1.18; m.spd *= 1.06; } this.cryT = 8; }
   close(m, f, d) { if (m.dist() <= d) return false; m.move.subVectors(f.pos, m.pos).setY(0).normalize(); m.sprint = m.dist() > 3; return this.t < 3.5; }
   toss(m) { const S = m.w.stage, o = m.jav; if (!o || !S) return; if (m.javH) { m.fig.detach(m.javH); m.javH.remove(o); m.javH = null; } else S.off(m); m.jav = null; if (m.gear.weapon) m.gear.weapon.visible = true; S.stick(o, V(m.pos.x + .4, 0, m.pos.z + .3), V(.3, -.8, .2).normalize()); }
@@ -86,6 +102,7 @@ export class Trick {
   felled(m, d) { this.q = []; if (this.on) this.end(); m.react('stagger', d, V(-Math.sin(m.yaw), 0, -Math.cos(m.yaw)), .6, 'stagger'); m.reelT = d - .1; m.riposteT = Math.max(m.riposteT || 0, 1.6); m.gritT = 5; m.w.sfx('hurt', m.pos, 1, m); }
   // what his body lets go of in the middle of a move
   event(k) { const m = this.me, w = m.w, f = m.foe; if (k === 'quake') { const p = V(m.pos.x + Math.sin(m.yaw) * .55, 0, m.pos.z + Math.cos(m.yaw) * .55); w.show?.wave(m, p); return true; }
+    if (k === 'order') { this.done = true; w.sfx('roar', m.pos, 1, m); if (this.on === 'seen') { const T = f.tally || [1, 0]; m.seenK = T[1] > T[0] ? 'heavy' : 'light'; m.seenT = 9; w.ev('seen', m, m.seenK); } else if (this.on === 'guards') { this.shots = m.raged ? 6 : 4; this.shotT = .3; w.ev('ordered', m); audio.crowd('ooh', .8); } else if (this.on === 'blunt') { f.bluntT = 9; w.ev('blunted', f, m); } return true; }
     if (k === 'call') { this.called = 1; w.sfx('boom', m.pos, 1); w.sfx('roar', m.pos, 1, m); return true; }
     if (k === 'kiss') { this.done = true; m.hp = Math.min(m.maxHp, m.hp + m.maxHp * .07); f.favor *= .6; w.fx.petals(m.pos, 70); w.arena.excite(1); audio.crowd('cheer', 1); w.ev('kissed', m); return true; }
     if (k === 'hurl') { const g = m.gear.shield; if (!g || !f) return true; const d = V().subVectors(f.pos, m.pos).setY(0).normalize(); m.shieldHp = 0; m.flyOff('shield', d); w.show?.disc(m, w.props.list.at(-1)); w.sfx('yell', m.pos, 1, m); w.ev('hurled', m); return true; } return false; }
@@ -119,6 +136,14 @@ export class Trick {
   do_flurry(dt, m, f) { if (!this.st && m.state === 'free' && this.close(m, f, m.cls.range + .1)) return true; return this.one(m, 'storm5_' + m.fam, () => f.state === 'down' ? (this.end(), false) : this.spent(m, 1.25)); }
   do_hammer(dt, m, f) { if (m.state === 'attack') return true; if (f.state === 'down') { this.end(); return false; } if (this.n >= 3) return this.spent(m, 1.5); if (this.close(m, f, m.cls.range + .3)) return true; m.ct = 9; m.st = Math.max(m.st, 50); if (m.attack(m.cls.heavy, 1.05)) this.n++; return this.t < 12 || (this.end(), false); }
   do_pounce(dt, m, f) { return this.one(m, 'crash', () => f.state === 'down' ? (this.end(), false) : this.spent(m, 1.1)); }
+  do_seen(dt, m) { this.done = this.st ? this.done : false; return this.one(m, 'order', () => { this.end(); m.brain.next = .2; return false; }); }
+  do_guards(dt, m) { return this.do_seen(dt, m); }
+  do_blunt(dt, m) { return this.do_seen(dt, m); }
+  do_trade(dt, m, f) { m.trade ||= 1; if (m.state === 'attack') { m.answer = 1; return true; } if (this.wound) { this.wound = 0; return this.spent(m, 1.5); } if (f.state === 'down' || this.n >= 3) { this.end(); return false; } m.blockHeld = false; m.st = Math.max(m.st, 60); if (m.state !== 'free') return true; if (m.trade === 2 && m.dist() < m.cls.range + .5) { m.trade = 1; this.n++; m.ct = 9; m.quick = 1; if (m.attack(m.cls.lights[0], 1.15)) m.answer = 1; return true; } if (this.t > 4.2 && m.dist() < m.cls.range + .3) { m.ct = 9; if (m.attack(m.cls.heavy, 1.15)) this.wound = 1; return true; } const D = m.dist(); if (D > 1.45) m.move.subVectors(f.pos, m.pos).setY(0).normalize().multiplyScalar(D > 3 ? 1 : .7); return this.t < 9 || (this.end(), false); }
+  do_frenzy(dt, m, f) { m.fury = 1; m.st = Math.max(m.st, 60); if (m.state === 'attack') return true; if (this.t > 5.2) return f.state === 'down' ? (this.end(), false) : this.spent(m, 2.1); if (f.state === 'down') { this.end(); return false; } if (m.state !== 'free') return true; m.blockHeld = false; if (m.dist() > m.cls.range + .15) { m.move.subVectors(f.pos, m.pos).setY(0).normalize(); m.sprint = true; return true; } const L = m.cls.lights; m.quick = 1; m.ct = .2; if (m.attack(L[this.n % L.length], .72)) this.n++; return true; }
+  do_encore(dt, m, f) { if (m.state === 'attack') return true; if (f.state === 'down') { this.end(); return false; } if (m.state !== 'free') return true; m.st = Math.max(m.st, 60); this.set ||= 0; if (!this.st) { this.st = 1; this.set = 1; this.gap = 0; } const N = this.set + 1; if ((this.gap -= dt) > 0) { m.blockHeld = this.gap > .15; return true; } m.blockHeld = false; if (this.n >= N + (this.set === 3 ? 1 : 0)) { if (this.set === 3) return this.spent(m, 1.5); this.set++; this.n = 0; this.gap = .62; m.w.ev('more', m, this.set); return true; } if (this.close(m, f, m.cls.range + .15)) return true; if (this.t > 16) { this.end(); return false; } const L = m.cls.lights, last = this.n === N; m.ct = this.n && !last ? .2 : 9; m.quick = this.n && !last ? 1 : 0; if (m.attack(last ? m.cls.heavy : L[this.n % L.length], last ? 1.05 : .8)) this.n++; return true; }
+  // behind a wall of sand he puts down one weapon and picks up another
+  do_form(dt, m, f, w) { if (w.show) w.show.veilT = .5; m.inv = Math.max(m.inv || 0, .15); if (this.t < 1.1) return this.back(m); if (!this.st) { this.st = 1; m.become(this.forms.shift()); w.sfx('guard', m.pos, 1); w.sfx('roar', m.pos, 1, m); w.ev('form', m); } this.sd ||= 1; if (this.t < 2.4) { this.round(m, f, 4.4, this.sd); return true; } this.end(2.5); return false; }
   parried() { if (this.on === 'barrage') this.ok++; }
 }
 // a handful of the arena in the face

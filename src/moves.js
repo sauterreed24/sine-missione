@@ -26,6 +26,27 @@ export const MANNER = {
   hoplomachus: { cad: .95, lift: .95, sway: .65, roll: .7, twist: .8, bob: .8, hop: .5, wv: .8 }, retiarius: { cad: 1.14, lift: 1.55, sway: 1.0, roll: .9, twist: 1.3, bob: 1.6, hop: 2.0, wv: 1.3 },
   dimachaerus: { cad: 1.07, lift: 1.1, sway: 1.35, roll: 1.2, twist: 1.6, bob: 1.1, hop: 1.1, wv: 1.6 }, scissor: { cad: .88, lift: .8, sway: 1.25, roll: 1.6, twist: 1.0, bob: 1.2, hop: .3, wv: .9, limp: .10 },
 };
+// ways of standing and walking anybody can learn. body: laid over his class's own guard, whatever is in his hands. arm: only for a one-handed blade
+export const GUARDS = {
+  low: { body: { hy: -.155, hPitch: .20, cPitch: .20, nPitch: -.06, lf: [.18, .36, .12], rf: [.19, -.32, .8] } },
+  tall: { body: { hy: -.012, hPitch: .0, cPitch: -.05, nPitch: .03, lf: [.12, .22, .1], rf: [.13, -.20, .8] } },
+  fwd: { body: { hy: -.095, hPitch: .22, cPitch: .22, nPitch: -.10, cYaw: .20, lf: [.14, .44, .08], rf: [.15, -.32, .75] } },
+  side: { body: { hYaw: -1.02, cYaw: .30, hPitch: .06, cPitch: .06, lf: [.06, .36, .02], rf: [.08, -.32, 1.25] } },
+  wide: { body: { hy: -.125, hPitch: .06, cPitch: .05, hYaw: -.22, lf: [.31, .16, .42], rf: [.31, -.14, .62] } },
+  toes: { body: { hy: -.028, hPitch: .07, cPitch: .02, lf: [.12, .25, .1], rf: [.13, -.17, .55], toeL: .18, toeR: .22 } },
+  open: { body: { hYaw: -.12, hy: -.02, hPitch: -.02, cPitch: -.12, nPitch: .05, lf: [.17, .20, .3], rf: [.18, -.16, .55] }, arm: { r: [.62, -.52, .20], rd: [.55, .25, .8] } },
+  face: { body: { hy: -.07, hPitch: .16, cPitch: .06, nPitch: -.20, hYaw: -.10, cYaw: 0, lf: [.20, .30, .2], rf: [.20, -.24, .6] }, arm: { r: [.40, -.60, .00], rd: [-.05, .15, 1] } },
+};
+export const WALKS = {
+  heavy: { cad: .88, lift: .85, sway: 1.45, roll: 1.35, bob: 1.35, hop: .3 }, light: { cad: 1.10, lift: 1.25, sway: .8, bob: 1.3, hop: 2.0, wv: 1.3 }, swagger: { cad: .90, lift: 1.05, sway: 1.9, roll: 1.8, twist: 1.7, hop: .5, wv: 1.6 },
+  prowl: { cad: .96, lift: 1.35, sway: .7, roll: .6, twist: 1.35, bob: .4, hop: .2, wv: 1.5 }, limp: { cad: .94, roll: 1.3, bob: 1.2, hop: .2, limp: .20 },
+};
+// what he does when he has won: [what he holds, what comes just before it]
+const wide = { hYaw: 0, hy: -.03, cPitch: -.18, nPitch: -.24, look: 0, lf: [.18, .08, .3], rf: [.18, -.06, .35], two: 0, r: [.94, .12, .20], rd: [.6, .7, .3], l: [.94, .12, .20], ld: [-.6, .7, .3], snarl: .8, shout: .9 };
+export const CHEERS = {
+  both: () => [wide], chest: () => [POSES.chest], arms: () => [POSES.armsCrossed], bow: () => [{ ...POSES.bowed, r: [.62, -.60, .15], rd: [.5, .2, .8], l: [-.02, -.45, .42] }], sky: () => [{ ...POSES.hold1, cPitch: -.22, nPitch: -.34, r: [.08, .99, .10], rd: [0, 1, 0], l: [.30, -.86, .12], shout: .4 }],
+  chains: () => [{ ...wide, hy: -.05, cPitch: -.26, r: [.80, .46, .10], rd: [.4, .9, .1], l: [.80, .46, .10], ld: [-.4, .9, .1], shout: 1, snarl: 1 }, { hYaw: 0, hy: -.12, cPitch: .34, nPitch: .2, look: 0, lf: [.18, .08, .3], rf: [.18, -.06, .35], two: 0, r: [.04, -.34, .50], rd: [-.5, .8, .2], l: [.04, -.34, .50], ld: [.5, .8, .2], snarl: 1 }],
+};
 // what he does with his hands when nobody is swinging: [pose, seconds, beats of the wrist]
 export const FIDGET = {
   murmillo: [[{ r: [.02, -.22, .56], rd: [-.95, .25, .2], rk: [0, .2, 1], l: [-.02, -.30, .56], cPitch: .14 }, 1.15, 3], [{ cRoll: .12, hRoll: -.05, r: [.52, -.62, .02], rd: [.25, .3, .9], nRoll: .12 }, 1.3, 1]],
@@ -281,6 +302,8 @@ export const HOLD = { a0: { hYaw: .20, cYaw: .20, hy: -.14, cPitch: .12, two: 0,
   def('cry', { k: [[.30, { hYaw: 0, cPitch: .35, hy: -.22, r: [.2, -.5, .4], l: [.2, -.5, .4], snarl: 1 }], [.55, { ...armOut, hYaw: 0, hy: -.03, cPitch: -.16, nPitch: -.24, r: [.92, .15, .2], rd: [.6, .7, .3], l: [.92, .10, .2], ld: [-.6, .7, .3], look: .2, snarl: 1, shout: 1 }], [1.45, { hYaw: 0, hy: -.03, cPitch: -.16, nPitch: -.24, r: [.92, .18, .2], rd: [.6, .7, .3], l: [.92, .13, .2], ld: [-.6, .7, .3], look: .2, snarl: 1, shout: 1 }]], dur: 1.7, ev: [[1.35, 'cry']], cost: 0, next: 1.6 });
   def('breathe', { k: [[.35, { cPitch: .42, hy: -.22, nPitch: .15, r: [.30, -.85, .3], rd: [0, -.4, .9], shout: .6 }], [2.5, { cPitch: .46, hy: -.24, nPitch: .15, r: [.30, -.85, .3], rd: [0, -.4, .9], shout: .8 }]], dur: 2.9, cost: 0, next: 2.8 });
   def('lRush', { ...E.rush, k: E.rush.k.map(([t, o]) => [t * .78, o]), dur: 1.15, hit: [[.26, .88, 'shield', 2.3, { down: 1, push: 5, brk: 60, heavy: 1 }]], root: [[.24, .88, 5.2]], cost: 28, next: 1.02, cd: 11 });
+  def('order', { k: [[.34, { hYaw: -.3, cPitch: .02, hy: -.06, r: [.35, -.30, .10], rd: [.1, .6, .6], l: [.2, -.7, .25], snarl: .6 }], [.62, { hYaw: .25, cYaw: .1, hy: -.02, cPitch: -.10, nPitch: -.14, r: [.10, .02, .99], rd: [0, .12, 1], rel: 0, l: [.45, -.75, .1], shout: 1, snarl: .8 }], [1.20, { hYaw: .25, cYaw: .1, hy: -.02, cPitch: -.10, nPitch: -.14, r: [.10, .04, .99], rd: [0, .14, 1], rel: 0, l: [.45, -.75, .1], shout: 1, snarl: .8 }]], dur: 1.4, ev: [[1.02, 'order']], cost: 0, next: 1.3 });
+  for (const [n, e] of [['lGuard', 'pguard'], ['lFury', 'pfury'], ['lVenom', 'pvenom']]) def(n, { k: E[n === 'lGuard' ? 'order' : 'cry'].k.map(([t, o]) => [t * .42, o]), dur: .62, ev: [[.34, e]], cost: 14, next: .5, cd: n === 'lFury' ? 20 : 16 });
   def('lSand', { ...E.sand, k: E.sand.k.map(([t, o]) => [t * .72, o]), dur: .60, ev: [[.26, 'sand']], cost: 14, next: .50, cd: 12 });
   def('lWhirl', { ...E.whirl, hit: [[.34, 1.44, 'both', .85, { multi: .34, stagger: 1, push: 1.6 }]], cost: 30, cd: 11, red: 0 });
   def('lHaul', { ...E.haul, k: E.haul.k.map(([t, o]) => [t * .75, o]), dur: .80, ev: [[.25, 'grab']], root: [[.12, .34, 2.9]], cost: 20, next: .68, cd: 9 });

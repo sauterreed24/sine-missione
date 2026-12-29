@@ -570,7 +570,50 @@ def verus():   # the last man: everything at once
         {'slam': ['9..7..8.9.....7.', '9..7..8.9..8.888'], 'frame': '9369369396936966', '+tenl': '9336933693369377', '+giant': '9..8..8.9..8..8.', '+anvil': '....9.......9...', '+timp': '9.....7.9.......', '+shout': ['................', '....8.......9...']},
         [('hn+otb', 0, 0, 'D4:1.5! D4:.5 D4:2 A4:3 F4:1 G4:1.5! G4:.5 Bb4:2 A4:4 Bb4:1.5! A4:.5 F4:2 G4:3 Bb4:1 G4:2 Eb4:2 E4:2 C#4:2', .98, 'b'), ('hn+otb+tp', 0, 8, TH+END2, 1, 'b'), ('hn+otb+tp', 0, 16, 'F4:2! C5:2 Db5:1.5 C5:.5 Ab4:2 Bb4:2 G4:1 Bb4:1 C5:4 F5:3! Eb5:.5 Db5:.5 C5:2 Ab4:2 Bb4:2 Gb4:2 G4:2 E4:2', 1, 'b'), ('vcs', 0, 0, 'D3:4 A3:4 Bb3:4 A3:4 F3:4 D3:4 Eb3:4 E3:4', .8, 'a')],
         [(0, 8, '0:.4 .75:.4 1.5:.4 2:1.8', 'eh', 0), (8, 8, '0:1.8 2:1.8', 'ah', 1), (16, 8, '0:.4 .75:.4 1.5:2.3', 'ah', 1)], 111, lufs=-13.8, more=more)
-PIECES = dict(pompeii=pompeii, verona=verona, lugdunum=lugdunum, emerita=emerita, leptis=leptis, alexandria=alexandria, ephesus=ephesus, surgit=surgit, ictus0=ictus(0), ictus1=ictus(1), ictus2=ictus(2), oceanus=oceanus, celadus=celadus, invictus=invictus, epona=epona, mordax=mordax, ferox=ferox, mavortius=mavortius, ptolemaeus=ptolemaeus, euxenius=euxenius, priscus=priscus, verus=verus, harena=harena, ferrum=ferrum, imperator=imperator, bestiae=bestiae, sine=sine, ludus=ludus, via=via, judicium=judicium, pompa=pompa, signum=signum, victoria=victoria, clades=clades, mors=mors, libertas=libertas)
+# --- the legends: men from before and after the story, met at night
+def organ_(lo=48, hi=68, frm=0):
+    def more(s, P):
+        for b, c in enumerate(P):
+            if b < frm: continue
+            for m in voice(c, lo, hi, 4): s.note('org', m, b*4, 4.02, .62, 'b')
+            s.note('pped', root(c, 26), b*4, 4.02, .8, 'b', g='org')
+    return more
+def spartacus():   # men who will not go back: a march that keeps getting to its feet
+    A = 'A3:1! D4:3 F4:2 E4:1 D4:1 D4:3! F4:1 E4:2 C4:2 D4:1! A4:3 C5:2 A4:2 Bb4:2 G4:1 D4:1 E4:2 C#4:2'; B = 'D5:3! C5:1 A4:2 F4:2 F5:3! D5:1 E5:2 C5:2 D5:1! F5:2 E5:1 C5:2 A4:2 Bb4:1.5 D5:.5 G5:2 E5:2 C#5:2'
+    return duel('spartacus', 144, 4, 4, ['Dm', 'Dm', 'Bb', 'C', 'Dm', 'F', 'Gm', 'A']*3,
+        ['0! . 0 0 . 0 0! . 0 0 0! . 7! . 5! .', '0! . 0 0 . 0 0! . 0 0 0! . 3! . 1! 0'],
+        {'slam': ['9.....8...9.....', '9.....8...9.7.88'], 'frame': '9.4.7.4.8.4.7.46', '+tenl': '9366936693669377', '+giant': '9..7..8.9...8.88', '+anvil': '....9.......9...', '+shout': ['................', '........9...9...'], 'timp': '9.........8.....'},
+        [('vcs', 0, 0, A, .85, 'a'), ('hn+otb', 0, 8, A, .98, 'b'), ('hn+otb+tp', 0, 16, B, 1, 'b'), ('va', 0, 16, A, .8, 'a')],
+        [(4, 4, '0:1.8 2:1.8', 'oh', 0), (8, 8, '0:.9 1:.9 2:1.8', 'ah', 0), (16, 8, '0:.4 .75:.4 1.5:2.3', 'ah', 1)], 121)
+def commodus():   # an emperor who has hired his own applause
+    M = 'C4:1.5! C4:.5 G4:2 Eb4:1 D4:1 C4:2 Ab4:1.5! G4:.5 C5:2 Bb4:2 G4:2 F4:1.5! G4:.5 Ab4:2 G4:2 Eb4:2 F4:1.5! Ab4:.5 Db5:2 B4:2 G4:2'
+    return duel('commodus', 126, 4, 4, ['Cm', 'Cm', 'Ab', 'Eb', 'Fm', 'Cm', 'Db', 'G']*2,
+        ['0! . . 0 0 . 0! . 0! 0 0 . 8! . 7! .', '0! . . 0 0 . 0! . 0! 0 0 . 3! 1 0 .'],
+        {'slam': ['9..8....9.......', '9..8....9...8.88'], 'frame': '8.3.7.3.8.3.7.35', '+tenl': '9.666.669.666.99', '+anvil': '....9.......9..9', '+shout': ['............9...', '....9.......9.9.'], 'timp': '9.......9.......'},
+        [('hn+otb', 0, 0, M, .95, 'b'), ('hn+otb+tb+tp', 0, 8, M, 1, 'b'), ('tu+tb', -12, 0, M, .8, 'a')],
+        [(0, 8, '0:1.4 1.5:.4 2:1.8', 'ah', 0), (8, 8, '0:1.4 1.5:.4 2:.9 3:.9', 'ah', 1)], 122, wild='stomp', more=organ_())
+def crixus():   # the Gaul: downhill, all the way
+    M = 'E4:1! B4:2 A4:1 G4:2 E4:2 F#4:1! A4:2 D5:1 C5:2 G4:2 E5:1! B4:2 G4:1 D5:2 B4:2 C5:1.5! B4:.5 A4:2 F#4:2 D#4:2'
+    return duel('crixus', 158, 4, 4, ['Em', 'Em', 'D', 'C', 'Em', 'G', 'Am', 'B']*2,
+        ['0! 0 0 0! 0 0 0! 0 0! 0 0 0! 0 0 7! 5', '0! 0 0 0! 0 0 0! 0 3! 0 0 1! 0 0 0! 0'],
+        {'slam': ['9..8..8.9.......', '9..8..8.9..8..88'], 'frame': '9.6.8.6.9.6.8.66', 'log': '....7.......7...', '+tenl': '9339339393393399', '+giant': '9..8..8.9..8..88', '+anvil': '....8.......8..8', '+shout': ['................', '....9.......9...', '................', '9..9..9.........']},
+        [('pipe+fl', 0, 0, M.replace('5:', '6:').replace('4:', '5:'), .85, 'a'), ('hn+otb', 0, 0, M, .95, 'b'), ('hn+otb+tp', 0, 8, M, 1, 'b')],
+        [(0, 8, '0:.4 .75:.4 1.5:.8', 'eh', 0), (8, 8, '0:.4 .75:.4 1.5:2.3', 'ah', 1)], 123, lo=40)
+def flamma():   # the Syrian: put down, gets up, put down, gets up
+    M = 'G4:1! Bb4:1 D5:2 C5:1 Bb4:1 G4:2 Eb5:2! D5:1 Bb4:1 C5:2 G4:2 D5:1! D5:1 G5:2 F5:1 D5:1 Bb4:2 Eb5:1.5! C5:.5 G4:2 A4:2 F#4:2'
+    return duel('flamma', 122, 4, 3, ['Gm', 'Gm', 'Eb', 'Cm', 'Gm', 'Bb', 'Cm', 'D']*2,
+        ['0! . 0 0! 0 0 0! . 0 3! 1 0', '0! . 0 0! 0 0 0! . 0 8! 7 5'],
+        {'slam': ['9.....8..9..', '9.....8..9.8'], 'darb': '9.67.69.67.8', 'darb2': '..5.6...5.6.', 'fcym': '8.....8.....', '+tenl': '936936936979', '+giant': '9..8..9..8.8', '+anvil': '...8.....8..', '+shout': ['............']*3+['...9..9.....']},
+        [('ob+psal', 0, 0, M, .85, 'a'), ('hn+otb', 0, 0, M, .92, 'b'), ('hn+otb+tp', 0, 8, M, 1, 'b')],
+        [(0, 8, '0:1.8 2:1.8', 'oh', 0), (8, 8, '0:.9 1:.9 2:1.8', 'ah', 1)], 124)
+def nemesis():   # the night gate: she keeps the accounts
+    M = 'C4:3! Db4:1 G4:2 Eb4:2 Gb4:3! Db5:1 C5:2 G4:2 Ab4:3! C5:1 F5:2 Db5:2 C5:1.5! Ab4:.5 F4:2 G4:2 B4:2'
+    return duel('nemesis', 134, 4, 4, ['Cm', 'Cm', 'Gb', 'Cm', 'Ab', 'Db', 'Fm', 'G']*2,
+        ['0! . 0 0 . 0 1! . 0! . 0 0 . 0 6! .', '0! . 0 0 . 0 1! . 0! 0 0 0 7! . 6! 1'],
+        {'slam': ['9.....8.9.......', '9.....8.9...8.88'], 'frame': '8..6..7.8..6..75', '+tenl': '9366936693669366', '+giant': '9.....8.9..8..88', '+anvil': '....9.......9...', '+brake': '......7.......7.', '+shout': ['................']*3+['....9.......9...'], 'timp': '9.......8.......'},
+        [('bn+obn', -12, 0, M, .8, 'a'), ('hn+otb', 0, 0, M, .95, 'b'), ('hn+otb+tp', 0, 8, M, 1, 'b')],
+        [(0, 8, '0:3.7', 'oh', 0), (8, 8, '0:1.4 1.5:.4 2:1.8', 'ah', 1)], 125, more=organ_(48, 70))
+PIECES = dict(spartacus=spartacus, commodus=commodus, crixus=crixus, flamma=flamma, nemesis=nemesis, pompeii=pompeii, verona=verona, lugdunum=lugdunum, emerita=emerita, leptis=leptis, alexandria=alexandria, ephesus=ephesus, surgit=surgit, ictus0=ictus(0), ictus1=ictus(1), ictus2=ictus(2), oceanus=oceanus, celadus=celadus, invictus=invictus, epona=epona, mordax=mordax, ferox=ferox, mavortius=mavortius, ptolemaeus=ptolemaeus, euxenius=euxenius, priscus=priscus, verus=verus, harena=harena, ferrum=ferrum, imperator=imperator, bestiae=bestiae, sine=sine, ludus=ludus, via=via, judicium=judicium, pompa=pompa, signum=signum, victoria=victoria, clades=clades, mors=mors, libertas=libertas)
 if __name__ == '__main__':
     import time; n, out = sys.argv[1], sys.argv[2]; t0 = time.time(); s, o = PIECES[n](); t1 = time.time(); r = s.render(report=n, **o); full = sum(r.values())
     if not s.loop: f = np.abs(full).max(1); e = np.nonzero(nd.maximum_filter1d(f, 4800) > .0012)[0][-1]; r = {q: z[:e]*np.clip((e-np.arange(e))/(.4*SR), 0, 1)[:, None] for q, z in r.items()}

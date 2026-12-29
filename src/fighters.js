@@ -16,6 +16,8 @@ export const BODIES = {
   squat: { sh: .026, ch: 1.10, wa: 1.06, ar: 1.12, fo: 1.14, th: 1.10, ca: 1.14, ne: 1.24, lg: .92, al: .98 },
 };
 const bl = '#1c1a19', rd = '#8e1f16', or = '#c4472a', ye = '#d39b2c', sand = '#e3c878', wh = '#efe4cc', ol = '#6d7f3a', gn = '#2f5a3c', tl = '#2a6f78', bu = '#28527a', nv = '#1d2f4f', pu = '#5a2f5c', tan = '#8a6a4a', br = '#3b2618';
+import { LEGS } from './legends.js';
+export const idOf = o => o?.key || o?.name; // the table key: a legend is never mixed up with a tour man of the same name
 export const MEN = {
   // ---- Capua
   Bato: { body: ['athlete', { lg: 1.02 }], look: { muscle: .74, mass: .34, height: .55, age: .10, hair: 'cropped', hairCol: '#241710', beard: 'stubble', skin: '#b17a55' }, kit: { metalH: 'iron', metalB: 'bronze', s1: ol, s2: sand, emblem: 'none', field: 'pale', cloth: ol, cut: 'kilt', x: { bracer: 'l' } }, v: 0,
@@ -98,4 +100,6 @@ export const MEN = {
   Verus: { body: ['giant', { wa: .94, lg: 1.04 }], habit: { n: 'Everything at once', t: 'He mixes all you have met on the way here. No single answer works for long.', s: ['LL.LH', 'LFLL', 'JLLh', 'RLLL'], ag: .8, learn: 1, spite: 1, ft: 1.5 } },
 };
 // s: what he shrugs off, w: his weak spot (the words are in TELL, data.js)
+for (const l of Object.values(LEGS)) MEN[l.id] = l.men;
 export const SW = { 'Bato': { s: '', w: 'heavy' }, 'Philoktetes': { s: 'spin', w: 'leap' }, 'Atticus': { s: 'throw', w: 'counter' }, 'Oceanus': { s: 'quick', w: 'skill' }, 'Crescens': { s: 'leap', w: 'throw' }, 'Hilarus': { s: 'quick', w: 'ender' }, 'M. Attilius': { s: 'heavy', w: 'counter' }, 'Celadus': { s: 'heavy', w: 'throw' }, 'Pardus': { s: 'leap', w: 'heavy' }, 'Aiax': { s: 'throw', w: 'spin' }, 'Glaucus': { s: 'spin', w: 'skill' }, 'Invictus': { s: 'leap', w: 'wall' }, 'Vercatus': { s: 'skill', w: 'leap' }, 'Tigris': { s: 'quick', w: 'throw' }, 'Danaus': { s: 'heavy', w: 'ender' }, 'Epona\'s Son': { s: 'spin', w: 'counter' }, 'Cunobarrus': { s: 'throw', w: 'heavy' }, 'Verica': { s: 'heavy', w: 'wall' }, 'Lupus': { s: 'leap', w: 'counter' }, 'Mordax': { s: 'throw', w: 'ender' }, 'Cassius': { s: 'quick', w: 'throw' }, 'Baeticus': { s: 'skill', w: 'wall' }, 'Mansuetus': { s: 'heavy', w: 'skill' }, 'Ferox': { s: 'quick', w: 'spin' }, 'Barcas': { s: 'spin', w: 'leap' }, 'Garamas': { s: 'throw', w: 'ender' }, 'Masinissa': { s: 'spin', w: 'heavy' }, 'Mavortius': { s: 'quick', w: 'throw' }, 'Serapion': { s: 'skill', w: 'counter' }, 'Ammonius': { s: 'heavy', w: 'quick' }, 'Urbicus': { s: 'leap', w: 'wall' }, 'Ptolemaeus': { s: 'heavy', w: 'leap' }, 'Palumbus': { s: 'leap', w: 'quick' }, 'Hermes': { s: 'quick', w: 'throw' }, 'Asteropaeus': { s: 'throw', w: 'spin' }, 'Euxenius': { s: 'spin', w: 'wall' }, 'Carpus': { s: 'quick', w: 'skill' }, 'Triumphus': { s: 'skill', w: 'ender' }, 'Priscus': { s: 'quick', w: 'counter' }, 'Verus': { s: 'leap', w: 'ender' } };
+for (const l of Object.values(LEGS)) SW[l.id] = l.sw;
