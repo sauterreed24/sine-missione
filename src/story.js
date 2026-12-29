@@ -227,55 +227,55 @@ export const SCENES = {
     ['vitalis', 'I left your space empty. I want you to know I am very pleased about that.', { cam: 'over' }],
     ['', 'He walks out of the gate with his things in a flour sack. He is the only man you ever see go through it whistling. He cannot whistle.', { cam: 'back:vitalis', go: { vitalis: [4.5, 4.6, null, 1.1] } }]] },
   // ================ Verona
-  ver1: { set: day, axis: [0, 1], cast: { me: { at: M }, naso: { at: N }, ursio: { at: U }, melitta: { at: [-2.1, .1] } }, lines: [
+  ver1: { set: 'camp:verona', when: 'day', axis: [0, 1], cast: { me: { at: M }, naso: { at: N }, ursio: { at: U }, melitta: { at: [-2.1, .1] } }, lines: [
     ['naso', 'The emperor is dead. Vespasian. He stood up to do it. He said an emperor ought to die on his feet, and then he said, "Oh dear, I think I am turning into a god."', { cam: 'mid', g: 'raise' }],
     ['ursio', 'That is a good joke.', { cam: 'close', to: 'naso' }],
     ['naso', 'It is the only one a Roman emperor ever made. But listen, listen. Titus has the purple now, and Titus is finishing the great amphitheatre. A hundred days of games. In Rome, {name}.', { cam: 'close', g: 'fist' }],
     ['melitta', 'Titus hunted down every man who was ever bought in the bad year. My patients talk. He still wants to know who sold what to whom.', { cam: 'close', to: 'naso' }],
     ['', 'For the length of one breath, Marcus Vibius Naso is not smiling. You did not know his face could do that.', { cam: 'close:naso' }],
     ['naso', 'Ancient history. Anyway! His little brother is in the box tomorrow. Domitian. He is bored. Always be careful of a bored man who owns an army.', { cam: 'mid', g: 'both' }]] },
-  ver2: { set: day, axis: [0, 1], cast: { me: { at: M }, naso: { at: [.9, .9] } }, lines: [
+  ver2: { set: 'camp:verona', when: 'day', axis: [0, 1], cast: { me: { at: M }, naso: { at: [.9, .9] } }, lines: [
     ['naso', 'You know the two who shouted at you all through dinner?', { cam: 'mid', g: 'chin' }],
     ['me', 'The one with the pigeon, and the other one.'],
     ['naso', 'Domitian overheard them. He laughed until he had to sit down. He would like to see them say it to you together. On the sand.', { cam: 'close' }],
     ['me', 'Two at once is not a fair fight.', { cam: 'close' }],
     ['naso', 'No. That was the part he liked.', { cam: 'close', g: 'open' }]] },
-  ver3: { set: night, axis: [0, 1], cast: { me: { at: M }, naso: { at: [.9, .9] }, ursio: { at: [2.7, -1.2], pose: 'cross' } }, lines: [
+  ver3: { set: 'camp:verona', when: 'night', axis: [0, 1], cast: { me: { at: M }, naso: { at: [.9, .9] }, ursio: { at: [2.7, -1.2], pose: 'cross' } }, lines: [
     ['naso', 'Walk with me. I have been thinking about champions. A champion who gets up again is a champion I shall have to pay for twice.', { cam: 'mid' }],
     ['naso', 'So. From now on, when one of them does not get up, I add three hundred to your purse. Out of my own pocket. Call it tidiness.', { cam: 'close', g: 'give' }],
     ask({ t: 'I will think about it.', f: { offer: 'wait' }, go: [['me', 'I will think about it.'], ['naso', 'Do. Thinking is free. It is almost the only thing in this house that is.', { cam: 'close' }]] },
       { t: 'Why do you want them dead?', f: { offer: 'why' }, go: [['me', 'Why do you want them dead?'], ['naso', 'Want? My dear man. I want an empire full of happy people buying tickets. The other thing is only arithmetic.', { cam: 'close', g: 'both' }], ['', 'Ursio has heard all of it. He turns his face to the wall.', { cam: 'close:ursio' }]] })] },
   // ================ Lugdunum
-  lug1: { set: night, axis: [0, 1], cast: { me: { at: [-.6, .9] }, melitta: { at: [.6, .85] } }, wind: .2, lines: [
-    ['', 'Lugdunum, in August. There are two cups on the wall between you. She has filled one, and she has not filled the other.', { cam: 'wide' }],
+  lug1: { set: 'camp:lugdunum', when: 'night', axis: [0, 1], cast: { me: { at: [-.6, .9] }, melitta: { at: [.6, .85] } }, wind: .2, lines: [
+    ['', 'Lugdunum, in August. There are two cups on the ground between you. She has filled one, and she has not filled the other.', { cam: 'wide' }],
     ['melitta', 'Ursio had a fever last night. I sat with him. He talks more with a fever.', { cam: 'mid' }],
     ['melitta', '"They are still on it," he said. "They are still on it. Cut it." And then he said my husband\'s name.', { cam: 'close' }],
-    ['melitta', 'You hear him through the wall as well as I do. What did he cut?', { cam: 'close' }],
+    ['melitta', 'You hear him through the tent as well as I do. What did he cut?', { cam: 'close' }],
     ask({ t: 'A rope, I think.', f: { mel: 'told' }, go: [['me', 'A rope, I think.'], ['', 'She does not say anything. After a while she pours the second cup, and pushes it across to you.', { cam: 'mid:melitta' }]] },
       { t: 'You should ask him.', f: { mel: 'ask' }, go: [['me', 'You should ask him.'], ['melitta', 'I have sewn that man\'s skin shut nine times. I think I am allowed to be afraid of what is inside it.', { cam: 'close' }]] },
       { t: 'Old men say things.', f: { mel: 'lied' }, go: [['me', 'Old men say things.'], ['melitta', 'You are a bad liar. Do not get better at it.', { cam: 'close' }]] })] },
-  lug2: { set: dawn, axis: [0, 1], cast: { me: { at: [-.4, .9], pose: 'bowed' }, melitta: { at: [.45, .8] }, ursio: { at: [1.9, .2] } }, lines: [
+  lug2: { set: 'camp:lugdunum', when: 'dawn', axis: [0, 1], cast: { me: { at: [-.4, .9], pose: 'bowed' }, melitta: { at: [.45, .8] }, ursio: { at: [1.9, .2] } }, lines: [
     ['melitta', 'Two ribs. Perhaps three. Who was it?', { cam: 'mid' }],
     ['me', 'Four men with sticks. They knew my name. They were very sorry about it.', { cam: 'close' }],
     ['ursio', 'Somebody has money on Vercatus. He should not fight today.', { cam: 'close', to: 'melitta' }],
     ['melitta', 'He should not do any of this.', { cam: 'close', to: 'ursio' }],
     ['ursio', 'Listen. You are slower today, so be cleverer. Let him come. Hit back once, and hit back hard. A hurt man cannot afford a second mistake.', { cam: 'over', to: 'me', g: 'point' }]] },
   // ================ Londinium
-  lon1: { set: dawn, axis: [0, 1], cast: { me: { at: M }, naso: { at: N }, ursio: { at: U } }, wind: .5, lines: [
+  lon1: { set: 'camp:londinium', when: 'dawn', axis: [0, 1], cast: { me: { at: M }, naso: { at: N }, ursio: { at: U } }, wind: .5, lines: [
     ['naso', 'I have been here for one day, and I have already met all of the weather.', { cam: 'mid', g: 'up' }],
     ['ursio', 'Eighteen years ago a queen burned this town to the ground. There is a red line in the earth, as thick as my hand. They built the arena on top of it.', { cam: 'close' }],
     ['naso', 'Charming. Tell him about the champion.', { cam: 'close', to: 'ursio' }],
     ['ursio', 'Mordax. They call him the Carver. He used to be the funniest man in Capua.', { cam: 'close', to: 'me' }],
     ['me', 'You knew him?'],
     ['ursio', 'No. I know a man who did.', { cam: 'close', g: 'shake' }]] },
-  lon2: { set: dawn, axis: [0, 1], cast: { me: { at: M }, naso: { at: [.9, .9] } }, wind: .5, lines: [
+  lon2: { set: 'camp:londinium', when: 'dawn', axis: [0, 1], cast: { me: { at: M }, naso: { at: [.9, .9] } }, wind: .5, lines: [
     ['naso', 'I have made a small wager with the harbourmaster. One man against three, one after another, no rest.', { cam: 'mid', g: 'open' }],
     ['me', 'Which am I?'],
     ['naso', 'You are the one. I thought that was clear.', { cam: 'close' }],
     ['me', 'And what did you bet?', { cam: 'close' }],
     ['naso', 'You.', { cam: 'close' }]] },
   // ================ Emerita
-  eme1: { set: night, axis: [0, 1], cast: { me: { at: [-.7, 1.0] }, melitta: { at: [.6, .95] }, ursio: { at: [1.9, .1] }, naso: { at: [3.0, -.9] } }, music: 'via', wind: .3, lines: [
+  eme1: { set: 'camp:emerita', when: 'night', axis: [0, 1], cast: { me: { at: [-.7, 1.0] }, melitta: { at: [.6, .95] }, ursio: { at: [1.9, .1] }, naso: { at: [3.0, -.9] } }, music: 'via', wind: .3, lines: [
     ['', 'The news is in Hispania before you are. A sailor tells it in the street for coins. By the third time he has learned where to pause.', { cam: 'wide' }],
     ['melitta', 'All of it? The whole town?', { cam: 'close', to: 'ursio' }],
     ['ursio', 'There is no town. He says you can walk over the top of the theatre and not know it.', { cam: 'close', to: 'melitta' }],
@@ -283,12 +283,12 @@ export const SCENES = {
     ask({ t: 'Vitalis.', f: { mourn: 'name' }, go: [['me', 'Vitalis.', { cam: 'close' }], ['ursio', 'Vitalis.', { cam: 'close' }], ['melitta', 'Vitalis. From I don\'t even know where. He never said. Why did none of us ever ask him?', { cam: 'close' }], ['', 'There. He is good for another day.', { cam: 'close:me' }]] },
       { t: 'He had a window. It looked at the mountain.', f: { mourn: 'window' }, go: [['me', 'He had a window. He told me. It looked straight at the mountain.', { cam: 'close' }], ['melitta', 'Then he saw it coming, and he will have been taking notes.', { cam: 'close' }], ['', 'It is a terrible thing to laugh at. All three of you laugh, and then Melitta has to go indoors.', { cam: 'mid:ursio' }]] },
       { t: 'Say nothing.', f: { mourn: 'quiet' }, go: [['', 'You do not say it either. That night you lie awake and find that you have been moving your lips.', { cam: 'close:me' }]] })] },
-  eme2: { set: day, axis: [0, 1], cast: { me: { at: M }, ursio: { at: [.8, .8] } }, lines: [
+  eme2: { set: 'camp:emerita', when: 'day', axis: [0, 1], cast: { me: { at: M }, ursio: { at: [.8, .8] } }, lines: [
     ['ursio', 'The front rows here are full of old legionaries. They do not care who wins. They want to see whether you will stand.', { cam: 'mid' }],
     ['ursio', 'Baeticus will come at you like a landslide. You do not have to beat him. When the horn goes and you are still on your feet, you have won.', { cam: 'close', g: 'fist' }],
     ['me', 'And if I beat him first?'],
     ['ursio', 'Then I shall be very surprised, and very annoyed that you did not listen.', { cam: 'close' }]] },
-  eme3: { set: night, axis: [0, 1], cast: { me: { at: [-.6, .9] }, melitta: { at: [.6, .85] } }, music: 'via', lines: [
+  eme3: { set: 'camp:emerita', when: 'night', axis: [0, 1], cast: { me: { at: [-.6, .9] }, melitta: { at: [.6, .85] } }, music: 'via', lines: [
     ['melitta', 'This came to the school at Capua, and they sent it after us. It has been to four provinces. Look at the date.', { cam: 'mid', g: 'give' }],
     ['', 'It is a flat parcel, sealed with cheap wax. It was posted in Pompeii in September. You know the handwriting. Nobody else writes that small.', { cam: 'close:me' }],
     when(S => S.camp.f.ledger === 'took', [['', '"You have the old list, so here is the new one. I have been asking the men in the barracks about your river. There were twelve captains, and one of them had a wife at Capua who sews."', { cam: 'mid:me' }]], [['', '"The list is finished. I said it never would be. I have also been asking the men in the barracks about your river. There were twelve captains, and one of them had a wife at Capua who sews."', { cam: 'mid:me' }]]),
@@ -296,20 +296,20 @@ export const SCENES = {
     ['melitta', 'What is it? What does he say?', { cam: 'close' }],
     ['me', 'He says they were free. All of them. The whole time.', { cam: 'close' }]] },
   // ================ Leptis
-  lep1: { set: day, axis: [0, 1], cast: { me: { at: M }, naso: { at: [.9, .9] }, ursio: { at: [2.5, -.4] } }, wind: .4, lines: [
+  lep1: { set: 'camp:leptis', when: 'day', axis: [0, 1], cast: { me: { at: M }, naso: { at: [.9, .9] }, ursio: { at: [2.5, -.4] } }, wind: .4, lines: [
     ['naso', 'I shall be plain with you, because it is hot. The champion here does not leave the sand.', { cam: 'close' }],
     ['me', 'Is that the three hundred again?'],
     ['naso', 'No. The three hundred was an offer. This is the other thing.', { cam: 'close', g: 'shake' }],
     ask({ t: 'The crowd decides that. Not you.', f: { defy: 1 }, go: [['me', 'The crowd decides that. Then I do. You are nowhere on the list.', { cam: 'close' }], ['naso', 'How odd. You used to be such an inexpensive man.', { cam: 'close' }]] },
       { t: 'I hear you.', f: { defy: 0 }, go: [['me', 'I hear you.'], ['naso', 'People say that when they mean no. I have always thought it was charming.', { cam: 'close' }]] }),
     ['ursio', 'He is frightened. I have known him for ten years and I have never seen it. What have you got in that bag?', { cam: 'close', to: 'me', hide: 'naso', go: { ursio: [.9, .9, null] } }]] },
-  lep2: { set: day, axis: [0, 1], cast: { me: { at: M }, ursio: { at: [.8, .8] } }, wind: .4, lines: [
+  lep2: { set: 'camp:leptis', when: 'day', axis: [0, 1], cast: { me: { at: M }, ursio: { at: [.8, .8] } }, wind: .4, lines: [
     ['ursio', 'It is a lion. There is no trick to a lion. It has not read any of the books.', { cam: 'mid' }],
     ['ursio', 'It wants you to run, so do not. It will crouch, and then it will jump. Step to the side, and be standing there when it lands.', { cam: 'close', g: 'point' }],
     ['me', 'Have you fought one?'],
     ['ursio', 'I have been in the same building.', { cam: 'close' }]] },
   // ================ Alexandria
-  ale1: { set: night, axis: [0, 1], cast: { me: { at: [-.6, .9] }, melitta: { at: [.6, .85] } }, lines: [
+  ale1: { set: 'camp:alexandria', when: 'night', axis: [0, 1], cast: { me: { at: [-.6, .9] }, melitta: { at: [.6, .85] } }, lines: [
     ['melitta', 'He was at dinner. The chest has a lock on it that a child could open, if she had been taught by a gladiator. I took this.', { cam: 'mid', g: 'give' }],
     when(S => S.camp.f.oce === 'sold', [['melitta', 'And this was underneath it. Diocles. You sold it to him. I have stolen it back, and we need not speak of it again.', { cam: 'close' }]]),
     ['melitta', 'I cannot read it. I can only see that it frightens him. He keeps it under his winter socks.', { cam: 'close' }],
@@ -319,19 +319,19 @@ export const SCENES = {
     ['me', 'It is a list. And I have been crossing them off for him.', { cam: 'close', g: 'hang' }],
     ask({ t: 'Not any more.', f: { turn: 'stop' }, go: [['me', 'Not any more.', { g: 'fist' }], ['melitta', 'No. Now put it back exactly as it was. Left sock over the right.', { cam: 'close' }]] },
       { t: 'We let him think it is working.', f: { turn: 'play' }, go: [['me', 'We let him think it is working. All the way to Rome.', { g: 'nod' }], ['melitta', 'You really have been listening to Ursio.', { cam: 'close' }]] })] },
-  ale2: { set: night, axis: [0, 1], cast: { me: { at: M }, ursio: { at: [.8, .8] } }, lines: [
+  ale2: { set: 'camp:alexandria', when: 'night', axis: [0, 1], cast: { me: { at: M }, ursio: { at: [.8, .8] } }, lines: [
     ['ursio', 'Three men. They came to the gate asking which room was yours. I told them the kitchen. They were in there for some time.', { cam: 'mid' }],
     ['me', 'Who paid them?'],
     ['ursio', 'They are on the programme now, all three together, so it is somebody who can change a programme.', { cam: 'close' }],
     ['ursio', 'Keep your back to nothing. Keep moving. Make them stand in each other\'s way.', { cam: 'over', g: 'point' }]] },
   // ================ Ephesus
-  eph1: { set: day, axis: [0, 1], cast: { me: { at: M }, melitta: { at: [.5, .5] }, ursio: { at: [3.4, 1.2] } }, lines: [
+  eph1: { set: 'camp:ephesus', when: 'day', axis: [0, 1], cast: { me: { at: M }, melitta: { at: [.5, .5] }, ursio: { at: [3.4, 1.2] } }, lines: [
     ['melitta', 'Look at this place. Clean water. Ash and vinegar to drink for the bones. They have a room only for broken arms. I could work here until I died.', { cam: 'mid', g: 'away' }],
     ['me', 'Why is Ursio standing in the road?', { cam: 'over' }],
     ['ursio', 'I like the road.', { cam: 'close' }],
     ['melitta', 'He asked who the champion was. They said Euxenius. He sat down on the ground.', { cam: 'close', to: 'me' }],
     ['ursio', 'I am too old for stairs, that is all. You go in. Tell him.... No. Do not tell him anything.', { cam: 'close' }]] },
-  eph2: { set: night, axis: [0, 1], cast: { me: { at: [-.7, .9] }, ursio: { at: [.7, .8], pose: 'stand' } }, music: 'via', lines: [
+  eph2: { set: 'camp:ephesus', when: 'night', axis: [0, 1], cast: { me: { at: [-.7, .9] }, ursio: { at: [.7, .8], pose: 'stand' } }, music: 'via', lines: [
     ['me', 'It was you.', { cam: 'close' }],
     ['ursio', 'It was an axe. People always say a sword when they tell it. It was a woodcutter\'s axe, and it took me three strokes.', { cam: 'close' }],
     ['ursio', 'A man came down the bank with an order and a seal. Cut it, he said, or the Batavians will come back over on that rope and kill every one of you. I had just lost the eye. But I could still read a seal, and it was a good seal.', { cam: 'mid' }],
@@ -390,7 +390,7 @@ export const SCENES = {
     ['invictus', 'I had a knife.', { cam: 'close' }],
     ['', 'It is a while before he says anything else.', { cam: [2.9, .5, 2.6, 1.0, 1.4, -.4, 34, .02] }],
     ['invictus', 'Fourteen fights, and nobody has touched me. You will want to try. I would rather you did not.', { cam: 'low' }]] },
-  inv2: { set: night, axis: [0, 1], cast: { me: { at: [-.8, .9] }, invictus: { foe: ['verona', 3], at: [2.2, .5] }, melitta: { at: [.8, -.2] } }, lines: [
+  inv2: { set: 'camp:verona', when: 'night', axis: [0, 1], cast: { me: { at: [-.8, .9] }, invictus: { foe: ['verona', 3], at: [2.2, .5] }, melitta: { at: [.8, -.2] } }, lines: [
     when(killed('Invictus'), [['melitta', 'I washed him myself. Do you know that nobody had cut his hair in ten years? He would not let the barber near. He did it with that knife.', { cam: 'mid', hide: 'invictus', go: { melitta: [.6, .8, null] } }], ['melitta', 'This was in his fist. I had to open the fingers one at a time. It says Timon.', { cam: 'close', g: 'give' }]],
       [['invictus', 'You touched me.', { cam: 'mid' }], ['me', 'I hit you with a shield.', { cam: 'close' }], ['invictus', 'Yes. I thought I would mind it more.', { cam: 'close' }], ['invictus', 'I shall put this down here, and I shall step back, and then you can pick it up. It says Timon. He was the one with the knife.', { cam: 'mid', g: 'give' }], ['', 'He puts it on the ground and steps back. Then he thinks about it, and picks it up again, and walks over, and gives it to you with his own hand.', { cam: 'over:invictus', go: { invictus: [.35, .85, null, .9] } }]]),
     ['', 'You keep thinking about it on the road. Oceanus said the rope was cut. Celadus saw it cut. And Timon was holding on to it, and he swears nobody did.', { cam: 'close:me' }]] },
@@ -404,7 +404,7 @@ export const SCENES = {
     ['epona', 'Yes. We were told that they would. We were told the hour.', { cam: 'close' }],
     ['epona', 'Then we went in. A horse will not step on a man if she can help it. Vinda tried so hard. She danced. I have never forgiven her for that, and she was the only one of us who did nothing wrong.', { cam: 'low' }],
     ['epona', 'Tomorrow I fight you with two swords and no shield. I used to have somebody to watch my left.', { cam: 'mid' }]] },
-  epo2: { set: night, axis: [0, 1], cast: { me: { at: [-.6, .9] }, epona: { foe: ['lugdunum', 3], at: [.8, .8] }, ursio: { at: [2.6, -.4], pose: 'cross' } }, lines: [
+  epo2: { set: 'camp:lugdunum', when: 'night', axis: [0, 1], cast: { me: { at: [-.6, .9] }, epona: { foe: ['lugdunum', 3], at: [.8, .8] }, ursio: { at: [2.6, -.4], pose: 'cross' } }, lines: [
     when(killed('Epona\'s Son'), [['', 'They bring you his saddle. He had carried it from city to city for ten years, and no horse. The bronze is stitched inside the girth. The name is Gaulish. Litaviccos.', { cam: 'close:me', hide: 'epona' }]],
       [['epona', 'This is not mine. I took it off a man in the water. He was from my own valley. I knew his sister.', { cam: 'mid', g: 'give' }], ['epona', 'I said, "Litaviccos, what are you doing here?" And he said, "I am being set free." And then I did what I had come to do.', { cam: 'close' }], ['epona', 'Somebody ought to have killed me for it. I thought it might be you. You are a great disappointment.', { cam: 'close', g: 'nod' }]]),
     ['me', 'They were told the hour, Ursio. The horsemen. Somebody told them when the rope would go.', { cam: 'over:ursio', to: 'ursio' }],
@@ -422,9 +422,9 @@ export const SCENES = {
     ['mordax', 'One of them said, "Four thousand, for a rope. I have sold barley for less." And the other one laughed. He had a lovely laugh. Very open. You felt you had known him all your life.', { cam: 'close' }],
     ['me', 'You would know it again?', { cam: 'close' }],
     ['mordax', 'I hear it whenever it goes quiet. That is why I like the rain. Come tomorrow. Bring your own ending.', { cam: 'low', g: 'open' }]] },
-  mor2: { set: dawn, axis: [0, 1], cast: { me: { at: [-.6, .9] }, mordax: { foe: ['londinium', 3], at: [.8, .8] }, naso: { at: [4.6, -2.6] } }, wind: .5, lines: [
-    when(killed('Mordax'), [['', 'He was still trying to tell it to you when he died. You got as far as "gladiator". They found the bronze under his tongue. Florus.', { cam: 'close:me', hide: 'mordax' }], ['', 'Across the yard Naso is hearing about the takings. Somebody has made a joke. He throws back his head and he laughs, a warm, open laugh, and you feel you have known him all your life.', { cam: 'mid:naso', act: { naso: 'both' } }]],
-      [['mordax', 'Florus. Like the flowers. My mother had never seen one of our family grow up. Take it. I keep it in my mouth when I fight. It stops me talking.', { cam: 'mid', g: 'give' }], ['', 'Across the yard Naso is hearing about the takings. Somebody has made a joke. He throws back his head and he laughs.', { cam: 'mid:naso', act: { naso: 'both' } }], ['', 'All the colour goes out of Mordax. He puts one hand on the wall.', { cam: 'close:mordax' }], ['mordax', 'There it is.', { cam: 'close' }]]),
+  mor2: { set: 'camp:londinium', when: 'dawn', axis: [0, 1], cast: { me: { at: [-.6, .9] }, mordax: { foe: ['londinium', 3], at: [.8, .8] }, naso: { at: [4.6, -2.6] } }, wind: .5, lines: [
+    when(killed('Mordax'), [['', 'He was still trying to tell it to you when he died. You got as far as "gladiator". They found the bronze under his tongue. Florus.', { cam: 'close:me', hide: 'mordax' }], ['', 'Across the camp Naso is hearing about the takings. Somebody has made a joke. He throws back his head and he laughs, a warm, open laugh, and you feel you have known him all your life.', { cam: 'mid:naso', act: { naso: 'both' } }]],
+      [['mordax', 'Florus. Like the flowers. My mother had never seen one of our family grow up. Take it. I keep it in my mouth when I fight. It stops me talking.', { cam: 'mid', g: 'give' }], ['', 'Across the camp Naso is hearing about the takings. Somebody has made a joke. He throws back his head and he laughs.', { cam: 'mid:naso', act: { naso: 'both' } }], ['', 'All the colour goes out of Mordax. He puts one hand on the wagon.', { cam: 'close:mordax' }], ['mordax', 'There it is.', { cam: 'close' }]]),
     ['me', 'He sold barley. To the army. He told me so himself, the first week.', { cam: 'close' }],
     ['', 'It is not proof. It is only a laugh. But from that morning you count your steps when he is behind you.', { cam: 'over:me' }]] },
   fer: { set: 'ring:emerita', sky: 'night', crowd: 0, lamps: [[-.6, .02, .9, 1.4]], axis: [0, 1], cast: { me: { at: [-1.6, .9] }, ferox: { foe: ['emerita', 3], at: [.7, -.2], pose: 'floor', yaw: -1 } }, music: 'ferox', noise: 0, wind: .3, lines: [
@@ -441,7 +441,7 @@ export const SCENES = {
     ['ferox', 'She would not.', { cam: 'close' }],
     ['', 'He gets up, and he is a great deal bigger than you had thought. At the gate he stops.', { cam: 'low:ferox', pose: { ferox: 'stand' } }],
     ['ferox', 'I did.', { cam: 'low' }]] },
-  fer2: { set: night, axis: [0, 1], cast: { me: { at: [-.6, .9] }, ferox: { foe: ['emerita', 3], at: [.8, .8] }, melitta: { at: [2.0, .5] } }, lines: [
+  fer2: { set: 'camp:emerita', when: 'night', axis: [0, 1], cast: { me: { at: [-.6, .9] }, ferox: { foe: ['emerita', 3], at: [.8, .8] }, melitta: { at: [2.0, .5] } }, lines: [
     when(killed('Ferox'), [['melitta', 'I found this plaited into his hair. It took me an hour. Placidus. It means "the gentle one".', { cam: 'mid', hide: 'ferox', g: 'give', go: { melitta: [.6, .85, null] } }], ['melitta', 'The lion is not eating. The keeper says that she lies against the wall where he used to sleep.', { cam: 'close' }]],
       [['ferox', 'Here.', { cam: 'mid', g: 'give' }], ['me', 'Placidus. The gentle one?', { cam: 'close' }], ['ferox', 'I had a cat.', { cam: 'close' }], ['ferox', 'You did not finish it. Today, when I was down. I looked at your face, and you were going to, and you did not.', { cam: 'close' }], ['ferox', 'She did that.', { cam: 'low', g: 'nod' }]])] },
   mav: { set: 'ring:leptis', sky: 'night', crowd: 0, lamps: [[.3, .02, .3, 1.5], [1.5, .02, .3, 1.5]], axis: [0, 1], cast: { me: { at: [-1.4, .9] }, mavortius: { foe: ['leptis', 3], at: [.7, -.1], pose: 'floor', yaw: -.6 } }, music: 'mavortius', noise: 0, wind: .55, lines: [
@@ -454,7 +454,7 @@ export const SCENES = {
     ['', 'He wears it as a bracelet. It is an arm\'s length of black rope. One end is a rotten fringe. The other end is as flat as a table.', { cam: 'close:mavortius' }],
     ['mavortius', 'Does that look broken to you? That is an axe. That is one good stroke, after two bad ones.', { cam: 'close' }],
     ['mavortius', 'He says you have a kind face. He says it is a pity.', { cam: 'low' }]] },
-  mav2: { set: dawn, axis: [0, 1], cast: { me: { at: [-.6, .9] }, mavortius: { foe: ['leptis', 3], at: [.8, .8] }, naso: { at: [2.7, -.4] } }, wind: .4, lines: [
+  mav2: { set: 'camp:leptis', when: 'dawn', axis: [0, 1], cast: { me: { at: [-.6, .9] }, mavortius: { foe: ['leptis', 3], at: [.8, .8] }, naso: { at: [2.7, -.4] } }, wind: .4, lines: [
     when(killed('Mavortius'), [['', 'They bury him with the rope on. In his box there are two strips of bronze wrapped up in one cloth. No. It is one strip, and it has been polished on both sides. Gemellus.', { cam: 'close:me', hide: 'mavortius' }], ['naso', 'Excellent. Very tidy. I knew you would see it my way.', { cam: 'mid', g: 'both', go: { naso: [.8, .9, null] } }], ['', 'He counts the coins into your hand himself. His own are shaking.', { cam: 'close:naso' }]],
       [['mavortius', 'I gave mine to the ferryman, to look for him. This one is his. Gemellus. He says you can have it. He says he is not going to need it to get in.', { cam: 'mid', g: 'give' }], ['me', 'What about you?', { cam: 'close' }], ['mavortius', 'I shall lay one plate tonight and see how it feels.', { cam: 'close' }], ['naso', 'I gave you an order.', { cam: 'mid', go: { naso: [2.0, .5, null] }, to: 'me' }], ['me', 'I heard it.', { cam: 'close', to: 'naso' }], ['', 'Marcus Vibius Naso smiles at you, with every one of his teeth. He looks like a man doing a sum.', { cam: 'close:naso' }]])] },
   pto: { set: 'ring:alexandria', sky: 'night', crowd: 0, lamps: [[-.2, .02, .8, 1.8]], axis: [0, 1], cast: { me: { at: [-1.5, .9] }, ptolemaeus: { foe: ['alexandria', 3], at: [.7, 0], arms: 1 } }, music: 'ptolemaeus', noise: .05, wind: .2, lines: [
@@ -471,7 +471,7 @@ export const SCENES = {
     ['me', 'The river. All the others tell me that first.', { cam: 'close' }],
     ['', 'It is the only question nobody ever asked him. You watch him look for an answer, and you watch him not find one.', { cam: 'close:ptolemaeus' }],
     ['ptolemaeus', 'I am going to have to win tomorrow. You do see that.', { cam: 'low' }]] },
-  pto2: { set: night, axis: [0, 1], cast: { me: { at: [-.6, .9] }, ptolemaeus: { foe: ['alexandria', 3], at: [.8, .8] }, melitta: { at: [-1.9, .2] } }, lines: [
+  pto2: { set: 'camp:alexandria', when: 'night', axis: [0, 1], cast: { me: { at: [-.6, .9] }, ptolemaeus: { foe: ['alexandria', 3], at: [.8, .8] }, melitta: { at: [-1.9, .2] } }, lines: [
     when(killed('Ptolemaeus'), [['melitta', 'A woman came for him. She says that his name was Horus and that he carried fish. He paid her rent for eleven years, and he never told her any stories at all.', { cam: 'mid', hide: 'ptolemaeus', go: { melitta: [.5, .85, null] } }], ['melitta', 'She found this in his bed. It says Onesimus. There is a price scratched on the back.', { cam: 'close', g: 'give' }]],
       [['ptolemaeus', 'I carried fish. In the market at Canopus. A man was selling this on a tray, between some buttons and a dead ibis. Eight drachmas.', { cam: 'mid', g: 'give' }], ['ptolemaeus', 'Do you know what people say to a man who carries fish? Nothing. Eleven years. Then I bought that, and I said, "I was at the river," and somebody pulled out a chair for me.', { cam: 'close' }], ['me', 'It says Onesimus. Do you know who he was?', { cam: 'close' }], ['ptolemaeus', 'No. I have lived in his house all this time, and I never once asked. I should like to come to Rome, if you get there. I should like to stand up for him. I could do it without the voices.', { cam: 'close' }]])] },
   eux: { set: 'ring:ephesus', sky: 'gold', crowd: 0, axis: [0, 1], cast: { me: { at: [-1.4, .9] }, euxenius: { foe: ['ephesus', 3], at: [.7, 0], arms: 1, pose: 'judge' } }, music: 'euxenius', noise: 0, wind: .15, lines: [
@@ -485,7 +485,7 @@ export const SCENES = {
     ['euxenius', 'That was the whole of my part. To notice, and to say nothing. I have played it every night since.', { cam: 'low' }],
     ['me', 'Why fight me, then? You could simply tell it.', { cam: 'close' }],
     ['euxenius', 'My dear boy. To an empty house?', { cam: 'low', g: 'both' }]] },
-  eux2: { set: night, axis: [0, 1], cast: { me: { at: [-.6, .9] }, euxenius: { foe: ['ephesus', 3], at: [.8, .8] }, melitta: { at: [-1.9, .2] } }, lines: [
+  eux2: { set: 'camp:ephesus', when: 'night', axis: [0, 1], cast: { me: { at: [-.6, .9] }, euxenius: { foe: ['ephesus', 3], at: [.8, .8] }, melitta: { at: [-1.9, .2] } }, lines: [
     when(killed('Euxenius'), [['', 'He had left it with the doorkeeper before the fight, with your name on it, as an actor leaves a ticket. A strip of bronze, one new silver coin, and a note. "You were a very good house."', { cam: 'close:me', hide: 'euxenius' }]],
       [['euxenius', 'It has my own name on it. I never hid behind another one. I told everyone who I was and where I had been, and they said, "Well, he is an actor."', { cam: 'mid', g: 'give' }], ['euxenius', 'And take this too. It is the last of the silver. I could never spend it, and I could never throw it away. Your emperor will know that stamp.', { cam: 'close', g: 'give' }], ['euxenius', 'Go and see your old man. Be gentle. No. Be exact. It is kinder.', { cam: 'close', g: 'nod' }]])] },
   pri: { set: 'ring:roma', sky: 'night', crowd: 0, lamps: [[-.3, .02, .8, 1.8]], axis: [0, 1], cast: { me: { at: [-1.6, 1.0] }, priscus: { foe: ['roma', 2], at: [.5, .1] }, verus: { foe: ['roma', 3], at: [2.0, -.4], pose: 'cross' } }, music: 'priscus', noise: 0, wind: .1, lines: [

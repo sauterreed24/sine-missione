@@ -10,6 +10,7 @@ import { STANCES, POSES } from './moves.js';
 import { dress } from './gear.js';
 import { calm, strideOver } from './match.js';
 import { Ludus } from './ludus.js';
+import { Camp } from './camps.js';
 import { Civic } from './people.js';
 import { lookFor, kitFor } from './roster.js';
 import { CLASSES, TOUR } from './data.js';
@@ -21,7 +22,7 @@ export const PEOPLE = {
   naso: { n: 'Naso', civic: { toga: '#e9dfc8', trim: '#6e2136', look: { skin: '#cf9d7e', hair: 'caesar', hairCol: '#4c4138', mass: 1, muscle: .35, age: .72, height: .38, face: { cheek: .7, jawW: .5, noseW: .3, lips: .2 } } } },
   ursio: { n: 'Ursio', look: { skin: '#a9714c', hair: 'cropped', hairCol: '#8b857b', beard: 'full', muscle: .86, mass: .74, definition: .42, height: .6, age: .95, oil: .2, eyeCol: '#5b6a70', scars: scar(9), face: { browD: .7, noseHump: .6, jawW: .5 }, build: { sh: .02, ch: 1.06, wa: 1.08, ne: 1.16, ar: 1.05, fo: 1.08 } }, kit: { weapon: 'rudis', cloth: '#5a4632', linen: '#b7a889', trim: 'iron', body: 'none' }, len: .52, patch: 1 },
   vitalis: { n: 'Vitalis', look: { skin: '#c1906c', hair: 'curled', hairCol: '#2a1b12', beard: 'none', muscle: .22, mass: .12, definition: .3, height: .28, age: .16, oil: .1, eyeCol: '#4a3018', face: { eyeS: .6, noseL: .5, jawW: -.5, chinH: -.2 }, build: { sh: -.012, ch: .92, ar: .84, th: .9, ne: .92, fo: .92, ca: .94 } }, kit: { body: 'tunic', linen: '#a89a7c', cloth: '#8c7f63', trim: 'iron' }, len: .4 },
-  melitta: { n: 'Melitta', civic: { shawl: '#4b5a4a', tunic: '#bfae8c', trim: '#4b5a4a', len: .92, look: { sex: 'f', skin: '#b98058', hair: 'knot', hairCol: '#2b1c14', mass: .42, muscle: .3, age: .5, height: .34 } } },
+  melitta: { n: 'Melitta', civic: { shawl: '#4b5a4a', tunic: '#bfae8c', trim: '#4b5a4a', len: .92, look: { sex: 'f', skin: '#b98058', hair: 'bun', hairCol: '#2b1c14', mass: .42, muscle: .3, age: .5, height: .34 } } },
   guard: { n: 'Guard', civic: { guard: 1, tunic: '#6b2b22', trim: '#c8a24a', look: { skin: '#b17a55', hair: 'cropped', hairCol: '#2a1b12', muscle: .7, mass: .6, age: .4 } } },
   titus: { n: 'Titus', civic: { toga: '#5a1f49', trim: '#c79a3a', wreath: 1, look: { skin: '#cf9d7e', hair: 'curled', hairCol: '#5a3a20', mass: .82, muscle: .5, age: .5, height: .42, face: { jawW: .6, cheek: .4 } } } },
   mute: { n: '', civic: { tunic: '#7d6f56', trim: '#4a3a2a', look: { hair: 'cropped', hairCol: '#2a1b12', mass: .5, age: .5 } } },
@@ -78,7 +79,7 @@ class Actor {
 }
 // ---- places
 const NIGHT = { ...SKIES.night, az: 128, el: 40, I: 2.5, hemi: 1.25, exp: 1.5, torch: 0, fogD: .010 };
-SKIES.ludusN = NIGHT; SKIES.cell = { ...SKIES.night, az: 152, el: 38, I: 7.0, sun: '#a9c2ee', hemi: .34, exp: 1.42, torch: 0, fogD: .001, stars: 1, bloom: .9, shafts: 0 }; SKIES.dawn = { ...SKIES.gold, az: 100, el: 11, I: 4.0, exp: 1.32, sun: '#ffb27a', hor: '#f3bd98', sky: '#5d79a8', cloud: .55, fogD: .012, fog: '#c9ab9a', shafts: .8 };
+SKIES.ludusN = NIGHT; SKIES.cell = { ...SKIES.night, az: 152, el: 38, I: 7.0, sun: '#a9c2ee', hemi: .85, exp: 1.75, torch: 0, fogD: .001, stars: 1, bloom: .9, shafts: 0 }; SKIES.dawn = { ...SKIES.gold, az: 100, el: 11, I: 4.0, exp: 1.32, sun: '#ffb27a', hor: '#f3bd98', sky: '#5d79a8', cloud: .55, fogD: .012, fog: '#c9ab9a', shafts: .8 };
 const lampMesh = (sc, p, sz = 1) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.055, .035, .035, 14), new THREE.MeshStandardMaterial({ color: '#8a4e2c', roughness: .85 })); m.position.set(p[0], p[1], p[2]); m.castShadow = false; sc.add(m); const fl = flames([V(p[0] + .03, p[1] + .02, p[2])], .16 * sz); sc.add(fl); const L = new THREE.PointLight('#ff9a48', 3.2 * sz, 7, 1.7); L.position.set(p[0] + .03, p[1] + .16, p[2]); sc.add(L); return { fl, L, i: L.intensity }; };
 class Yard { // the school itself, by day, at first light or by night
   constructor(D, sky) { const c = D.ctx; this.L = new Ludus(c.look, c.kit, c.cls, c.statue, c.way, sky); this.scene = this.L.scene; this.light = this.L.light; this.L.fig.group.visible = false; this.lamps = []; this.b = [-9, 9, -7, 9]; if (sky !== 'ludus') { this.L.hush(true); if (sky === 'ludusN') for (const p of [[-3.4, 2.05, -2.6], [3.9, 2.05, -3.4]]) this.lamps.push(lampMesh(this.scene, p, 2.6)); } this.c = V(0, 0, 0); }
@@ -96,20 +97,20 @@ class Cell { // a room for two under the portico: one grate, one lamp, two shelv
     const m = new THREE.Mesh(st.geo(), stoneMat({ course: .42 })); m.castShadow = m.receiveShadow = true; sc.add(m); const iron = new THREE.MeshStandardMaterial({ color: '#2b2724', roughness: .6, metalness: .7 }), wood = new THREE.MeshStandardMaterial({ color: '#4a3524', roughness: .85 }), add = (g, mt, x, y, z) => { const e = new THREE.Mesh(g, mt); e.position.set(x, y, z); e.castShadow = e.receiveShadow = true; sc.add(e); return e; };
     for (let i = 0; i < 5; i++) add(new THREE.CylinderGeometry(.013, .013, y1 - y0, 6), iron, -wx + .14 + i * .14, (y0 + y1) / 2, -Z - .1); add(new THREE.BoxGeometry(.9, 2.0, .06), wood, 0, 1.0, Z + .02); for (const y of [.4, 1.55]) add(new THREE.BoxGeometry(.9, .07, .02), iron, 0, y, Z - .02);
     for (const s of [-1, 1]) { const b = add(new THREE.BoxGeometry(.66, .07, 2.3), new THREE.MeshStandardMaterial({ color: s < 0 ? '#6b5a3e' : '#5a4c3a', roughness: 1 }), s * (X - .36), .495, -.45); b.rotation.y = s * .015; } add(new THREE.LatheGeometry([[0, 0], [.07, .01], [.10, .12], [.07, .22], [.045, .26], [.06, .30]].map(p => new THREE.Vector2(...p)), 16), new THREE.MeshStandardMaterial({ color: '#8f5636', roughness: .9 }), .72, 0, 1.35);
-    this.lamps = [lampMesh(sc, [-X + .1, 1.18, 1.05], .82)]; this.fx = new FX(sc); this.fx.floor.dispose(); this.fx.floor = this.floor; this.light.follow(V()); captureEnv(sc, this.light, S, 1.2); sc.environmentIntensity = .8; this.b = [-1.62, 1.62, -1.72, 1.76]; this.c = V();
+    this.lamps = [lampMesh(sc, [-X + .1, 1.18, 1.05], 1.9)]; this.fx = new FX(sc); this.fx.floor.dispose(); this.fx.floor = this.floor; this.light.follow(V()); captureEnv(sc, this.light, S, 1.2); sc.environmentIntensity = .8; this.b = [-1.62, 1.62, -1.72, 1.76]; this.c = V();
   }
   update(dt, t) { this.fx.update(dt); this.light.sky.material.uniforms.time.value = t; for (const l of this.lamps) { l.fl.material.uniforms.time.value = t; l.L.intensity = l.i * (.84 + .16 * Math.sin(t * 12) * Math.sin(t * 7.7)); } }
   dispose() { this.fx.dispose(); this.scene.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) m.dispose(); }); this.light.rt.dispose(); this.light.sun.shadow.map?.dispose(); }
 }
 class Ring { // any arena of the tour, empty or full
-  constructor(D, id, o) { const c = TOUR.find(x => x.id === id); this.city = { ...c, sky: o.sky || c.sky, crowd: o.crowd ?? .02 }; this.fl = new Floor(c.a * 2 + 1); this.A = new Arena(this.city, this.fl); this.scene = this.A.scene; this.light = this.A.light; this.light.follow(V()); captureEnv(this.scene, this.light, this.A.S); this.fx = new FX(this.scene); this.fx.floor.dispose(); this.fx.floor = this.fl; this.b = [-c.a + 1.4, c.a - 1.4, -c.b + 1.4, c.b - 1.4]; this.c = V(); this.lamps = (o.lamps || []).map(p => lampMesh(this.scene, p, p[3] || 1.6)); }
-  update(dt, t) { this.fx.update(dt); this.A.update(dt, engine.camera); for (const l of this.lamps) { l.fl.material.uniforms.time.value = t; l.L.intensity = l.i * (.86 + .14 * Math.sin(t * 11) * Math.sin(t * 6.1)); } }
+  constructor(D, id, o) { this.D = D; const c = TOUR.find(x => x.id === id); this.city = { ...c, sky: o.sky || c.sky, crowd: o.crowd ?? .02 }; this.fl = new Floor(c.a * 2 + 1); this.A = new Arena(this.city, this.fl); this.scene = this.A.scene; this.light = this.A.light; this.light.follow(V()); captureEnv(this.scene, this.light, this.A.S); this.fx = new FX(this.scene); this.fx.floor.dispose(); this.fx.floor = this.fl; this.b = [-c.a + 1.4, c.a - 1.4, -c.b + 1.4, c.b - 1.4]; this.c = V(); this.lamps = (o.lamps || []).map(p => lampMesh(this.scene, p, p[3] || 1.6)); }
+  update(dt, t) { this.fx.update(dt); this.A.update(dt, this.D.cl); for (const l of this.lamps) { l.fl.material.uniforms.time.value = t; l.L.intensity = l.i * (.86 + .14 * Math.sin(t * 11) * Math.sin(t * 6.1)); } }
   dispose() { this.fx.dispose(); this.A.dispose(); }
 }
 // ---- the scene
 export class Drama { // sc {set, sky, cast:{id:{at,yaw,pose}}, lines:[[who,text,{cam,g,do,sfx}]], music}; ctx {me, name, root, onend, S}
   constructor(sc, ctx) {
-    this.sc = sc; this.ctx = ctx; this.t = 0; this.i = -1; this.cam = new THREE.PerspectiveCamera(34, 1, .06, 900); this.cp = V(); this.cl = V(); this.sh = { t: 0 }; const [k, id] = sc.set.split(':'); this.P = k === 'cell' ? new Cell() : k === 'ring' ? new Ring(this, id, sc) : new Yard(this, { yard: 'ludus', dawn: 'dawn', night: 'ludusN' }[k] || 'ludus'); this.scene = this.P.scene; this.light = this.P.light; this.A = {}; this.L = [];
+    this.sc = sc; this.ctx = ctx; this.t = 0; this.i = -1; this.cam = new THREE.PerspectiveCamera(34, 1, .06, 900); this.cp = V(); this.cl = V(); this.sh = { t: 0 }; const [k, id] = sc.set.split(':'); this.P = k === 'cell' ? new Cell() : k === 'ring' ? new Ring(this, id, sc) : k === 'camp' ? new Camp(this, id, sc) : new Yard(this, { yard: 'ludus', dawn: 'dawn', night: 'ludusN' }[k] || 'ludus'); this.scene = this.P.scene; this.light = this.P.light; this.A = {}; this.L = [];
     for (const [q, o] of Object.entries(sc.cast)) this.A[q] = this.make(q, o); this.lines = this.open(sc.lines); engine.setView(this.scene, this.cam); for (let i = 0; i < 30; i++) for (const a of Object.values(this.A)) a.update(1 / 30, this.other(a)); this.cutTo(this.sc.from || 'wide'); this.P.update(.016, 0);
   }
   make(id, o) {
