@@ -24,8 +24,16 @@ function weather(g, W, H, shape) { // old paint: faded, sun-cracked along the gr
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; let e = shape === 'round' ? W / 2 - Math.hypot(x - W / 2, y - H / 2) : Math.min(x, W - x, y, H - y); const a = S(x / 41, y / 41) * .6 + S(x / 13, y / 13) * .4, b = S(x / 3, y / 46) * .6 + S(x / 1.6, y / 19) * .4, c = S(x / 6, y / 6); const L = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; let k = .56 + .42 * a - .16 * (b > .62 ? 1 : 0) * (.5 + a); k *= .62 + .38 * Math.min(1, e / (W * .16)); const w = a * .5 + c * .35 + b * .15 + .22 * Math.max(0, 1 - e / (W * .07)); const wear = Math.max(0, Math.min(1, (w - .70) * 18)); for (let z = 0; z < 3; z++) { let v = (L + (d[i + z] - L) * .80) * k; v += ([118, 88, 58][z] * (.55 + .5 * b) - v) * wear; d[i + z] = v; } }
   g.putImageData(im, 0, 0);
 }
+// the practice shield: willow rods woven round uprights, "twice the weight of the real one" (Vegetius 1.11)
+function wicker(c, g, W, H, shape) {
+  g.fillStyle = '#3d2814'; g.fillRect(0, 0, W, H); const row = 8, col = 32, tone = ['#b48a50', '#a67c44', '#c09a60', '#97703c', '#ad8349'];
+  for (let y = 0, j = 0; y < H; y += row, j++) for (let x = -col, i = 0; x < W + col; x += col, i++) { const over = (i + j) % 2, k = Math.random(); g.globalAlpha = over ? 1 : .5; g.fillStyle = tone[k * tone.length | 0]; g.beginPath(); g.ellipse(x + col / 2, y + row / 2, over ? col * .62 : col * .46, row * .47, (Math.random() - .5) * .05, 0, TAU); g.fill(); if (over) { g.globalAlpha = .45; g.fillStyle = '#ecd09a'; g.fillRect(x + 3, y + 1.6, col - 6, 1.5); g.globalAlpha = .4; g.fillStyle = '#22130a'; g.fillRect(x + 2, y + row - 2, col - 4, 1.5); } }
+  g.globalAlpha = .28; g.fillStyle = '#2a190b'; for (let x = 0; x < W; x += col) g.fillRect(x - 2, 0, 4, H); g.globalAlpha = .2; for (let i = 0; i < 60; i++) { g.fillStyle = Math.random() < .5 ? '#241408' : '#e2c48c'; g.fillRect(Math.random() * W, Math.random() * H, 6 + Math.random() * 40, 2 + Math.random() * 5); } g.globalAlpha = 1; weather(g, W, H, shape);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
 export function shieldTexture(o, shape) { // o {c1,c2,c3,emblem,field}
   const W = 384, H = shape === 'tall' ? 576 : 384, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  if (o.wicker) return wicker(c, g, W, H, shape);
   g.fillStyle = o.c1; g.fillRect(0, 0, W, H); FIELDS[o.field || 'plain'].d(g, W, H, o.c2); const s = W / 270; g.save(); g.translate(W / 2, H / 2); g.scale(s, s * (shape === 'tall' ? 1.12 : 1)); g.fillStyle = o.c3; const E = EMBLEMS[o.emblem] || EMBLEMS.none;
   if (shape === 'tall' && !['fulmen', 'aquila', 'sol', 'none'].includes(o.emblem)) for (const q of [-1, 1]) { g.save(); g.translate(0, q * 100); g.scale(.72, .66); g.fillStyle = o.c3; E.d(g, o.c3, o.c1); g.restore(); } else { if (shape === 'tall') g.scale(1.12, 1.45); E.d(g, o.c3, o.c1); } g.restore();
   g.strokeStyle = o.c2; g.lineWidth = 9; if (shape === 'round') { g.beginPath(); g.arc(W / 2, H / 2, W * .43, 0, TAU); g.stroke(); } else { g.strokeRect(20, 20, W - 40, H - 40); g.lineWidth = 3; g.strokeRect(32, 32, W - 64, H - 64); }

@@ -3,7 +3,7 @@ import { FLOW } from './data.js';
 import { V, clamp, lerp } from './util.js';
 import { key } from './hud.js';
 export const LESSONS = [
-  { id: 'move', t: 'Move', d: L => `Walk around him with ${L.kind === 'key' ? ['W', 'A', 'S', 'D'].map(key).join('') : key(L.move)}. You always face your opponent.`, n: 3, mode: 'idle', tick: (c, dt) => (c.p.vel.length() > .8 ? dt * 1.6 : 0) },
+  { id: 'move', t: 'Move', d: L => `Walk around him with ${L.kind === 'key' ? `<span class="nb">${['W', 'A', 'S', 'D'].map(key).join('')}</span>` : key(L.move)}. You always face your opponent.`, n: 3, mode: 'idle', tick: (c, dt) => (c.p.vel.length() > .8 ? dt * 1.6 : 0) },
   { id: 'light', t: 'Quick attack', d: L => `Tap ${key(L.light)} to strike. Hold it to keep a combo going.`, n: 5, mode: 'idle', ev: 'hit', ok: a => !a[0].player },
   { id: 'heavy', t: 'Heavy attack', d: L => `He is hiding behind his shield. ${key(L.heavy)} is slower but wears a guard down fast.`, n: 2, mode: 'guard', ev: ['block', 'broken', 'hit'], ok: a => !a[0].player && (a[1]?.heavy || a[1]?.player) },
   { id: 'aim', t: 'Aimed heavy attacks', d: L => `Add a direction to ${key(L.heavy)}. Toward him from a distance <b>leaps in</b>, away <b>steps back and stabs</b>, sideways <b>sweeps</b>. Try two.`, n: 2, mode: 'idle', ev: 'attack', ok: (a, p) => a[0].player && !!a[1].dir },
