@@ -1,5 +1,6 @@
 // Numbers behind the fighters, worked out once and always explained in the same plain words.
 import { CLASSES, ORIGINS, TOUR, FORGE, SKILLS } from './data.js';
+import { open } from './tree.js';
 import { S, opt, statOf, DIFFS } from './save.js';
 import { BASE } from './fighter.js';
 import { foeSpec } from './roster.js';
@@ -15,7 +16,7 @@ export function compare(foe, city) { const a = mine(), b = foeStats(foe, city), 
 export const GAIN = { vir: ['Quick hit damage', 'dmg', ''], fir: ['Health', 'hp', ''], cel: ['Speed', 'spd', '%'], spi: ['Stamina', 'st', ''], ars: ['Critical hit chance', 'crit', '%'] };
 export const statGain = k => { const o = statOf(), n = { ...o, [k]: o[k] + 1 }, [l, f, u] = GAIN[k]; return { l, now: mine(S, o)[f] + u, next: mine(S, n)[f] + u }; };
 export const FORGED = { weapon: t => [`+${Math.round(t * 9)}% damage`, `+${Math.round((t + 1) * 9)}% damage`], helm: t => [`Head hits cut by ${Math.round(34 + t * 4)}%`, `cut by ${Math.round(34 + (t + 1) * 4)}%`], armour: t => [`Body armour cuts ${Math.round(26 + t * 4.5)}% of damage`, `cuts ${Math.round(26 + (t + 1) * 4.5)}%`], shield: t => [`+${t * 25}% shield strength`, `+${(t + 1) * 25}% shield strength`] };
-export function unspent() { const c = CLASSES[S.cls], a = []; for (const k in FORGE) { const f = FORGE[k], cost = f.cost[S.tier[k]]; if (cost && S.coin >= cost && !(k === 'shield' && !c.shield) && !(k === 'helm' && c.helm === 'none')) a.push({ k, t: 'forge', cost }); } for (const k in SKILLS) { const s = SKILLS[k], id = s.cls ? k + S.cls : k; if (!S.skills.includes(id) && S.coin >= s.cost) a.push({ k, t: 'learn', cost: s.cost }); } return a; }
+export function unspent() { const c = CLASSES[S.cls], a = []; for (const k in FORGE) { const f = FORGE[k], cost = f.cost[S.tier[k]]; if (cost && S.coin >= cost && !(k === 'shield' && !c.shield) && !(k === 'helm' && c.helm === 'none')) a.push({ k, t: 'forge', cost }); } for (const k in SKILLS) { const s = SKILLS[k], id = s.cls ? k + S.cls : k; if (!S.skills.includes(id) && S.coin >= s.cost) a.push({ k, t: 'learn', cost: s.cost }); } for (const k of open()) a.push({ k, t: 'fork', cost: 0 }); return a; }
 export const nextBout = () => { // here first, then the first open city that still has somebody to beat
   const left = i => (S.beat[TOUR[i].id] || 0) < TOUR[i].foes.length, at = i => ({ i, k: S.beat[TOUR[i].id] || 0, foe: TOUR[i].foes[S.beat[TOUR[i].id] || 0], city: TOUR[i] }); if (left(S.at)) return at(S.at);
   for (let i = 0; i <= Math.min(TOUR.length - 1, S.open); i++) if (left(i)) return { ...at(i), travel: true }; return null;
