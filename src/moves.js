@@ -171,6 +171,7 @@ export const TAUNTS = [
   { dur: 1.4, k: [[.35, { hYaw: -.7, cYaw: -.1, r: [.28, .02, .92], rd: [-.05, .1, 1], rk: [0, -.8, 0], two: 0, nPitch: -.12, snarl: .8 }], [.95, { hYaw: -.7, cYaw: -.1, r: [.28, .02, .92], rd: [-.05, .12, 1], rk: [0, -.8, 0], two: 0, nPitch: -.14, shout: .6 }]] },
 ];
 export const POSES = {
+  judge: { hYaw: -.35, hy: -.03, cYaw: .16, cPitch: .06, nPitch: .20, look: 0, lf: [.17, .20, .18], rf: [.18, -.20, .62], two: 0, r: [.10, -.34, .84], rd: [-.06, -.16, 1], rk: [.1, 0, 1], snarl: .3 },
   bare: { hYaw: 0, hy: -.52, hz: -.05, hPitch: .16, cPitch: .52, nPitch: .62, look: 0, lf: [.14, .30, .1], rf: [.13, -.42, .1], toeR: 1.15, two: 0, r: [.10, -.86, .34], rd: [.2, -.3, .9], l: [.10, -.86, .34], ld: [-.2, -.3, .9], rcurl: .3, lcurl: .3, snarl: .5 },
   throat: { hYaw: -.05, hy: -.50, hz: -.04, hPitch: .02, cPitch: .10, nPitch: -.12, look: 0, lf: [.14, .30, .1], rf: [.13, -.42, .1], toeR: 1.15, two: 0, r: [-.20, .10, .30], rd: [-.55, .75, .10], rk: [-.3, .2, -.8], l: [-.16, .04, .33], ld: [-.6, .7, .1], lk: [-.3, .2, -.8], rcurl: .55, lcurl: .55, rel: .15, lel: .15, shout: .8, snarl: .6 },
   gripped: { hYaw: 0, hy: -.52, hz: -.06, hPitch: .04, cPitch: .30, nPitch: .30, look: 0, lf: [.14, .30, .1], rf: [.13, -.42, .1], toeR: 1.15, two: 0, r: [-.12, -.42, .42], rd: [-.7, .5, .2], l: [-.12, -.46, .42], ld: [-.7, .5, .2], rcurl: .6, lcurl: .6, shout: .9, snarl: .7 },
