@@ -4,15 +4,15 @@ import { TOUR, CLASSES, STATS } from './data.js';
 import { LEG, legend, legFoe } from './legends.js';
 import { opt, S, statOf } from './save.js';
 import { BIO, FAM } from './bios.js';
-import { FORK, NEED } from './tree.js';
+import { FORK, NEED, GFORK, GNEED } from './tree.js';
 import { foeSpec } from './roster.js';
 const M = (...a) => a;
 // lv: strength of the first round and of the last. need: the city the campaign must have reached, if the cup before it has not been won
 export const CUPS = [
   { id: 'novice', n: 'The Novices\' Cup', city: 'capua', size: 8, lv: [1, 2.6], d: 'Eight men, three fights. Most of them are as new to it as you are.', hard: 1, need: 0, top: ['Oceanus', 'Celadus'], mid: ['Atticus', 'L. Raecius Felix'], low: ['Sabinus', 'Philoktetes', 'Crescens', 'Hilarus', 'Pardus'], win: { pts: 1, coin: 300 } },
   { id: 'rivers', n: 'The Cup of the Rivers', city: 'lugdunum', size: 8, lv: [3, 5], d: 'Eight men from the Alps to the Thames. No novices, and two champions in the draw.', hard: 2, need: 3, top: ['Epona\'s Son', 'Invictus', 'Mordax'], mid: ['Glaucus', 'Danaus', 'Lupus'], low: ['Pardus', 'Aiax', 'Vercatus', 'Tigris', 'Cunobarrus', 'Verica'], win: { pts: 1, coin: 700 } },
-  { id: 'governor', n: 'The Governor\'s Cup', city: 'emerita', size: 16, lv: [4.4, 6.5], d: 'Sixteen men, four fights, four champions. They come from both sides of the sea.', hard: 3, need: 5, top: ['Ferox', 'Mavortius', 'Mordax', 'Ptolemaeus', 'Invictus'], mid: ['Mansuetus', 'Masinissa', 'Lupus', 'Urbicus'], low: ['Cassius', 'Baeticus', 'Barcas', 'Garamas', 'Verica', 'Serapion', 'Ammonius', 'Tigris', 'Cunobarrus'], win: { pts: 2, coin: 1400 } },
-  { id: 'emperor', n: 'The Emperor\'s Cup', city: 'roma', size: 16, lv: [5.6, 8.6], d: 'Sixteen men, and among them the most famous who ever lived. Some of them had been dead for a century. It is that kind of cup.', hard: 4, need: 9, top: ['l:spartacus', 'l:flamma', 'l:commodus', 'l:crixus', 'l:bato', 'l:pacideianus', 'l:hermes', 'l:asteropaeus', 'l:carpophorus'], mid: ['Triumphus', 'Euxenius', 'Priscus', 'Dexiphanes', 'Verus', 'l:spiculus', 'l:petraites'], low: ['Carpus', 'Nikostratos', 'Palumbus', 'Urbicus', 'Masinissa', 'Garamas', 'Serapion', 'l:attilius', 'l:columbus', 'l:ostorius'], win: { pts: 3, coin: 3000 } },
+  { id: 'governor', n: 'The Governor\'s Cup', city: 'emerita', size: 16, lv: [4.2, 5.5], d: 'Sixteen men, four fights, four champions. They come from both sides of the sea.', hard: 3, need: 5, top: ['Ferox', 'Mavortius', 'Mordax', 'Ptolemaeus', 'Invictus'], mid: ['Mansuetus', 'Masinissa', 'Lupus', 'Urbicus'], low: ['Cassius', 'Baeticus', 'Barcas', 'Garamas', 'Verica', 'Serapion', 'Ammonius', 'Tigris', 'Cunobarrus'], win: { pts: 2, coin: 1400 } },
+  { id: 'emperor', n: 'The Emperor\'s Cup', city: 'roma', size: 16, lv: [5.3, 7.1], d: 'Sixteen men, and among them the most famous who ever lived. Some of them had been dead for a century. It is that kind of cup.', hard: 4, need: 9, top: ['l:spartacus', 'l:flamma', 'l:commodus', 'l:crixus', 'l:bato', 'l:pacideianus', 'l:hermes', 'l:asteropaeus', 'l:carpophorus'], mid: ['Triumphus', 'Euxenius', 'Priscus', 'Dexiphanes', 'Verus', 'l:spiculus', 'l:petraites'], low: ['Carpus', 'Nikostratos', 'Palumbus', 'Urbicus', 'Masinissa', 'Garamas', 'Serapion', 'l:attilius', 'l:columbus', 'l:ostorius'], win: { pts: 3, coin: 3000 } },
   { id: 'open', n: 'The Open Draw', city: '', size: 16, lv: [2, 6], d: 'Any sixteen men in the empire, out of a jar. Never the same twice. It gets harder each time you win it.', hard: 0, need: 0, win: { pts: 0, coin: 500 } },
 ];
 export const cup = id => CUPS.find(c => c.id === id);
@@ -72,8 +72,10 @@ export const HELP = [['heal', 'See the healer', 'You start the next fight with a
 export const level = (c, rd = round(c)) => c.lv[0] + (c.lv[1] - c.lv[0]) * rd / (rounds(c) - 1);
 export const place = c => TOUR.find(t => t.id === c.city) || TOUR[0];
 export function entry(c, id, rd = round(c)) { const f = man(id), last = rd === rounds(c) - 1, semi = rd === rounds(c) - 2; return { ...f, boss: last ? 1 : 0, mini: semi ? 1 : 0, final: false }; }
-export function strength(c, id, rd) { const lv = level(c, rd), fs = foeSpec(entry(c, id, rd), { ...place(c), lvl: lv }, opt.diff); fs.fighter.tp = tpOf(id); fs.fighter.hpMul *= .9; fs.skill = clamp(fs.skill + (rd ?? round(c)) * .01, 0, .95); return fs; }
+export function strength(c, id, rd = round(c)) { const lv = level(c, rd), fs = foeSpec(entry(c, id, rd), { ...place(c), lvl: lv }, opt.diff); fs.fighter.tp = tpOf(id); const [H, D] = [c.id === 'novice' ? [.72, .8] : [.57, .61], [.74, .8]][rounds(c) - 1 - rd] || [.9, 1]; fs.fighter.hpMul *= H; fs.fighter.dmgMul *= D; /* tired men: they have all fought today */ fs.skill = clamp(fs.skill + rd * .01, 0, .95); return fs; }
 // nobody goes in too weak for the cup: the hosts train and arm him up to the level of the others. If he is better than that already, good for him
-export function mine(c, s) { const lv = level(c), st = statOf(s), t = { ...s.tier }, n = Math.round(1 + lv * 1.02), m = Math.min(4, Math.round(lv * .42)); let up = 0; for (const k in STATS) if ((st[k] || 0) < n) { st[k] = n; up++; } for (const k in t) if (t[k] < m) { t[k] = m; up++; } return { stat: st, tier: t, up, n, m }; }
+// no man goes in with nothing: any gift your level gives you and you have not chosen yet, you have for the day
+const LOAN = { vir: [0, 1, 1, 0], fir: [1, 1, 0, 0], cel: [0, 0, 0, 0], spi: [1, 1, 0, 1], ars: [0, 0, 0, 0] };
+export function mine(c, s) { const lv = level(c), st = statOf(s), t = { ...s.tier }, n = Math.round(1 + lv * 1.02), m = Math.min(4, Math.round(lv * .42)); let up = 0; for (const k in STATS) if ((st[k] || 0) < n) { st[k] = n; up++; } for (const k in t) if (t[k] < m) { t[k] = m; up++; } const tree = { ...s.tree }; for (const k in FORK) NEED.forEach((q, i) => { if (st[k] >= q) tree[k + q] ??= LOAN[k][i]; }); for (const k in GFORK) if (t[k] >= GNEED) tree[k] ??= 0; return { stat: st, tier: t, up, n, m, man: { ...s, stat: st, tier: t, tree } }; }
 export const helpFx = c => c.help === 'edge' ? { dmg: .12 } : c.help === 'watch' ? { tp: { parry: .04, counter: .2 } } : {};
 export const spec = c => ({ mode: 'cup', cup: c, city: { ...place(c), lvl: level(c) }, foe: entry(c, foeId(c)), id: foeId(c), cls: c.cls, k: round(c), hp: c.help === 'heal' ? 1 : c.hp });
