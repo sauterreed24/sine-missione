@@ -5,6 +5,7 @@ import { S, opt } from './save.js';
 import { foeSpec } from './roster.js';
 import { SPECIES } from './beast.js';
 import { masteryOf } from './fighter.js';
+import { treeFx } from './tree.js';
 import { LEG, legFoe, legend, PRISCUS, WAYS, cutsFor } from './legends.js';
 // ---- the legends: one ladder beside the tour. They come as your name travels
 export const legWon = id => !!S.leg[id], legCount = () => LEG.filter(l => S.leg[l.id]).length, legOpen = l => S.open >= l.need && (!l.after || legCount() >= l.after);
@@ -70,7 +71,7 @@ export const SCHOOL = {
 };
 export const canBuild = () => S.open >= 3 || Object.keys(S.school || {}).length > 0;
 // everything a career adds on top of training and gear: mastery, trophies, the school, prizes and what happened this week
-export const boonOf = (s = S, cls = s.cls, week = true) => { const b = week && s.buff || {}, m = mastery(cls, s).pc / 100, z = prizeFx(s); return { hp: m + perk('hp') + (b.hp || 0), dmg: m + perk('dmg') + (b.dmg || 0) + (z.dmg || 0), spd: perk('spd'), favk: perk('fav') + (z.fav || 0), st: b.st || 0, fav: b.fav || 0, pz: z }; };
+export const boonOf = (s = S, cls = s.cls, week = true) => { const b = week && s.buff || {}, m = mastery(cls, s).pc / 100, z = prizeFx(s); return { hp: m + perk('hp') + (b.hp || 0), dmg: m + perk('dmg') + (b.dmg || 0) + (z.dmg || 0), spd: perk('spd'), favk: perk('fav') + (z.fav || 0), st: b.st || 0, fav: b.fav || 0, pz: z, tp: treeFx(s, cls) }; };
 export const PERK = { hp: 'health', dmg: 'damage', spd: 'speed', fav: 'crowd bar speed' };
 // ---- side bets on the next title fight
 const BETS = { quick: ['Win within 40 seconds', (r, M) => r.time <= 40], half: ['Win with three quarters of your health left', (r, M) => M.p.hp >= M.p.maxHp * .75], parry: ['Parry 3 blows', (r, M) => M.p.stats.parry >= 3], crowd: ['Give the crowd what it shouts for', (r, M) => M.demWon >= 1], combo: ['Land 4 hits in a row', (r, M) => M.p.stats.best >= 4], wall: ['Drive him into the wall', (r, M) => M.walls > 0], dodge: ['Dodge 3 blows at the last moment', (r, M) => M.p.stats.evade >= 3] };
