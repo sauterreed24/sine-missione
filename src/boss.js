@@ -78,7 +78,7 @@ export class Trick {
   // the next thing on his list; a man without a shield comes over the top instead
   pick() { const m = this.me, B = this.late; if (this.hot && B) { if (B.hurl && !this.hurled && m.gear.shield && m.hp < m.maxHp * .38) return ['hurl']; let s = B.b[this.i % B.b.length]; if (s[0] === 'lion' && !this.lionIn()) s = B.b[++this.i % B.b.length]; return this.bare(s); } return this.bare([this.L[this.i % this.L.length]]); }
   bare(s) { if (this.me.gear.shield) return s; const o = []; for (const k of s) { const q = k === 'rush' || k === 'iron' ? 'leaps' : k; if (!o.includes(q)) o.push(q); } return o; }
-  begin(k, f, w) { const m = this.me; if (k === 'hurl') this.hurled = 1; this.hid = this.lap = this.lull = 0; this.on = k; this.done = false; m.baited = 0; this.t = 0; this.n = 0; this.ok = 0; this.st = 0; this.wait = 0; m.blockHeld = false; m.st = Math.max(m.st, 60); w.ev('trick', m, TRICKS[k], this.run); audio.sfx('drum', .8); w.sfx('roar', m.pos, .7, m); return true; }
+  begin(k, f, w) { const m = this.me; this.wound = 0; if (k === 'hurl') this.hurled = 1; this.hid = this.lap = this.lull = 0; this.on = k; this.done = false; m.baited = 0; this.t = 0; this.n = 0; this.ok = 0; this.st = 0; this.wait = 0; m.blockHeld = false; m.st = Math.max(m.st, 60); w.ev('trick', m, TRICKS[k], this.run); audio.sfx('drum', .8); w.sfx('roar', m.pos, .7, m); return true; }
   // called while he is thinking; true while the trick is in charge of him
   drive(dt) {
     const m = this.me, f = m.foe, w = m.w; if (!f || !w.live || w.lock || w.hold) return !!this.on && !['iron'].includes(this.on); this.t += dt; if (this.cryT > 0 && (this.cryT -= dt) <= 0) { m.dmg /= 1.18; m.spd /= 1.06; }
