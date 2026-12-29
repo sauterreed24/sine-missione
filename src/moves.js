@@ -44,7 +44,7 @@ export const WALKS = {
 // what he does when he has won: [what he holds, what comes just before it]
 const wide = { hYaw: 0, hy: -.03, cPitch: -.18, nPitch: -.24, look: 0, lf: [.18, .08, .3], rf: [.18, -.06, .35], two: 0, r: [.94, .12, .20], rd: [.6, .7, .3], l: [.94, .12, .20], ld: [-.6, .7, .3], snarl: .8, shout: .9 };
 export const CHEERS = {
-  both: () => [wide], chest: () => [POSES.chest], arms: () => [POSES.armsCrossed], bow: () => [{ ...POSES.bowed, r: [.62, -.60, .15], rd: [.5, .2, .8], l: [-.02, -.45, .42] }], sky: () => [{ ...POSES.hold1, cPitch: -.22, nPitch: -.34, r: [.08, .99, .10], rd: [0, 1, 0], l: [.30, -.86, .12], shout: .4 }],
+  both: () => [wide], chest: () => [POSES.chest], arms: () => [POSES.armsCrossed], bow: () => [{ ...POSES.bowed, cPitch: .72, nPitch: .30, hy: -.06, hz: -.05, r: [.62, -.60, .15], rd: [.5, .2, .8], l: [-.02, -.45, .42] }], sky: () => [{ ...POSES.hold1, cPitch: -.22, nPitch: -.34, r: [.08, .99, .10], rd: [0, 1, 0], l: [.30, -.86, .12], shout: .4 }],
   chains: () => [{ ...wide, hy: -.05, cPitch: -.26, r: [.80, .46, .10], rd: [.4, .9, .1], l: [.80, .46, .10], ld: [-.4, .9, .1], shout: 1, snarl: 1 }, { hYaw: 0, hy: -.12, cPitch: .34, nPitch: .2, look: 0, lf: [.18, .08, .3], rf: [.18, -.06, .35], two: 0, r: [.04, -.34, .50], rd: [-.5, .8, .2], l: [.04, -.34, .50], ld: [.5, .8, .2], snarl: 1 }],
 };
 // what he does with his hands when nobody is swinging: [pose, seconds, beats of the wrist]

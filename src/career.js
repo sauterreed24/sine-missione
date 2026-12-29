@@ -5,13 +5,24 @@ import { S, opt } from './save.js';
 import { foeSpec } from './roster.js';
 import { SPECIES } from './beast.js';
 import { masteryOf } from './fighter.js';
+import { LEG, legFoe, legend, PRISCUS, WAYS, cutsFor } from './legends.js';
+// ---- the legends: one ladder beside the tour. They come as your name travels
+export const legWon = id => !!S.leg[id], legCount = () => LEG.filter(l => S.leg[l.id]).length, legOpen = l => S.open >= l.need && (!l.after || legCount() >= l.after);
+export const legCity = (l, lvl) => { const c = TOUR.find(t => t.id === l.city), k = lvl || Math.min(10, 1 + l.need); return { ...c, sky: l.sky || c.sky, lvl: k, purse: TOUR[Math.min(TOUR.length - 1, l.need)].purse }; };
+export const legShow = l => l.pair && { name: l.show, kind: 'team', pair: 1, theme: l.boss.theme, foes: [legFoe(l), legFoe(PRISCUS)], tip: 'Pick one and stay on him. When he falls, the other loses his mind.' };
+export const legNext = () => LEG.find(l => legOpen(l) && !legWon(l.id));
+// what is his own by now, and what he has chosen, made safe
+export const wayOwn = (k, v, s = S) => { const w = WAYS[k].find(x => x[0] === v); return !!w && (!w[3] || !!s.leg?.[w[3]]); };
+export const mixed = (s = S) => !!s.leg?.flamma;
+export const comboOf = (cls, s = S) => { const L = CLASSES[cls].lights, P = cutsFor(cls, mixed(s)), c = s.way?.co?.[cls]; return Array.isArray(c) && c.length === L.length && c.every(x => P.includes(x)) ? c : L; };
+export const wayOf = (cls, s = S) => { const w = s.way || {}, o = {}; for (const k of ['st', 'wk', 'ch']) o[k] = w[k] && wayOwn(k, w[k], s) ? w[k] : ''; const c = comboOf(cls, s); if (c !== CLASSES[cls].lights) o.co = c; return o; };
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const r5 = x => Math.round(x / 5) * 5;
 // ---- special shows, one to a city, open after two wins there
 export const SHOWS = {
   capua: { name: 'Two against two', kind: 'team', foes: [['Murranus', 'thraex'], ['Astacius', 'murmillo']], tip: 'Your partner keeps one man busy. Beat yours, then help him.', text: 'The school puts on a team bout. You and a partner against a pair from Puteoli.', hist: 'Mosaics and programmes mostly show single pairs, but group bouts, gregatim, are well attested.', trophy: ['Team colours', 'hp', .04] },
   pompeii: { name: 'The leopard hunt', kind: 'hunt', beasts: ['leopard'], tip: SPECIES.leopard.tip, text: 'The morning show is a hunt. The regular huntsman broke his arm, and the crowd would like to see you try.', hist: 'Hunts filled the morning, before the gladiators. Trained venatores normally did this work, so a gladiator taking the job is the game\'s invention.', trophy: ['Leopard tooth', 'spd', .03] },
-  verona: { name: 'Two at once', kind: 'duo', foes: [['Columbus', 'provocator'], ['Habilis', 'thraex']], tip: 'Keep both in front of you. Hold A or D with a heavy attack to sweep them both.', text: 'Two men have been insulting you all week. Domitian thinks it would be funny to let them do it together.', hist: 'Uneven bouts were unusual enough to be announced. A net-fighter on a raised platform sometimes faced two men at once.', trophy: ['Rose marble charm', 'dmg', .03] },
+  verona: { name: 'Two at once', kind: 'duo', foes: [['Cycnus', 'provocator'], ['Habilis', 'thraex']], tip: 'Keep both in front of you. Hold A or D with a heavy attack to sweep them both.', text: 'Two men have been insulting you all week. Domitian thinks it would be funny to let them do it together.', hist: 'Uneven bouts were unusual enough to be announced. A net-fighter on a raised platform sometimes faced two men at once.', trophy: ['Rose marble charm', 'dmg', .03] },
   lugdunum: { name: 'The bear hunt', kind: 'hunt', beasts: ['bear'], tip: SPECIES.bear.tip, text: 'Something large has been roaring under the stands since Tuesday.', hist: 'Bears came from Gaul, Germany, Caledonia and North Africa. Symmachus later complained in letters about how hard they were to buy.', trophy: ['Bear claw', 'dmg', .04] },
   londinium: { name: 'Three in a row', kind: 'waves', foes: [['Senecianus', 'provocator'], ['Tammonius', 'scissor'], ['Lucco', 'hoplomachus']], tip: 'You get a little health back between men. Save your finisher for the last.', text: 'Win, and the next man walks out before you have your breath back.', hist: 'A fresh man sent in against the winner was called suppositicius, or tertiarius. Caracalla is said to have made one fighter face three in a day.', trophy: ['River pearl', 'hp', .04] },
   emerita: { name: 'Veterans\' battle', kind: 'team', foes: [['Reburrus', 'secutor'], ['Tritonius', 'retiarius']], tip: 'Watch for the net while you fight the other man.', text: 'Old legionaries in the front rows want to see men fight in a line, the way they did.', hist: 'Augustus founded the town for veterans of the Fifth and Tenth legions.', trophy: ['Soldier\'s buckle', 'hp', .04] },
@@ -26,7 +37,7 @@ export const friend = () => { const l = Object.values(S.riv).filter(r => r.sp > 
 const HALF = { team: [1.05, .95], duo: [.90, .90], waves: [.78, .95], mob: [.64, .80] };
 export function cast(show, city, diff, lvl) { // fighters for a special show
   const c = { ...city, lvl: lvl || city.lvl }, sk = clamp([.05, .2, .38, .55][diff] + c.lvl * .05, .05, .95); const L = 1 + (c.lvl - 1) * .19, D = 1 + (c.lvl - 1) * .105, EASE = { bear: [.66, .72] }; /* a bear alone is worth more than its numbers */ if (show.kind === 'hunt') { const n = show.beasts.length, w = show.waves ? .62 : show.scale || (n > 1 ? .6 : 1); return { foes: show.beasts.map(b => ({ beast: b, name: SPECIES[b].name, skill: sk, hpMul: [1.3, 1.9, 2.2, 2.5][diff] * L * w * (EASE[b]?.[0] || 1), dmgMul: [.62, .92, 1.15, 1.35][diff] * D * (w < 1 ? .85 : 1) * (EASE[b]?.[1] || 1) })), allies: [], waves: !!show.waves }; }
-  const [h, d] = HALF[show.kind], mk = ([n, k], i) => { const f = foeSpec({ name: n, cls: k, w: 6 + c.lvl * 2, l: 3 }, c, diff); const n3 = show.kind === 'mob' && show.foes.length > 2 ? .62 : show.kind === 'waves' ? .92 : 1; f.fighter.hpMul *= h * n3; f.fighter.dmgMul *= d * n3; return { ...f.fighter, skill: f.skill }; }; const allies = []; if (show.kind === 'team') { const fr = friend(), f = foeSpec({ name: fr?.n || 'Felix', cls: fr?.c || 'provocator', w: 8, l: 3 }, c, 1); allies.push({ ...f.fighter, skill: clamp(f.skill + .1), dmgMul: f.fighter.dmgMul * .9 }); } return { foes: show.foes.map(mk), allies, waves: show.kind === 'waves' };
+  const [h, d] = HALF[show.kind], mk = (x, i) => { const f = foeSpec(Array.isArray(x) ? { name: x[0], cls: x[1], w: 6 + c.lvl * 2, l: 3 } : x, c, diff); if (show.pair) { f.fighter.hpMul *= .72; f.fighter.dmgMul *= .78; } const n3 = show.kind === 'mob' && show.foes.length > 2 ? .62 : show.kind === 'waves' ? .92 : 1; f.fighter.hpMul *= h * n3; f.fighter.dmgMul *= d * n3; return { ...f.fighter, skill: f.skill }; }; const allies = []; if (show.kind === 'team') { const fr = friend(), f = foeSpec({ name: fr?.n || 'Felix', cls: fr?.c || 'provocator', w: 8, l: 3 }, c, 1); allies.push({ ...f.fighter, skill: clamp(f.skill + .1), dmgMul: f.fighter.dmgMul * .9 }); } return { foes: show.foes.map(mk), allies, waves: show.kind === 'waves' };
 }
 // what each city's champion leaves behind: wear one weapon, one piece of armour and one charm at a time
 export const PRIZES = {
@@ -43,7 +54,7 @@ export const PRIZES = {
 };
 export const SLOTS = { weapon: 'Weapon', armour: 'Armour', charm: 'Charm' };
 export const prizeWon = id => { const c = TOUR.find(t => t.id === id); return !!c && (S.beat[id] || 0) >= c.foes.length; };
-export const learnWon = id => id === 'roma' ? (S.beat.roma || 0) >= 3 : prizeWon(id); // Priscus teaches his before Verus walks in
+export const learnWon = id => LEARN[id]?.leg ? legWon(id) : id === 'roma' ? (S.beat.roma || 0) >= 3 : prizeWon(id); // Priscus teaches his before Verus walks in
 export const learnt = (s = S) => LEARN[s.move] && learnWon(s.move) ? LEARN[s.move].k : ''; // the champion's move you carry
 export const traitOwn = k => (S.deeds?.[TRAITS[k]?.deed] || 0) >= TRAITS[k]?.need; export const traitOn = (s = S) => TRAITS[s.trait] && traitOwn(s.trait) ? s.trait : '';
 export const prizeFx = (s = S) => { const o = {}; for (const k in SLOTS) { const p = PRIZES[s.prize?.[k]]; if (p && p.slot === k) Object.assign(o, p.fx); } return o; };

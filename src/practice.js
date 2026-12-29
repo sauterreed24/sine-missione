@@ -4,6 +4,7 @@ import { CLASSES, TOUR } from './data.js';
 import { Brain } from './ai.js';
 import { foeSpec, BODIES } from './roster.js';
 import { opt, save } from './save.js';
+import { LEG, PRISCUS, legFoe } from './legends.js';
 import { R, btn } from './ui.js';
 import { setBlood } from './gear.js';
 // how he fights: the first three do one thing only, so that one thing can be practised
@@ -20,22 +21,23 @@ const DEF = { cls: 'murmillo', foe: 'thraex', who: '', lvl: 3, city: 0, hp: 0, f
 const COLS = [['', 'His own'], ['#8e1f16', 'Red'], ['#28527a', 'Blue'], ['#2f5a3c', 'Green'], ['#d39b2c', 'Gold'], ['#efe4cc', 'White'], ['#5a2f5c', 'Purple'], ['#1c1a19', 'Black']];
 const BUILDS = { lean: { muscle: .74, mass: .12, definition: 1, height: .55, build: BODIES.wiry }, athlete: { muscle: .86, mass: .40, definition: .9, height: .65, build: BODIES.athlete }, tall: { muscle: .82, mass: .36, definition: .85, height: 1, build: BODIES.long }, heavy: { muscle: 1, mass: 1, definition: .5, height: .85, build: BODIES.bull } }, BL = [['', 'His own'], ['lean', 'Lean'], ['athlete', 'Athletic'], ['tall', 'Tall'], ['heavy', 'Heavy']];
 const REBUILD = ['cls', 'foe', 'who', 'city', 'build', 'col', 'helm', 'fbuild', 'fcol', 'fhelm'];
-const men = c => TOUR.flatMap(t => t.foes.filter(f => f.cls === c && f.sex !== 'f').map(f => ({ f, t })));
+const men = c => TOUR.flatMap(t => t.foes.filter(f => f.cls === c && f.sex !== 'f').map(f => ({ f, t }))).concat([...LEG, PRISCUS].filter(l => l.cls === c).map(l => ({ f: legFoe(l), t: null })));
+const who = f => f.key ? '=' + f.key : f.name;
 // what was chosen last time, made safe against an old or damaged save
-export function prac(first) { const o = opt.prac, p = { ...DEF, ...(first && CLASSES[first] && !o ? { cls: first } : {}) }; if (o && typeof o === 'object') for (const k in DEF) if (typeof o[k] === typeof DEF[k]) p[k] = o[k]; if (!CLASSES[p.cls]) p.cls = DEF.cls; if (!CLASSES[p.foe]) p.foe = DEF.foe; if (!LEVELS[p.lvl]) p.lvl = DEF.lvl; if (!TOUR[p.city]) p.city = 0; if (!men(p.foe).some(m => m.f.name === p.who)) p.who = ''; if (p.build && !BUILDS[p.build]) p.build = ''; if (p.fbuild && !BUILDS[p.fbuild]) p.fbuild = ''; for (const k of ['col', 'fcol']) if (!COLS.some(c => c[0] === p[k])) p[k] = ''; return opt.prac = p; }
+export function prac(first) { const o = opt.prac, p = { ...DEF, ...(first && CLASSES[first] && !o ? { cls: first } : {}) }; if (o && typeof o === 'object') for (const k in DEF) if (typeof o[k] === typeof DEF[k]) p[k] = o[k]; if (!CLASSES[p.cls]) p.cls = DEF.cls; if (!CLASSES[p.foe]) p.foe = DEF.foe; if (!LEVELS[p.lvl]) p.lvl = DEF.lvl; if (!TOUR[p.city]) p.city = 0; if (!men(p.foe).some(m => who(m.f) === p.who)) p.who = ''; if (p.build && !BUILDS[p.build]) p.build = ''; if (p.fbuild && !BUILDS[p.fbuild]) p.fbuild = ''; for (const k of ['col', 'fcol']) if (!COLS.some(c => c[0] === p[k])) p[k] = ''; return opt.prac = p; }
 export const key = p => REBUILD.map(k => p[k]).join('|');
 export function choose(v) { const i = v.indexOf('|'), k = v.slice(0, i), x = v.slice(i + 1), p = opt.prac; if (!(k in DEF)) return; p[k] = typeof DEF[k] === 'number' ? +x : x; if (k === 'foe') p.who = ''; save(); }
 const diffOf = p => { const d = LEVELS[p.lvl][0]; return typeof d === 'number' ? d : d === 'swing' ? 0 : 1; };
-const manOf = p => p.who ? { ...men(p.foe).find(m => m.f.name === p.who).f } : { name: 'Sparring partner', cls: p.foe, w: 0, l: 0, title: '' };
+const manOf = p => p.who ? { ...men(p.foe).find(m => who(m.f) === p.who).f } : { name: 'Sparring partner', cls: p.foe, w: 0, l: 0, title: '' };
 export const bout = p => ({ mode: 'spar', city: TOUR[p.city], foe: manOf(p), cls: p.cls, diff: diffOf(p), lvl: 5, k: 0 });
 const paint = (look, kit, b, c, helm) => { if (BUILDS[b]) { Object.assign(look, BUILDS[b]); delete look.frame; } if (c) { kit.cloth = kit.s1 = kit.plume = c; if (kit.s2 === c) kit.s2 = '#d39b2c'; } if (!helm) { kit.helm = 'none'; } };
 // put the chosen build, colours and helmet on both men, on copies: the career's own man is never touched
 export function dressUp(p, me, foe) { me.look = { ...me.look }; me.kit = { ...me.kit }; foe.look = { ...foe.look }; foe.kit = { ...foe.kit }; if (p.helm && me.kit.helm === 'none') { me.kit.helm = CLASSES[p.cls].helm; me.kit.bare = false; } paint(me.look, me.kit, p.build, p.col, p.helm); paint(foe.look, foe.kit, p.fbuild, p.fcol, p.fhelm); foe.boss = foe.mini = false; }
 export function sheet(p, paused) {
   const row = (k, list) => `<div class="ch">${list.map(([v, n]) => `<button data-a="px" data-v="${k}|${esc(String(v))}" aria-pressed="${String(p[k]) === String(v)}">${esc(n)}</button>`).join('')}</div>`, C = Object.entries(CLASSES).map(([k, c]) => [k, c.en]), mine = l => l.map(([v, n]) => [v, v ? n : 'Your own']);
-  const how = c => `<p class="note">${CLASSES[c].name}. ${CLASSES[c].how}</p>`, L = LEVELS[p.lvl], M = men(p.foe), who = M.find(m => m.f.name === p.who);
+  const how = c => `<p class="note">${CLASSES[c].name}. ${CLASSES[c].how}</p>`, L = LEVELS[p.lvl], M = men(p.foe), he = M.find(m => who(m.f) === p.who);
   return `<div class="veil"></div><section class="sheet wide">${R('Practice')}<p class="note">It goes on until you leave. A man who falls gets straight back up, and nothing here touches your career.</p><h3>How he fights</h3>${row('lvl', LEVELS.map((l, i) => [i, l[1]]))}<p class="note">${L[2]}</p><div class="duo"><div><h3>You fight as</h3>${row('cls', C)}${how(p.cls)}</div><div><h3>Your opponent</h3>${row('foe', C)}${how(p.foe)}</div></div>
-<h3>Who he is</h3>${row('who', [['', 'Sparring partner'], ...M.map(m => [m.f.name, m.f.name])])}<p class="note">${who ? `${esc(who.f.name)} of ${who.t.name}. He looks and fights like himself.` : 'Or pick a man from the tour. He looks and fights like himself.'}</p>
+<h3>Who he is</h3>${row('who', [['', 'Sparring partner'], ...M.map(m => [who(m.f), m.f.key ? m.f.name + ', legend' : m.f.name])])}<p class="note">${he ? `${esc(he.f.name)}${he.t ? ` of ${he.t.name}` : ', one of the legends'}. He looks and fights like himself.` : 'Or pick a man from the tour or one of the legends. He looks and fights like himself.'}</p>
 <h3>Rules</h3><div class="duo"><div><h4>Your health</h4>${row('hp', [[0, 'Normal'], [1, 'Never falls']])}<h4>Your stamina</h4>${row('st', [[0, 'Normal'], [1, 'Endless']])}</div><div><h4>His health</h4>${row('fhp', [[0, 'Normal'], [1, 'Double'], [2, 'Never falls']])}<h4>Your special move and finisher</h4>${row('moves', [[0, 'Always ready'], [1, 'Normal waits']])}</div></div>
 <h3>Looks</h3><div class="duo"><div><h4>Your build</h4>${row('build', mine(BL))}<h4>Your colours</h4>${row('col', mine(COLS))}<h4>Your helmet</h4>${row('helm', [[1, 'On'], [0, 'Off']])}</div><div><h4>His build</h4>${row('fbuild', BL)}<h4>His colours</h4>${row('fcol', COLS)}<h4>His helmet</h4>${row('fhelm', [[1, 'On'], [0, 'Off']])}</div></div>
 <h3>Where</h3>${row('city', TOUR.map((c, i) => [i, c.name]))}<div class="acts">${paused ? btn('Leave practice', 'concede', '', 'q') + btn('Controls and sound', 'pausemenu', '', 'q') + btn('Keep practising', 'close', '', '', 'data-f') : btn('Back', 'close', '', 'q') + btn('Start practice', 'pgo', '', '', 'data-f')}</div></section>`;
