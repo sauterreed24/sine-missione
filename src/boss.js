@@ -59,6 +59,7 @@ export const BOSS = {
   Euxenius: { fury: 'You thought I was dead?', theme: 'euxenius', v: [0, .97], act: WIDE }, Priscus: { fury: 'Again. Harder!', theme: 'priscus', v: [2, 1.02], act: 'salute' }, Verus: { fury: 'Open the floor!', theme: 'verus', v: [5, .97], act: WIDE },
 };
 for (const l of Object.values(LEGS)) { OWN[l.id] = l.own; BOSS[l.id] = l.boss; }
+for (const k in BOSS) BOSS[k].id = k;
 export const bossOf = f => f?.boss && BOSS[idOf(f)] || null;
 export const miniOf = f => f?.mini && !f.boss && (MINI[f.name] || { act: 'roar' }) || null;
 const PLAIN = f => { const h = HAS[f.name] || 'hammer'; return { a: [h], b: [[h], ['pounce'], ['hammer']] }; }; // anyone can be put on the bill as champion of the endless games
