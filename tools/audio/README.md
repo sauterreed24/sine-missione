@@ -32,6 +32,6 @@ They need Python 3 with numpy and scipy, `ffmpeg`, and the recordings named in `
 | `judicium` | The verdict |
 | `pompa`, `signum`, `mors`, `victoria`, `clades`, `libertas` | Entrance, first blow, killing blow, win, loss, the wooden sword |
 
-The sheet `men.mp3` holds four more men's voices (`grunt1` to `die4`) and the few words champions say. `sfx.py make men` builds it.
+The sheet `men.mp3` holds five more men's voices (`grunt1` to `die5`) and a few words of Latin (`vow6`). `sfx.py make men` builds it. Each voice is one man: whole takes, at the pitch he made them, evened in loudness. Do not mix two men in one voice, and do not shift one by more than a few hundredths: both sound false at once.
 
 Fight pieces come in three layers (`-a`, `-b`, `-c`) that start together. The game fades the upper two in as the fight heats up. Loops carry a quarter of a second of themselves at both ends, so the padding MP3 adds never reaches the loop point.

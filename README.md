@@ -61,6 +61,8 @@ Find the rhythm: tap once, just as your cut lands, and the next one comes faster
 
 Watch the ring beside your opponent. Gold: guard as it closes. Red: dodge, it goes through a guard. Green: hit back now.
 
+Every class has three moves of his own that come out of what you are already doing: J once more after a full combo in rhythm, K straight out of a dodge, and K while you sprint at him. Your class page and the pause screen name yours.
+
 End a combo with K: J K is a kick that shoves him back, J J K sends him flying. Hold a direction while you grab to choose where he goes.
 
 Every opponent shrugs off one kind of attack and is weak to another. You see both before the fight, and his weak spot stays under his health bar. Every opponent but the very first also has a signature move of his own.

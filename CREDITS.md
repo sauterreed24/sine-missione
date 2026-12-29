@@ -20,7 +20,8 @@ The score was written for this game and is played by recordings of real instrume
 | Orchestra, percussion, organ | [VSCO 2 Community Edition](https://github.com/sgossner/vsco-2-ce) and [VCSL](https://github.com/sgossner/vcsl), Versilian Studios | CC0 |
 | Choir | Fluid R3 GM, Frank Wen, adapted: recut, filtered, layered | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | Some impacts, cloth and coins | RPG Audio and Impact Sounds, [Kenney](https://kenney.nl) | CC0 |
-| Weapons, armour, bodies, voices, beasts, crowd, steps, wind | The [OpenGameArt](https://opengameart.org) entries below | CC0 |
+| One of the fighters' voices and the Latin words (in `assets/audio/men.mp3`) | [0 A.D.](https://play0ad.com), [Wildfire Games](http://www.wildfiregames.com/), adapted: trimmed, evened in loudness, one voice lowered by two hundredths | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/); `men.mp3` is shared under the same licence |
+| Weapons, armour, bodies, other voices, beasts, crowd, steps, wind | The [OpenGameArt](https://opengameart.org) entries below | CC0 |
 
 OpenGameArt entries, by the name in their address (`opengameart.org/content/…`):
 
@@ -52,14 +53,12 @@ OpenGameArt entries, by the name in their address (`opengameart.org/content/…`
 - `different-steps-on-wood-stone-leaves-gravel-and-mud`
 - `fantasy-weapons-and-apparel-sfx-library`
 - `fantozzis-footsteps-grasssand-stone`
-- `female-hurt-grunts-groans`
 - `fireworks-with-applause-happy-people`
 - `fleshy-bone-breaksnap-sfx`
 - `growl`
 - `grunts-male-death-and-pain`
 - `heartbeat-sounds`
 - `hit-sounds`
-- `male-dead-voice`
 - `male-gruntyelling-sounds`
 - `medieval-sound-effects-weapon-impacts`
 - `mild-wind-background-noise`
@@ -68,5 +67,6 @@ OpenGameArt entries, by the name in their address (`opengameart.org/content/…`
 - `rpg-sound-pack`
 - `silent-beast-growls4`
 - `squish-sounds-effects`
+- `steampunk-fantasy-voices`
 - `swish-bamboo-stick-weapon-swhoshes`
 - `voice-clip-pack-male-adventurer-rpg`

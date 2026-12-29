@@ -103,27 +103,25 @@ def air():
     put('whoosh', [W((P(sw, i*3+2), 0, dict(r=.7, lo=80)), (cut(40+i, 420, 1500+90*i, .55), -2), (P(cl, i), -12, dict(r=.8, o=.1))) for i in range(6)])
     rope = [one(f) for f in F(r'(quiver-leather-squeeze|arrow-return|sheath-squeeze)')]; put('net', [fin(mix((P(sw, 3+i), 0, dict(r=.6, lo=80)), (cut(60+i, 500, 1900, .7), -2), (P(rope, i*2), -7, dict(o=.05)), (P(rope, i*2+1), -9, dict(o=.2))), 1.2, 60)[:int(1.1*SR)] for i in range(2)]); put('netHit', [fin(mix((P(cl, i+1), 0, dict(r=.8)), (P(rope, i+5), -3), (P(rope, i+8), -6, dict(o=.12)), (thump(110, 55, .2), -5)), 1.3)[:int(.9*SR)] for i in range(2)])
     put('draw', [fin(mix((P(dr, i), 0, dict(r=.85)), (P(dr, i+3), -8, dict(r=.6))), 1.2, 90) for i in range(3)])
-def man(i, r, **T):
-    """One recorded man is one voice. Efforts are kept short and near the pitch they were made at: nothing layered, nothing echoed, only a little chest put back."""
-    A, E, S, Y, P, X = 'RPG Male Adventurer/', 'enemy_dead_', 'slightscream-', '/yelling sounds/', 'Painsounds v2 - Track ', 'exewinDeathSoundsPack/'
+def man(i, r=1, **T):
+    """One recorded man is one voice: whole takes, at the pitch he made them, with nothing layered, chopped or echoed. r may shift a man by a few hundredths, no more."""
+    A = dict(A='RPG Male Adventurer/', Y='/yelling sounds/', T='vx-takes/e', Z='vx-0ad/actor_human_death_male_death_', L='vx-0ad/voice_latin_civ_civ_male_', S='vx-acted/')
     for n, L in T.items():
         out = []
         for q in L.split():
-            k, _, x = q.partition('*'); src, num = re.match(r'([a-z]+?)_?(\d.*)$', k).groups() if k[0] not in 'ADJHB' else (k[0], k[1:]); pat = {'e': E+num, 's': S+num, 'y': Y+num, 'p': P+num, 'x': X+num, 'A': A+'attack'+num, 'B': A+'attackbig'+num, 'H': A+'hurt'+num, 'D': A+'death'+num, 'J': A+'jump'+num}[src]+r'(\.|\b)'
-            a = cap(one(F(pat)[0], floor=-32), {'grunt': .5, 'hurt': .9, 'yell': 1.1, 'roar': 1.9, 'die': 2.4}[n], .16); a = shift(np.stack([a, a], 1), r*float(x or 1))[:, 0]
-            a = a+(db(3.5)-1)*flt(a, 90, 320, 1); a = flt(a, 75, 9000, 1); h = flt(a, 450, o=1); cen = lambda z: (lambda S: (S*np.fft.rfftfreq(len(z), 1/SR)).sum()/S.sum())(abs(np.fft.rfft(z))**2); g = 0   # a dull take gets its mouth back, so it carries on small speakers
-            while cen(a+(db(g)-1)*h) < 430 and g < 15: g += 1
-            a = a+(db(g)-1)*h; out.append(fin(a, 1.15, 70, floor=-36))
+            a = one(F(re.escape(A[q[0]]+q[1:])+r'\.')[0], pre=.015, floor=-42, at=.02); a = a if r == 1 else shift(np.stack([a, a], 1), r)[:, 0]
+            a = cap(a, {'grunt': .75, 'hurt': 1.15, 'yell': 1.4, 'roar': 2.3, 'die': 2.9, 'vow': 1.6}[n], .22); a = flt(a, 85, 12000, 1); a = tail(a, min(.09, len(a)/SR*.3)); a = a/lev(a)*.42   # evened by loudness, so no take jumps out
+            m = abs(a).max(); out.append(a if m < .92 else np.tanh(a/m*1.35)/np.tanh(1.35)*.92)
         put(n+(str(i) if i else ''), out)
 def voice():
-    man(0, 1, grunt='A1*.95 A8*.92 A5 J1 A7*.85', hurt='H5*.95 H7 H6*.86 H1*.84', yell='B0 B1*.95 B2 B3*.9 B4*.92', roar='B0*.88 B1*.88 B5*.82', die='D1*.82 D0*.80')
-    fv = [h for f in F(r'female_hurt_grunts') for h in hits(f, 1.1, .3, -22)]; fl = sorted([a for a in fv if len(a) > .14*SR], key=len); V = lambda a, r=1.: fin(flt(a, 140, 10000, 1), 1.15, 140, floor=-36); G = lambda a, r: V(shift(np.stack([a, a], 1), r)[:, 0])
-    put('gruntF', [G(a, .97) for a in fl[:7]]); put('hurtF', [G(a, 1.) for a in fl[4:12]]); put('yellF', [G(a, .95) for a in fl[-5:]]); put('roarF', [G(a, .90) for a in fl[-3:]]); put('dieF', [G(a, .90) for a in fl[-4:]])
+    man(0, grunt='Aattack0 Aattack4 Aattack8 Aattack2 Ajump0 Ajump1 Aattack1', hurt='Ahurt0 Ahurt3 Ahurt4 Ahurt5 Ahurt1', yell='Aattackbig2 Aattackbig3 Aattackbig4 Aattack3 Aattack6', roar='Aattackbig0 Aattackbig1 Aattackbig5', die='Adeath1')     # an actor who plays a fighter: quick and clear
 def men():
-    man(1, 1, grunt='e28*1.05 e41 e43 e39*.95 e51', hurt='e04*1.04 e31*1.05 e22*1.08 e03*1.06', yell='e29*.95 e11*.92 e05*.86', roar='e11*.86 e05*.80 e46*.82', die='e11*.84 e03*.95 e23')          # young and quick
-    man(2, 1, grunt='e21 e27 e25 e40 e20*.9', hurt='e01*1.05 e30*.92 e26 e23*.85', yell='e33 e34 e32', roar='y2yell9*.82 e34*.94 e33*.94', die='e32*.92 e33*.90 e34*.90')                                # a big chest
-    man(3, 1, grunt='s03*.85 s14*.85 s01*.85 s08*.80', hurt='s05*.88 s06*.82 s11*.80', yell='s05*.84 s06*.80 s10*.80', roar='y3yell2*.84 y1yell11*.86', die='s10*.78 s05*.78')                            # strained, through the teeth
-    man(4, 1, grunt='p5 p3 p1 p4*.94', hurt='p4 p6*.90 p3*.95 p2*.82', yell='y3yell10*.86 y1yell14*.86 y2yell9', roar='y3yell16*.90 y3yell10*.80', die='p6*.86 x2 p2*.78')                               # older, hoarse
+    man(1, grunt='T10 T14 T15', hurt='T03 T09 T17 T15', yell='T09 T03 T11', roar='T05 T08 T07', die='T00 T18 T04 T12')                                                      # raw, from the belly
+    man(2, .97, grunt='Y3grunt3 Y3grunt5 Y3yell3 Y3grunt1', hurt='Y3yell12 Y3yell11 Y3yell15', yell='Y3yell12 Y3yell2 Y3yell15', roar='Y3yell13 Y3yell10 Y3yell2', die='Y3yell16 Y3yell10 Y3yell11')      # a big chest
+    man(3, .98, grunt='Z44 Z45 Z48 Z54 Z56', hurt='Z47 Z57 Z60 Z61', yell='Z48 Z47 Z46', roar='Z49 Z55 Z46', die='Z50 Z55 Z46')                                              # through his teeth
+    man(4, 1.02, grunt='Y1yell15 Y1yell16 Y1yell13 Y1yell8', hurt='Y1yell6 Y1yell10 Y1yell12 Y1yell4', yell='Y1yell14 Y1yell12 Y1yell10', roar='Y1yell11 Y1yell5 Y1yell3', die='Y1yell5 Y1yell4 Y1yell11')            # young and light
+    man(5, .97, grunt='SMinion_Sword_002 SGuard_See_001 SPaladin_Kill_001 SHero_Attack_003', hurt='SMinion_DieSword_001 SMinion_DieImpact_001 SKnight_Kill_001', yell='SHero_Attack_002 SMinion_Sword_001 SMinion_Attack_002 SKnight_Attack_002', roar='SMinion_Attack_001 SPaladin_Attack_001 SMinion_Attack_002', die='SGuard_Die_001 SPikeman_Die_001 SKnight_Kill_001')   # an actor again: big and loud
+    man(6, vow='Lfight_1 Lattack_1 Lmarch_1')    # Latin, spoken: I will fight! I attack! I am coming!
 def beast():
     P = lambda L, i: L[i % len(L)]; o = lambda pat: [one(f, floor=-34) for f in F(pat)]; cat = o(r'silent_beast_growl|creature_roar_03|grunt_09|rpg_sound_pack.*/burp\.'); bear = o(r'bear_0[12]'); gr = o(r'(Beast or Animal/Growl (1|2)\.|monster_06|growl_0\.)'); org = o(r'ORC (GROWL 2|GRUNT 3)'); mn = o(r'mnstr(7|13|3)\.')
     R = lambda *L: cap(fin(room(mix(*L), -12, .9), 1.8, 34, floor=-38), 2.4, .9)
@@ -165,7 +163,7 @@ def stands(name, dur, fn, n, extra=(), t60=1.9, wet=-3, seed=1, loop=False):
     for e, g in extra: e = e[:N]; z = np.zeros((N, 2)); z[:len(e)] = e; y += z/lev(z.mean(1), 300)*db(g)
     return y
 def yells():
-    L = F(r'(/(1yell|2yell|3yell|3grunt)\d+\.|attackbig|victory\d|/yes\d|enemy_dead_\d+\.|ORC (FIGHT|GRUNT)|Painsounds|cheers_1)'); Y = [one(f, floor=-30)[:int(1.8*SR)] for f in L]; return [y for y in Y if len(y) > .18*SR]
+    L = F(r'(/(1yell|2yell|3yell|3grunt)\d+\.|attackbig|victory\d|/yes\d|vx-takes/e\d+\.|slightscream-\d+\.|Painsounds|cheers_1)'); Y = [one(f, floor=-30)[:int(1.8*SR)] for f in L]; return [y for y in Y if len(y) > .18*SR]
 def shp(a, c, pts): t = np.arange(len(a))/SR; return a*np.interp(t, [p[0] for p in pts], [p[1] for p in pts])[:, None]*c
 def air_eq(a, g=7.): return np.stack([flt(a[:, c], 150, o=1)+(db(g)-1)*flt(a[:, c], 1500, 9000, 1) for c in (0, 1)], 1)
 def finc(a, peak=.9, soft=1.5): a = air_eq(a); a = a/np.percentile(abs(a), 99.95); a = np.tanh(a*soft)/np.tanh(soft); k = int(.35*SR); a[-k:] *= np.linspace(1, 0, k)[:, None]; return a/abs(a).max()*peak
@@ -224,7 +222,7 @@ def beds():
     for k, a in (('murmur', mur), ('roarbed', ro), ('wind', w)): a = a if k == 'wind' else air_eq(np.concatenate([a[-SR:], a]), 5. if k == 'murmur' else 8.)[SR:]; a = a/np.percentile(abs(a), 99.9)*.8; put(k, [np.tanh(a*1.2)/np.tanh(1.2)])
 GROUPS = dict(steel=steel, body=body, air=air, voice=voice, men=men, beast=beast, props=props, crowd=crowd, beds=beds)
 def mp3(x, name, *a): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', str(x.shape[1] if x.ndim > 1 else 1), '-i', '-', '-c:a', 'libmp3lame', *a, '-map_metadata', '-1', name], input=x.astype('f4').tobytes(), check=True); return os.path.getsize(name)
-MEN = re.compile(r'(grunt|hurt|yell|roar|die)\d\.|say_')
+MEN = re.compile(r'(grunt|hurt|yell|roar|die|vow)\d\.')
 def pack(work, out, js):
     """One file per kind, one after another, with a click at .1 s so the game can tell where the codec moved everything."""
     T = {}; Z = {}
