@@ -34,7 +34,7 @@ No mouse needed, in fights or menus. Left hand moves, right hand fights.
 | Grab and throw | Hold L, tap J | | LB with X |
 | Break free when grabbed | J | | X |
 | Answer a blow | K, right after you guard one | | Y |
-| Brutal strike (near the wall, he goes into it) | K, when he reels and the prompt shows | | Y |
+| Brutal strike (each class has its own; near the wall, he goes into it) | K, when he reels and the prompt shows | | Y |
 | Play to the crowd (walk-out and lap of honour) | J raise, K roar, L beat | | X / Y / LB |
 | Throw a javelin you picked up | K from a distance | | Y |
 | Dodge | Space | Right arrow | A |
@@ -106,6 +106,7 @@ python3 -m http.server 8000
 | `src/terms.js` | Special rules: chained together, a ring of fire, fought on points, thirst, a vow of silence and six more |
 | `src/tree.js` | The upgrade tree: every node, choice and effect |
 | `src/entry.js` | How each champion comes on to the sand, and what he says in the fight |
+| `src/own.js` | The brutal strike each class has to itself |
 | `src/kill.js` | Executions: the blade is led through the body, and nothing bleeds until it touches |
 | `src/legends.js` | The fifteen legends: history, looks, tricks and what they teach, plus every guard, walk and celebration you can pick |
 | `src/run.js` | The Long Day: fight until you fall, with a choice of three gifts after every win |
