@@ -164,10 +164,17 @@ export class Match {
   lens(at, dir, r, h, o = {}) { const m = at(V()).clone(), d = V(dir.x, 0, dir.z).normalize(); this.shot = { at, d, m, n: V(), r, r1: o.r1 ?? r * .88, h, h1: o.h1 ?? h, ay: o.ay || 0, turn: o.turn || 0, k: o.k || 9, dur: o.dur || 2, t: 0, fov: o.fov || 34, fov1: o.fov1 || o.fov || 34, dof: o.dof ?? .95, ease: o.ease ?? 0, hand: o.hand ?? 1, free: 1 }; }
   reel(...l) { this.rl = l; this.rlT = 0; } // cuts that fall on their own beat while the men get on with it
   cut(p0, l0, p1, l1, dur, o = {}) { this.shot = { p0, l0, p1, l1, dur, t: 0, fov: o.fov || 42, fov1: o.fov1 || o.fov || 42, dof: o.dof ?? .7, ease: o.ease ?? 1, track: o.track, hand: o.hand ?? .5 }; }
+  *quick(a) { // the Long Day: he is still standing where the last one fell, and the next one is already coming
+    const { p, f } = this, A = this.arena, big = this.o.brief > 1; p.place(-2.6, 0, Math.PI / 2); p.fig.pose.set(p.poses.stance); f.place(8.6, .2, -Math.PI / 2); A.doors[0].want = 1; audio.sfx('gate', 1); A.excite(1); audio.crowd('ooh', .9); this.walk(f, 2.9, .1, 1.75);
+    this.cut(V(-5.0, 1.75, 1.15), V(5, 1.1, 0), V(-4.5, 1.6, .95), V(5, 1.2, 0), 1.7, { fov: 44, dof: .3 }); yield 1.5; if (this.skip) return;
+    this.on('card', f); this.cut(V(-2.9, .5, -1.0), V(0, 1.1, 0), V(-2.2, .8, -.8), V(0, 1.35, 0), 1.9, { fov: 34, dof: .9, hand: 1 }); this.shot.follow = f; yield 1.6; if (this.skip) return;
+    f.vel.multiplyScalar(.3); this.pose(f, big || f.gear.shield && Math.random() < .5 ? POSES.roar : POSES.victory, 8); this.sfx('roar', f.pos, big ? 1 : .8, f); if (big) { this.shake = .3; audio.crowd('cheer', 1); this.face(f, V(-1, 0, -.35), 1.1, -.08, { fov: 32, k: 20, r1: .82 }); } yield big ? 1.8 : .8;
+  }
   *flow() {
     const A = this.arena, { p, f } = this, a = A.a, G = -Math.PI / 2; audio.fanfare(0); this.on('phase', 'intro'); const R = this.ref;
     const Z = [0, .9, -.9, 1.7], mates = [...this.allies, ...this.foes.slice(1)].filter(m => !m.bench), slot = m => m.team ? this.foes.indexOf(m) : this.allies.indexOf(m) + 1, sg = m => m.team ? 1 : -1; const lead = 1.7; const setAll = (x, d, zz) => { for (const m of [p, f, ...mates]) { const i = m === p ? 0 : slot(m), s = sg(m); m.place(s * (x + i * d), Z[i % 4] * zz, s > 0 ? -Math.PI / 2 : Math.PI / 2); } }; setAll(a + 4.5, 1.1, .8); for (const m of this.men) { m.fig.pose.set(calm(m)); m.script = dt => { }; m.free3 = true; m.fig.lookAt = null; } R.fig.place(V(0, 0, 2.6), Math.PI); this.pose(R, { ...POSES.planted }, 5, Math.PI); A.excite(.5);
     // the bowl, then each gate
+    if (this.o.brief && !this.skip) { yield* this.quick(a); this.skip = true; }
     this.cut(V(a * .75, A.topY * .8, A.b * .8), V(-a * .3, 2, -A.b * .4), V(a * .25, 4.2, A.b * .72), V(-a * .5, 2.6, -A.b * .5), 3.8, { fov: 55, dof: .15, hand: .2 }); yield 3.6;
     const F = (m, p0, l0, p1, l1, dur, o) => { this.cut(p0, l0, p1, l1, dur, { fov: 34, dof: .9, hand: 1, ...o }); this.shot.follow = m; };
     if (!this.skip) { const S = { hype: 0, used: {} }, X = -a, tun = this.o.grand && !mates.length, go = () => this.on('stage', { shield: !!p.gear.shield }); this.stagey = null;
