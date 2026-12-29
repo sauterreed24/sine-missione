@@ -17,7 +17,7 @@ export const LEVELS = [
   [2, 'Hard', 'He parries, punishes mistakes and hits harder.'],
   [3, 'Brutal', 'As good as any man in the game. Three mistakes and you are on the sand.'],
 ];
-const DEF = { cls: 'murmillo', foe: 'thraex', who: '', lvl: 3, city: 0, hp: 0, fhp: 0, moves: 0, st: 0, build: '', col: '', helm: 1, fbuild: '', fcol: '', fhelm: 1 };
+export const DEF = { cls: 'murmillo', foe: 'thraex', who: '', lvl: 3, city: 0, hp: 0, fhp: 0, moves: 0, st: 0, build: '', col: '', helm: 1, fbuild: '', fcol: '', fhelm: 1 };
 const COLS = [['', 'His own'], ['#8e1f16', 'Red'], ['#28527a', 'Blue'], ['#2f5a3c', 'Green'], ['#d39b2c', 'Gold'], ['#efe4cc', 'White'], ['#5a2f5c', 'Purple'], ['#1c1a19', 'Black']];
 const BUILDS = { lean: { muscle: .74, mass: .12, definition: 1, height: .55, build: BODIES.wiry }, athlete: { muscle: .86, mass: .40, definition: .9, height: .65, build: BODIES.athlete }, tall: { muscle: .82, mass: .36, definition: .85, height: 1, build: BODIES.long }, heavy: { muscle: 1, mass: 1, definition: .5, height: .85, build: BODIES.bull } }, BL = [['', 'His own'], ['lean', 'Lean'], ['athlete', 'Athletic'], ['tall', 'Tall'], ['heavy', 'Heavy']];
 const REBUILD = ['cls', 'foe', 'who', 'city', 'build', 'col', 'helm', 'fbuild', 'fcol', 'fhelm'];
@@ -64,6 +64,6 @@ export class Practice {
     if (o.st) p.st = p.maxSt; if (!o.moves) { p.cd.special = 0; p.cd.skill = Math.min(p.cd.skill || 0, .6); if (p.state === 'free') p.favor = 100; }
     if (this.mode === 'fight') return; f.move.set(0, 0, 0); f.blockHeld = f.heavyHeld = f.sprint = false; f.st = Math.max(f.st, 60); if (f.state === 'netted') { f.mash = Math.min(1, (f.mash || 0) + dt * 2.5); return; } if (f.state !== 'free') return;
     const D = f.dist(), to = V(p.pos.x - f.pos.x, 0, p.pos.z - f.pos.z).normalize(), far = D - f.cls.range * (this.mode === 'swing' ? 1.1 : 1.5); if (far > .3 && (this.mode === 'swing' || D > 3.2)) f.move.copy(to).multiplyScalar(clamp(far, .3, .8)); if (this.mode === 'guard') f.blockHeld = true;
-    if (this.mode === 'swing' && !['down', 'getup', 'stagger'].includes(p.state) && !p.fellT && (this.next -= dt) <= 0 && D < f.cls.range * 1.1 + .9) { this.next = 1.7; this.sw = ((this.sw ?? -1) + 1) % 4; f.ct = 9; f.ci = 0; f.cd.special = 0; f.sk.add('special' + f.clsId); f.cmd(['light', 'heavy', 'light', 'special'][this.sw]); }
+    if (this.mode === 'swing' && !['down', 'getup', 'stagger'].includes(p.state) && !p.fellT && (this.next -= dt) <= 0 && D < f.cls.range * 1.1 + .9) { this.next = this.gap || 1.7; this.sw = ((this.sw ?? -1) + 1) % 4; f.ct = 9; f.ci = 0; f.cd.special = 0; f.sk.add('special' + f.clsId); f.cmd(['light', 'heavy', 'light', 'special'][this.sw]); }
   }
 }

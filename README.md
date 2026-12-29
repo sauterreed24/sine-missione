@@ -108,6 +108,7 @@ python3 -m http.server 8000
 | `src/entry.js` | How each champion comes on to the sand, and what he says in the fight |
 | `src/kill.js` | Executions: the blade is led through the body, and nothing bleeds until it touches |
 | `src/legends.js` | The fifteen legends: history, looks, tricks and what they teach, plus every guard, walk and celebration you can pick |
+| `src/trials.js` | The trials: eight one-minute tests, one per class, three laurels each |
 | `src/practice.js` | Practice mode: endless sparring with any class against any class, at seven levels |
 | `src/fighter.js`, `src/ai.js`, `src/moves.js` | Combat, opponents, key-pose animation |
 | `src/beast.js` | Lion, leopard and bear: teeth, claws, eyes, movement and behaviour |
