@@ -59,8 +59,8 @@ export const learnWon = id => LEARN[id]?.leg ? legWon(id) : id === 'roma' ? (S.b
 export const learnt = (s = S) => LEARN[s.move] && learnWon(s.move) ? LEARN[s.move].k : ''; // the champion's move you carry
 export const traitOwn = k => (S.deeds?.[TRAITS[k]?.deed] || 0) >= TRAITS[k]?.need; export const traitOn = (s = S) => TRAITS[s.trait] && traitOwn(s.trait) ? s.trait : '';
 export const prizeFx = (s = S) => { const o = {}; for (const k in SLOTS) { const p = PRIZES[s.prize?.[k]]; if (p && p.slot === k) Object.assign(o, p.fx); } return o; };
-export const trophies = () => TOUR.map(c => c.id).filter(id => S.shows[id]).map(id => SHOWS[id].trophy);
-export const perk = k => trophies().reduce((a, t) => a + (t[1] === k ? t[2] : 0), 0) + Object.entries(SCHOOL).reduce((a, [id, x]) => a + (S.school?.[id] && x.k === k ? x.v : 0), 0);
+export const trophies = (s = S) => TOUR.map(c => c.id).filter(id => s?.shows?.[id]).map(id => SHOWS[id].trophy);
+export const perk = (k, s = S) => trophies(s).reduce((a, t) => a + (t[1] === k ? t[2] : 0), 0) + Object.entries(SCHOOL).reduce((a, [id, x]) => a + (s?.school?.[id] && x.k === k ? x.v : 0), 0);
 // what late prize money is for: a better school, and a man in bronze in the middle of it
 export const SCHOOL = {
   medic: { n: 'A house surgeon', cost: 2200, d: '+5% health for good.', k: 'hp', v: .05 },
@@ -71,7 +71,7 @@ export const SCHOOL = {
 };
 export const canBuild = () => S.open >= 3 || Object.keys(S.school || {}).length > 0;
 // everything a career adds on top of training and gear: mastery, trophies, the school, prizes and what happened this week
-export const boonOf = (s = S, cls = s.cls, week = true) => { const b = week && s.buff || {}, m = mastery(cls, s).pc / 100, z = prizeFx(s); return { hp: m + perk('hp') + (b.hp || 0), dmg: m + perk('dmg') + (b.dmg || 0) + (z.dmg || 0), spd: perk('spd'), favk: perk('fav') + (z.fav || 0), st: b.st || 0, fav: b.fav || 0, pz: z, tp: treeFx(s, cls) }; };
+export const boonOf = (s = S, cls = s.cls, week = true) => { const b = week && s.buff || {}, m = mastery(cls, s).pc / 100, z = prizeFx(s); return { hp: m + perk('hp', s) + (b.hp || 0), dmg: m + perk('dmg', s) + (b.dmg || 0) + (z.dmg || 0), spd: perk('spd', s), favk: perk('fav', s) + (z.fav || 0), st: b.st || 0, fav: b.fav || 0, pz: z, tp: treeFx(s, cls) }; };
 export const PERK = { hp: 'health', dmg: 'damage', spd: 'speed', fav: 'crowd bar speed' };
 // ---- side bets on the next title fight
 const BETS = { quick: ['Win within 40 seconds', (r, M) => r.time <= 40], half: ['Win with three quarters of your health left', (r, M) => M.p.hp >= M.p.maxHp * .75], parry: ['Parry 3 blows', (r, M) => M.p.stats.parry >= 3], crowd: ['Give the crowd what it shouts for', (r, M) => M.demWon >= 1], combo: ['Land 4 hits in a row', (r, M) => M.p.stats.best >= 4], wall: ['Drive him into the wall', (r, M) => M.walls > 0], dodge: ['Dodge 3 blows at the last moment', (r, M) => M.p.stats.evade >= 3] };

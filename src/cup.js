@@ -16,13 +16,16 @@ export const CUPS = [
   { id: 'open', n: 'The Open Draw', city: '', size: 16, lv: [2, 6], d: 'Any sixteen men in the empire, out of a jar. Never the same twice. It gets harder each time you win it.', hard: 0, need: 0, win: { pts: 0, coin: 500 } },
 ];
 export const cup = id => CUPS.find(c => c.id === id);
-export const store = () => { const o = opt.cup && typeof opt.cup === 'object' && !Array.isArray(opt.cup) ? opt.cup : (opt.cup = {}); if (!o.won || typeof o.won !== 'object') o.won = {}; const c = o.cur; if (c && !(cup(c.id) && Array.isArray(c.men) && (c.men.length === 8 || c.men.length === 16) && c.men.every(x => x === 'me' || man(x)) && Array.isArray(c.res) && c.res.every(Array.isArray) && CLASSES[c.cls])) o.cur = null; return o; };
+const sound = c => !!cup(c.id) && !!CLASSES[c.cls] && Array.isArray(c.men) && [8, 16].includes(c.men.length) && c.men[0] === 'me' && c.men.every(x => x === 'me' || man(x) && bio(x)) && !!c.how && typeof c.how === 'object' && Array.isArray(c.res) && c.res.length <= Math.log2(c.men.length) && c.res.every((R, i) => Array.isArray(R) && R.length === c.men.length >> (i + 1) && R[0] === 'me' && R.every(x => c.men.includes(x))) && Array.isArray(c.lv) && c.lv.length === 2 && c.lv.every(Number.isFinite) && TOUR.some(t => t.id === c.city);
+let live = null; // the bout being fought right now. Whoever leaves in the middle of one has lost it
+export const start = c => { live = c; c.on = 1; };
+export const store = () => { const o = opt.cup && typeof opt.cup === 'object' && !Array.isArray(opt.cup) ? opt.cup : (opt.cup = {}); if (!o.won || typeof o.won !== 'object') o.won = {}; const c = o.cur; if (c && !sound(c)) o.cur = null; else if (c?.on && live !== c) settle(c, false); return o; };
 export const ready = c => { const i = CUPS.indexOf(c), w = store().won; return c.id === 'open' || !i || !!w[c.id] || !!w[CUPS[i - 1].id] || (S?.open || 0) >= c.need; };
 // ---- the men
 const ALL = {}; for (const c of TOUR) for (const f of c.foes) ALL[f.name] = { ...f, from: c.id, cityN: c.name }; for (const l of LEG) ALL['l:' + l.id] = { ...legFoe(l), from: l.city };
 export const man = id => ALL[id] || null;
 export const bio = id => id.startsWith('l:') ? FAM[id.slice(2)] : BIO[id];
-export const NAMES = Object.keys(ALL);
+export const NAMES = Object.keys(ALL).filter(k => bio(k)); // Verus is only in it once, as himself
 const POWER = id => { const f = man(id); return (f.legend ? 9 : 0) + (f.boss ? 6 : f.mini ? 3 : 0) + Math.sqrt(f.w) * .9 - f.l * .12; };
 // what each gift is when somebody else has it
 const HIS = { 'vir3.0': 'His heavy blows do 12% more damage.', 'vir3.1': 'His quick cuts do 12% more damage.', 'vir6.0': 'He wears a guard down 45% faster than most.', 'vir6.1': 'One cut in five on bare skin leaves you bleeding.', 'vir9.0': 'His throws, and the walls he throws you at, do 70% more damage.', 'vir9.1': 'The heavy blow at the end of his combo does 25% more damage.', 'vir12.0': 'He does 25% more damage once you are below a third of your health.', 'vir12.1': 'He does 15% more damage while he is fresh, above 80% health.',
@@ -59,9 +62,9 @@ const TALE = [['{w} opened him up with the first real blow.', 0], ['{l} led for 
 // the rest of a round is fought while he fights his own
 function bout(c, rd, k, a, b) { const r = rng((c.seed ^ (rd * 7919 + k * 104729 + 13)) >>> 0); r(); const pa = POWER(a), pb = POWER(b), A = man(a), B = man(b); let p = 1 / (1 + Math.exp((pb - pa) * .42)); if (A.boss && !B.boss) p = 1; else if (B.boss && !A.boss) p = 0; const w = r() < p ? a : b, l = w === a ? b : a, dead = r() < .22, T = TALE.filter(t => !!t[1] === dead), t = T[Math.floor(r() * T.length)][0]; return { w, h: { d: dead ? 1 : 0, t: t.replace('{w}', man(w).name).replace('{l}', man(l).name), s: Math.round(35 + r() * 170) } }; }
 export function settle(c, won, info = {}) { // his bout is over: write it down, and everybody else's with it
-  if (!won) { c.out = foeId(c); c.outR = round(c); return; }
+  c.on = 0; if (!won) { c.out = foeId(c); c.outR = round(c); return; }
   const rd = round(c), n = c.men.length >> rd, R = ['me']; c.how[rd + ':0'] = { d: info.kill ? 1 : 0, s: info.t || 0, t: info.kill ? 'You finished it.' : 'You let him walk.' };
-  for (let k = 1; k < n / 2; k++) { const q = bout(c, rd, k, seat(c, rd, k * 2), seat(c, rd, k * 2 + 1)); R.push(q.w); c.how[rd + ':' + k] = q.h; } c.res.push(R); c.help = ''; c.hp = clamp((info.hp ?? 1) + .4, .6, 1); if (R.length === 1) c.won = 1;
+  for (let k = 1; k < n / 2; k++) { const q = bout(c, rd, k, seat(c, rd, k * 2), seat(c, rd, k * 2 + 1)); R.push(q.w); c.how[rd + ':' + k] = q.h; } c.res.push(R); c.help = ''; c.hp = clamp((info.hp ?? 1) + .4, .6, 1); if (R.length === 1) c.won = 1; else c.night = 1;
 }
 export const back = c => { c.again = 0; c.out = null; c.hp = 1; }; // the crowd asks for him: one more try at the bout he lost
 export const HELP = [['heal', 'See the healer', 'You start the next fight with all your health.'], ['edge', 'See the smith', 'You do 12% more damage in the next fight.'], ['watch', 'Watch him train', 'You know what is coming: longer to parry, and 20% more damage when you hit back.']];
