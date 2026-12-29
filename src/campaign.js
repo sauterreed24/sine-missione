@@ -17,4 +17,4 @@ export function done(id, n) { const c = camp(); if (n === at(id)) c.n[id] = n + 
 export const kindOf = (x, id) => { const f = x.k === 'foe' && TOUR.find(t => t.id === id).foes[x.i]; return f ? f.boss ? 'Champion' : f.mini ? 'Contender' : 'Fight' : KINDS[x.k]; };
 export const chap = id => TOUR.findIndex(t => t.id === id) + 1;
 // ---- Otho's bronze: which strips he holds
-export const strips = () => { const own = { roma: S.beat.roma || 0 }, got = []; TOUR.slice(0, 9).forEach((t, i) => { if (beat(t.id) >= 4) got.push(i); }); if (own.roma >= 3) got.push(9); if (own.roma >= 4) got.push(10); if (camp().seen.rom1) got.push(11); return got; };
+export const strips = () => { const own = { roma: S.beat.roma || 0 }, got = []; TOUR.slice(0, 9).forEach((t, i) => { if (beat(t.id) >= 4 && !(!i && camp().f.oce === 'sold' && !camp().seen.ale1)) got.push(i); }); if (own.roma >= 3) got.push(9); if (own.roma >= 4) got.push(10); if (camp().seen.rom1 || at('roma') > 0) got.push(11); return got; };

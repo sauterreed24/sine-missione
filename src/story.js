@@ -31,7 +31,7 @@ export const CHAPTERS = {
     { k: 'foe', i: 2, pre: 'ver3', t: 'Three hundred for a dead man', d: 'Naso makes an offer. Then Glaucus.' },
     { k: 'foe', i: 3, pre: 'inv', post: 'inv2', t: 'The man nobody touches', d: 'Invictus has never thrown his net twice.' }] },
   lugdunum: { t: 'Two cups', d: 'Melitta still sets out two.', steps: [
-    { k: 'scene', s: 'lug1', t: 'What Ursio says at night', d: 'Everyone hears it through the wall.' },
+    { k: 'scene', s: 'lug1', t: 'What Ursio says at night', d: 'Everyone hears it through the tents.' },
     { k: 'foe', i: 0, pre: 'lug2', hurt: .7, t: 'After the beating', d: 'Somebody had you beaten in the street last night. You start at 70% health.' },
     { k: 'foe', i: 1, t: 'Tigris', d: 'Fast, and sure of it.' },
     { k: 'foe', i: 2, t: 'Second sword of the Gauls', d: 'Danaus stands between you and the champion.' },
@@ -167,7 +167,7 @@ export const SCENES = {
       { t: 'I will find him.', f: { sabk: 'word' }, go: [['me', 'Blue hands. I will find him.'], ['sabinus', 'Good. Then we both know where we are.', { cam: 'close', g: 'nod' }]] },
       { t: 'Do not talk to me.', f: { sabk: 'cold' }, go: [['me', 'Do not talk to me.'], ['sabinus', 'No. No, you are right. It is easier.', { cam: 'close' }]] })] },
   sab2: { set: night, axis: [0, 1], cast: { me: { at: [-.6, .9] }, vitalis: { at: [.7, .85] }, sabinus: { foe: ['capua', 0], at: [2.0, .3] }, melitta: { at: [2.8, .7] } }, lines: [
-    when(killed('Sabinus'), [['vitalis', 'Sabinus, of Capua. He was sick behind the amphorae, and he had a brother with blue hands.', { cam: 'mid', hide: ['sabinus', 'melitta'] }], ['vitalis', 'I need something else. Something that was only his. You were nearest to him.', { cam: 'close' }], ['me', 'He said thank you.', { cam: 'close' }], ['vitalis', 'Yes. That will do. That is a good one.', { cam: 'over' }]],
+    when(killed('Sabinus'), [['vitalis', 'Sabinus, of Capua. He was sick behind the amphorae, and he had a brother with blue hands.', { cam: 'mid', hide: ['sabinus', 'melitta'] }], ['vitalis', 'I need something else. Something that was only his. You were nearest to him.', { cam: 'close' }], { if: S => S.camp.f.sabk === 'kind', then: [['me', 'He said thank you.', { cam: 'close' }]], else: [{ if: S => S.camp.f.sabk === 'word', then: [['me', 'I said I would find him. He said that then we both knew where we were.', { cam: 'close' }]], else: [['me', 'I told him not to talk to me. He said I was right, and that it was easier.', { cam: 'close' }]] }] }, ['vitalis', 'Yes. That will do. That is a good one.', { cam: 'over' }]],
       [['melitta', 'He will live. He will have a scar like a gutter and he will tell people a lion did it. Hold still, Sabinus.', { cam: 'mid', g: 'away' }], ['sabinus', 'I have been telling everyone you were lucky.', { cam: 'close', to: 'me' }], ['sabinus', 'I will go on telling them. But I wanted you to know that I know.', { cam: 'close' }], ['vitalis', 'I had already written his name down. Look at this. I have never had to rub one out before.', { cam: 'mid', g: 'give' }]])] },
   phil: { set: day, axis: [0, 1], cast: { me: { at: [-.5, .9], pose: 'stand' }, melitta: { at: [.35, .75] } }, lines: [
     ['melitta', 'Do not move. Everyone thinks it is the sword that kills them. It is the dirt on the sword.', { cam: 'mid' }],
@@ -377,7 +377,8 @@ export const SCENES = {
     ['melitta', 'Say it again, please.', { cam: 'close' }],
     ['me', 'Dama.', { cam: 'close' }],
     when(killed('Celadus'), [['melitta', 'He kept it for ten years, that boy. And I sewed him into his sheet this afternoon and never knew.', { cam: 'close' }]], [['melitta', 'Did he have the bad stitches? Here, on the shoulder?', { cam: 'close', to: 'celadus', g: 'self' }], ['celadus', 'He showed them to everybody. He said his wife was the worst seamstress in Italy, and that nobody was ever to tell her.', { cam: 'close', to: 'melitta' }]]),
-    ['', 'She holds the bronze against her shoulder for a while. Then she gives it to you. "Keep it with the other," she says. "He hated to be on his own."', { cam: 'mid:melitta', act: { melitta: 'give' } }]] },
+    when(S => S.camp.f.oce === 'sold', [['', 'She holds the bronze against her shoulder for a while. Then she gives it to you. "Do not sell this one," she says.', { cam: 'mid:melitta', act: { melitta: 'give' } }]],
+      [['', 'She holds the bronze against her shoulder for a while. Then she gives it to you. "Keep it with the other," she says. "He hated to be on his own."', { cam: 'mid:melitta', act: { melitta: 'give' } }]])] },
   inv: { set: 'ring:verona', sky: 'night', crowd: 0, lamps: [[-.4, .02, -.4, 2.0]], axis: [0, 1], cast: { me: { at: [-3.6, 1.3] }, invictus: { foe: ['verona', 3], at: [1.2, -.4], arms: 1, pose: 'planted' } }, music: 'invictus', noise: 0, wind: .2, lines: [
     ['', 'There is a line in the sand, a perfect circle, drawn with the butt of a trident. He is standing in the middle of it.', { cam: [-1.4, 3.6, 5.4, .6, .5, -.4, 40, .04] }],
     ['invictus', 'That is near enough.', { cam: 'low', g: 'raise' }],
@@ -392,7 +393,7 @@ export const SCENES = {
     ['invictus', 'Fourteen fights, and nobody has touched me. You will want to try. I would rather you did not.', { cam: 'low' }]] },
   inv2: { set: 'camp:verona', when: 'night', axis: [0, 1], cast: { me: { at: [-.8, .9] }, invictus: { foe: ['verona', 3], at: [2.2, .5] }, melitta: { at: [.8, -.2] } }, lines: [
     when(killed('Invictus'), [['melitta', 'I washed him myself. Do you know that nobody had cut his hair in ten years? He would not let the barber near. He did it with that knife.', { cam: 'mid', hide: 'invictus', go: { melitta: [.6, .8, null] } }], ['melitta', 'This was in his fist. I had to open the fingers one at a time. It says Timon.', { cam: 'close', g: 'give' }]],
-      [['invictus', 'You touched me.', { cam: 'mid' }], ['me', 'I hit you with a shield.', { cam: 'close' }], ['invictus', 'Yes. I thought I would mind it more.', { cam: 'close' }], ['invictus', 'I shall put this down here, and I shall step back, and then you can pick it up. It says Timon. He was the one with the knife.', { cam: 'mid', g: 'give' }], ['', 'He puts it on the ground and steps back. Then he thinks about it, and picks it up again, and walks over, and gives it to you with his own hand.', { cam: 'over:invictus', go: { invictus: [.35, .85, null, .9] } }]]),
+      [['invictus', 'You touched me.', { cam: 'mid' }], ['me', 'I hit you.', { cam: 'close' }], ['invictus', 'Yes. I thought I would mind it more.', { cam: 'close' }], ['invictus', 'I shall put this down here, and I shall step back, and then you can pick it up. It says Timon. He was the one with the knife.', { cam: 'mid', g: 'give' }], ['', 'He puts it on the ground and steps back. Then he thinks about it, and picks it up again, and walks over, and gives it to you with his own hand.', { cam: 'over:invictus', go: { invictus: [.35, .85, null, .9] } }]]),
     ['', 'You keep thinking about it on the road. Oceanus said the rope was cut. Celadus saw it cut. And Timon was holding on to it, and he swears nobody did.', { cam: 'close:me' }]] },
   epo: { set: 'ring:lugdunum', sky: 'dusk', crowd: 0, axis: [0, 1], cast: { me: { at: [-1.4, .9] }, epona: { foe: ['lugdunum', 3], at: [.6, .1], yaw: 1.6, fix: 1 } }, music: 'epona', noise: 0, wind: .4, lines: [
     ['', 'He is walking a horse round the arena. He talks to it under his breath, and clicks his tongue, and holds the bridle low. There is no horse.', { cam: [-3.0, 1.0, 5.0, .4, 1.0, 0, 38, .04], act: { epona: 'open' } }],
@@ -491,7 +492,7 @@ export const SCENES = {
   pri: { set: 'ring:roma', sky: 'night', crowd: 0, lamps: [[-.3, .02, .8, 1.8]], axis: [0, 1], cast: { me: { at: [-1.6, 1.0] }, priscus: { foe: ['roma', 2], at: [.5, .1] }, verus: { foe: ['roma', 3], at: [2.0, -.4], pose: 'cross' } }, music: 'priscus', noise: 0, wind: .1, lines: [
     ['', 'Two men are sharing an onion in the middle of the biggest building in the world.', { cam: [-3.6, 1.5, 6.0, .8, 1.0, -.2, 38, .06] }],
     ['priscus', 'You are the one with the bronze. We heard. Every town you leave, somebody writes to us.', { cam: 'mid' }],
-    ['verus', 'Diocles wrote. He cannot even write.', { cam: 'close', to: 'priscus' }, ],
+    when(killed('Oceanus'), [['verus', 'Nobody wrote about Diocles. That was how we knew.', { cam: 'close', to: 'priscus' }]], [['verus', 'Diocles wrote. He cannot even write.', { cam: 'close', to: 'priscus' }]]),
     ['priscus', 'I held the bank. That was all I did. When the rope went, some of them were still near enough to pull out, if there was somebody to stand there. So I stood there.', { cam: 'close' }],
     ['verus', 'He stood there until noon. With one shield. I watched him from the water.', { cam: 'close', to: 'me' }],
     ['me', 'Did you see the merchant?', { cam: 'close' }],
@@ -516,7 +517,7 @@ export const SCENES = {
     ['verus', 'I do not know. I was not counting. He says eleven.', { cam: 'close' }],
     ['verus', 'Win or lose, whoever is standing says the names. If it is me, I shall say yours too. Agreed?', { cam: 'close', g: 'give' }],
     ['me', 'Agreed.', { cam: 'close' }]] },
-  end: { set: 'ring:roma', sky: 'rome', crowd: 1, axis: [0, 1], cast: { me: { at: [-1.0, .9] }, titus: { at: [.9, .7] }, naso: { at: [3.2, -.2] }, guard: { at: [3.9, .2] }, melitta: { at: [-2.6, .3] }, ursio: { at: [-2.0, -.6] } }, music: 'libertas', noise: .35, lines: [
+  end: { set: 'ring:roma', sky: 'rome', crowd: 1, axis: [0, 1], cast: { me: { at: [-1.0, .9] }, titus: { at: [.9, .7] }, naso: { at: [3.2, -.2] }, guard: { at: [3.9, .2] }, melitta: { at: [-2.6, .3] }, ursio: { at: [-2.0, -.6] } }, music: 'sine', noise: .35, lines: [
     ['', 'The emperor of Rome comes down on to the sand himself. Nobody can remember that happening before. He is shorter than his coins.', { cam: 'wide', hide: ['naso', 'guard'] }],
     ['titus', 'You may ask for something. It is usually money.', { cam: 'mid', g: 'open' }],
     ['', 'You take the bag from your belt and lay them out on the sand, one beside the other. Twelve strips of bronze. The edges fit.', { cam: 'close:me', act: { me: 'give' } }],
@@ -544,6 +545,6 @@ function roll(S) {
     ['me', y('Timon', 'Invictus', '"Here." There is an empty seat on each side of him. Then somebody sits down in one, and he lets them.', 'Nobody answers.') + ' ' + y('Litaviccos', 'Epona\'s Son', '"I will answer for that one," says a Gaul by the gate.', 'Nobody answers.'), { cam: 'mid' }],
     ['me', y('Florus', 'Mordax', '"Here," and then, after a moment, "a Greek, a Gaul and a gladiator walk into an amphitheatre." People laugh. He looks astonished.', 'Nobody answers.') + ' ' + y('Placidus', 'Ferox', 'A big man lifts one hand.', 'Nobody answers.'), { cam: 'close' }],
     ['me', y('Gemellus', 'Mavortius', '"He is here," says his brother.', 'Nobody answers.') + ' ' + y('Onesimus', 'Ptolemaeus', 'A man stands up, and opens his mouth, and for once in his life says one word. "Here."', 'Nobody has ever answered to that one.'), { cam: 'mid' }],
-    ['me', y('Euxenius', 'Euxenius', '"Present." It carries to the back row without any effort at all.', 'Nobody answers.') + ' ' + y('Priscus', 'Priscus', '"Here." "Verus." "Here." They say it together.', 'Nobody answers. "Verus." For a long time he says nothing, and then he says, "Here. For both."'), { cam: 'close' }],
+    ['me', y('Euxenius', 'Euxenius', '"Present." It carries to the back row without any effort at all.', 'Nobody answers.') + ' ' + '"Priscus." ' + (a('Priscus') && a('Verus') ? '"Here." "Verus." "Here." They say it together.' : a('Verus') ? 'Nobody answers. "Verus." For a long time he says nothing, and then he says, "Here. For both."' : a('Priscus') ? '"Here." "Verus." Priscus answers that one as well. "Here," he says, and sits down.' : 'Nobody answers. "Verus." Nobody answers.'), { cam: 'close' }],
     ['', n > 8 ? 'By the end the whole amphitheatre is saying them after you, fifty thousand people, one name at a time.' : n > 4 ? 'Some of the names go up into the seats and somebody catches them. Some of them do not come back.' : n > 0 ? 'It is mostly silence. You leave a gap after each of them all the same.' : 'You read them out to a building full of people, and not one of them answers. You know exactly why. You were there each time.', { cam: 'wide' }]];
 }

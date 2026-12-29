@@ -62,6 +62,7 @@ export const audio = {
   ready(n) { this.next = n; if (n) this.cue(n)?.catch(quiet); },
   cue(n) { if (!C || !LOOPS[n]) return; const keep = new Set([...files(n), ...(this.cur ? files(this.cur.n) : []), ...(this.next ? files(this.next) : [])]); for (const k of Object.keys(LOOPS).flatMap(files)) if (buf[k] && !keep.has(k)) delete buf[k]; return Promise.all(files(n).map(load)); },
   music(n) {
+    if (n !== 'off' && !LOOPS[n]) n = 'ludus'; // a name nobody has written music for must never stop a scene
     if (this.want === n && (this.cur || this.wait || n === 'off')) return; this.want = n; if (this.cur && this.cur.n !== n) { const c = this.cur, t = C.currentTime; this.cur = null; const T = n === 'judicium' || n === 'off' ? .35 : .7; to(c.g.gain, 0, T); c.s.forEach(s => s.stop(t + T * 6)); } if (n === 'off' || this.cur) return;
     const k = this.wait = {}; this.cue(n).then(B => { if (this.wait !== k) return; this.wait = null; if (this.want !== n) return; const t = Math.max(C.currentTime + .06, this.stingT || 0), g = G(n === 'bestiae' ? .85 : 1, musG), c = this.cur = { n, g, t, s: [], l: [], pos: 0, pt: t, rate: this.fury && LOOPS[n][2] ? UP : 1 }; this.inten = Math.min(this.inten, .5); B.forEach((b, i) => { const s = C.createBufferSource(), l = G(this.layer(i, B.length), g); s.buffer = b; s.loop = true; s.loopStart = .25; s.loopEnd = .25 + LOOPS[n][0]; s.connect(l); s.playbackRate.value = c.rate; s.start(t, .25); c.s.push(s); c.l.push(l); }); }).catch(() => { if (this.wait === k) { this.wait = null; this.want = 'off'; } });
   },
