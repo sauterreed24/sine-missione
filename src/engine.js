@@ -93,7 +93,7 @@ class Engine {
     this.pass(this.mOut, null);
   }
   punch(k) { if (!this.calm) this.pk = Math.max(this.pk || 0, k); } // a short lens kick on heavy hits
-  hitstop(s) { this.freeze = Math.max(this.freeze, s); }
+  hitstop(s) { if (s >= this.freeze) this.freeze = this.frz = s; this.struck = true; }
   slowmo(scale, dur) { if (!this.slow || scale <= this.slow.scale) this.slow = { scale, t: dur, d: dur }; }
   start(tick) {
     let last = performance.now(); this.tick = tick;
@@ -102,7 +102,7 @@ class Engine {
   }
   step(dt) {
     this.real += dt; this.dtr = dt; if (this.pk) this.pk = this.pk < .004 ? 0 : this.pk * Math.exp(-dt * 9); let s = this.timeScale; if (this.slow) { this.slow.t -= dt; const k = clamp(this.slow.t / Math.min(.25, this.slow.d)); s *= lerp(1, this.slow.scale, k); if (this.slow.t <= 0) this.slow = null; }
-    let g = dt * s; if (this.freeze > 0) { this.freeze -= dt; g *= .04; } this.time += g; this.tick(g, dt); this.render();
+    let g = dt * s; if (this.freeze > 0) { this.freeze -= dt; g *= lerp(.32, .04, clamp((this.frz - this.freeze - dt) / .05)); } this.struck = false; /* the blow runs into the stop, it is not cut off by it */ this.time += g; this.tick(g, dt); this.render();
   }
   adapt(ms) { this.ft = lerp(this.ft, Math.min(ms, 45), .05); this.fps = 1000 / this.ft; if (!this.auto) return; this.acc = (this.acc || 0) + ms; if (this.acc < 2500) return; this.acc = 0;
     // a slow machine gives up the trimmings first and sharpness last; a passing hitch is made good again
