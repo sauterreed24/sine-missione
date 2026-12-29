@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { V, clamp, damp, lerp, esc } from './util.js';
 import { engine } from './engine.js';
 import { LABEL, ALT } from './input.js';
-import { EDGE, LEARN, TELL, TELLHOW } from './data.js';
+import { FLOW, EDGE, LEARN, TELL, TELLHOW } from './data.js';
 import { SPECIES } from './beast.js';
 const v3 = V(), v4 = new THREE.Vector4();
 const txt = (e, t) => { if (e._t !== t) { e._t = t; e.textContent = t; } }, htm = (e, t) => { if (e._h !== t) { e._h = t; e.innerHTML = t; } }, cls = (e, c, on) => { on = !!on; if (e['_' + c] !== on) { e['_' + c] = on; e.classList.toggle(c, on); } };
@@ -56,7 +56,7 @@ export class Hud {
       case 'block': if (me) { this.feedback(M.p.gear.weapon ? `Guarded. ${L.heavy} hits back` : 'Guarded', 'mid'); } else { if (!M.threat()) this.number(a[1].from.foe.fig.bone('spine_03', v3), 'Blocked', 'dim'); if (++this.blk > 2) { this.blk = 0; this.advice('guard', X.beast ? '' : `${He(X)} hides behind a guard. Hold ${key(L.block)} and tap ${key(L.light)} close up to grab and throw ${him(X)}.`, 3); } } break;
       case 'parry': if (me) { this.call('Parry!', 'good'); this.openT = 1.5; } else this.feedback(`${He(X)} parried you`, 'bad'); break;
       case 'answered': if (a[1]?.player) this.call('Answered!', 'good'); break;
-      case 'edge': if (me) { this.call(`${a[1].n} ready`, 'good'); } break; case 'edgeon': if (me) this.call(a[1].n + '!', 'good'); break; case 'mad': this.call(`${He(X)} has gone mad with pain`, 'bad'); break; case 'blown': this.call(`${He(X)} is out of breath`, 'good'); break;
+      case 'edge': if (me) { this.call(`${a[1].n} ready`, 'good'); } break; case 'edgeon': if (me) this.call(a[1].n + '!', 'good'); break; case 'ender': if (me && a[1] !== undefined) this.call(FLOW[a[0].clsId][a[1]][0], 'good'); break; case 'mad': this.call(`${He(X)} has gone mad with pain`, 'bad'); break; case 'blown': this.call(`${He(X)} is out of breath`, 'good'); break;
       case 'perfect': if (me) { this.call('Perfect dodge', 'good'); this.openT = .8; } break;
       case 'broken': if (me) this.call('Your guard is broken', 'bad'); else if (X.reelT > 0) { this.call(`${He(X)} is reeling!`, 'good'); this.openT = 2.1; } else { this.call(`${His(X)} guard is broken`, 'good'); this.openT = 1; } break;
       case 'shieldoff': this.call(me ? 'You lost your shield' : `${His(X)} shield is gone`, me ? 'bad' : 'good'); break; case 'saved': this.call(me ? 'The net cord holds. You stay up!' : 'Not finished yet', me ? 'good' : 'bad'); break; case 'helmoff': this.call(me ? 'Your helmet is off' : `${His(X)} helmet is off`, me ? 'bad' : 'good'); break;

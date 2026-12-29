@@ -171,7 +171,7 @@ function extras(fig, k, add, G) {
 export function dress(fig, kit) { // kit: {helm, shield, weapon, off, manica:'r'|'l'|'lr', greaves:{l,r}, pads, body, galerus, colours...}
   undress(fig); const sh = fig.shape, j = sh.j, G = fig.gear = { list: [], garments: [] }, D = bodyData(), k = kit;
   const add = (fn, mat) => { const m = fig.addSkinned(garment(sh, fn), mat); G.garments.push(m); return m; }; const cloth = k.cloth || '#8e2a1c';
-  add(GARMENTS.briefs(sh, { off: .013 }), garmentMaterial('linen', { col: cloth }));
+  add(GARMENTS.briefs(sh, { off: .0035, leg: .12 }), garmentMaterial('linen', { col: new THREE.Color(cloth).multiplyScalar(.52) }));
   if (fig.look.sex === 'f') add(GARMENTS.chest(sh, {}), garmentMaterial('wrap', { col: k.linen || '#cdbf9f', f: 34 }));
   if (k.body === 'mail') { const arms = []; add(torsoMail(sh, 1), garmentMaterial('mail', { col: METALS[k.metalB || 'iron'].c })); }
   if (k.body === 'tunic') { const m = fig.addSkinned(hang(sh, garment(sh, torsoMail(sh))), garmentMaterial('linen', { col: k.linen || '#efe8d8' })); G.garments.push(m); }
