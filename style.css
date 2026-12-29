@@ -213,3 +213,6 @@ body:has(.sheet.cup) #hint,body:has(.sheet.cups) #hint{display:none}
 .tov{display:flex;align-items:center;justify-content:center;gap:22px;margin:4px 0 10px}.tov b{font-size:64px;line-height:1;color:#ffd873}.cl button p strong{color:inherit;font-weight:600}.cl button .lrl{align-self:center}
 /* the Long Day: three gifts, and what he already carries */
 .g3{grid-template-columns:repeat(3,1fr);gap:10px}.g3 button svg{width:44px;height:44px;fill:none;stroke:#ffd873;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.g3 button b{font-size:21px}.g3 button{min-height:170px}.gifts{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}.gifts span{display:inline-flex;align-items:center;gap:6px;font-size:16px;color:#efe4cc}.gifts svg{width:20px;height:20px;fill:none;stroke:#ffd873;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.nxt{margin:10px 0 0;padding-top:10px;border-top:1px solid #5a4a3e;font-size:17px}@media (max-width:700px){.g3{grid-template-columns:1fr}.g3 button{min-height:0;grid-template-columns:auto 1fr;gap:2px 12px}.g3 button svg{grid-row:1/3}}
+
+/* on a phone the arena note gives way while a blow is announced */
+.tip.dim{transition:opacity .15s}.istouch .tip.dim{opacity:0}

@@ -69,7 +69,7 @@ Every opponent shrugs off one kind of attack and is weak to another. You see bot
 
 Don't swing without a break. He reads it, parries and hits back. A guard, a dodge or a short pause starts the count again. The same heavy attack over and over also loses its force.
 
-In his second half a champion strings his tricks together. Get through a whole run of them untouched and he reels: that is your moment for a brutal strike.
+In his second half a champion strings his tricks together. Get through a whole run of them untouched and he reels: that is your moment for a brutal strike. He has one too: let a big red-ring blow of his land in that half and he makes a show of you. Dodge red, always.
 
 Beat a city's champion and you learn his move. Under Upgrades you can carry it on O in place of your class special. The eight fighting traits are there too: you earn them by the way you fight, and wear one at a time.
 
