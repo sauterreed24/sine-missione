@@ -88,7 +88,7 @@ export class Trick {
     if (m.raged && !this.hot) { this.hot = true; this.next = .4; this.i = 0; this.wait = 0; } this.next -= dt;
     if (this.q.length) { // the next blow of the same run comes straight away
       if (DOWN.includes(f.state) || !['free', 'attack', 'evade'].includes(m.state)) { this.q = []; this.next = rand(6, 9); return false; } if (this.next > 0 || m.state !== 'free') return true; const k = this.q[0]; if (this.can(k)) { this.q.shift(); return this.begin(k, f, w); } this.wait = (this.wait || 0) + dt; if (this.wait > 1.5) { this.q = []; this.next = rand(6, 9); return false; } if (k === 'rush') return this.back(m); m.move.subVectors(f.pos, m.pos).setY(0).normalize(); m.sprint = m.dist() > 3; return true; }
-    if (this.next > 0 || m.state !== 'free' || !m.armed || m.w.cine) return false;
+    if (this.next > 0 || m.state !== 'free' || !m.armed || m.w.cine || m.w.terms?.mute(m)) return false;
     const S = this.pick(), k = S[0]; if (!f.player || DOWN.includes(f.state) || !this.can(k)) { this.wait = (this.wait || 0) + dt; if (this.wait > (this.late ? 2.4 : 4)) { this.i++; this.wait = 0; this.next = 1.5; return false; } if (k === 'rush' && this.wait < 1.6 && m.dist() < 2.6 && !DOWN.includes(f.state)) { if (this.wait <= dt * 1.5 && m.dist() < 1.9) m.cmd('evade', V().subVectors(m.pos, f.pos).setY(0).normalize()); return this.back(m, dt); } return false; }
     if (k !== 'hurl') this.i++; this.q = S.slice(1); this.run = S.length; this.took = f.stats.taken; return this.begin(k, f, w);
   }
