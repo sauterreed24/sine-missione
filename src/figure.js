@@ -59,7 +59,7 @@ export class Figure {
     this.thumbAx = {}; for (const s of 'lr') { const b = this.B[s], a = j['thumb_01_' + s], t = j['thumb_03_' + s].clone().sub(a).normalize(); const goal = b.pn.clone().multiplyScalar(.9).addScaledVector(b.g, -.75).addScaledVector(b.fd, .25).normalize(), g2 = b.g.clone().multiplyScalar(-.6).addScaledVector(b.fd, .75).addScaledVector(b.pn, .2).normalize(); this.thumbAx[s] = [t.clone().cross(goal).normalize(), t.clone().cross(g2).normalize()]; }
     this.anchor = V().addVectors(j.thigh_l, j.thigh_r).multiplyScalar(.5);
   }
-  place(p, yaw) { this.hop = null; this.pos.copy(p); this.yaw = yaw; this.feet.forEach((f, i) => { f.t = 1; this.home(i, f.p); f.y = yaw; }); this.fresh = true; }
+  place(p, yaw) { this.hop = null; this.pos.copy(p); this.yaw = yaw; this.feet.forEach((f, i) => { f.t = 1; f.sw = f.dn = f.out = false; f.lift = f.roll = f.air = f.l0 = f.r0 = 0; this.home(i, f.p); f.y = yaw; }); this.going = false; this.fresh = true; } // nothing of the last shot's stride comes along
   home(i, out) { const p = this.pose, x = i ? -p[F.rfx] : p[F.lfx], z = (i ? p[F.rfz] : p[F.lfz]) * (this.zk ?? 1), c = Math.cos(this.yaw), s = Math.sin(this.yaw); return out.set(this.pos.x + x * c + z * s, 0, this.pos.z - x * s + z * c); }
   // a dodge is one spring off the far foot: the near leg reaches out first, the far one pushes, then follows, and he lands in his stance
   leap(dir, dist, dur) { const c = Math.cos(this.yaw), s = Math.sin(this.yaw), lx = dir.x * c - dir.z * s; const f = Math.abs(lx) > .35 ? (lx > 0 ? 0 : 1) : dir.x * s + dir.z * c > 0 ? (this.pose[F.lfz] > this.pose[F.rfz] ? 0 : 1) : (this.pose[F.lfz] > this.pose[F.rfz] ? 1 : 0); this.hop = { t: 0, dur, first: f, x: this.pos.x + dir.x * dist, z: this.pos.z + dir.z * dist, dx: dir.x, dz: dir.z, a: [null, null] }; }
@@ -82,7 +82,7 @@ export class Figure {
   impulse(dir, power) { const c = Math.cos(-this.yaw), s = Math.sin(-this.yaw), x = dir.x * c + dir.z * s, z = -dir.x * s + dir.z * c; this.fl.v.x += z * power; this.fl.v.z += -x * power; this.fl.v.y += (Math.random() - .5) * power * .9; this.fl.pv.addScaledVector(dir, power * .10); }
   update(dt) {
     this.dtA = Math.max(dt, 1e-4); if (this.ragdoll) { this.armL = null; this.ragdoll.apply(this); this.finish(dt); return; }
-    if (this.fresh) { this.fresh = false; } if (!this.airborne) this.step(dt);
+    if (this.fresh) { this.fresh = false; const sp = Math.hypot(this.vel.x, this.vel.z), k = sp > .35 && sp < 2.6 ? .20 : 0; this.feet.forEach((f, i) => { this.home(i, f.p); f.p.addScaledVector(this.vel, i ? -k : k); }); } /* the feet belong under the pose he has now, and a walking man is seen in mid stride */ if (!this.airborne) this.step(dt);
     const p = this.pose, f = this.fl, B = this.B, j = this.shape.j, W = this.wp, Q = this.wq, bi = this.D.bi;
     for (const [a, v] of [[f.a, f.v], [f.p, f.pv]]) { v.addScaledVector(a, -190 * dt); v.multiplyScalar(Math.exp(-15 * dt)); a.addScaledVector(v, dt); }
     f.a.clampLength(0, .9); f.p.clampLength(0, .3); this.breath += dt * (1.6 + this.fatigue * 4.5); const br = Math.sin(this.breath) * (.012 + this.fatigue * .035);
