@@ -51,5 +51,6 @@ export function hairMat(o) { // {col, tip, face, a2c}
         float back=pow(clamp(dot(-V,l.direction),0.,1.),5.); R.directDiffuse+=l.color*material.diffuseColor*(df*.36+back*.35); R.directSpecular+=l.color*wrap*hO*((vec3(.012)+material.diffuseColor*.10)*s1+material.diffuseColor*.40*s2)*(.35+.9*hS)*${o.face ? '.3' : '1.'}; }
       void RE_Direct_Physical(`).replace(/#define RE_Direct\s+RE_Direct_Physical/, '#define RE_Direct RE_Direct_Hair'))
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectSpecular*=.30*hO; reflectedLight.indirectDiffuse*=mix(.55,1.,hO);'); };
+  { const c = m.onBeforeCompile; m.onBeforeCompile = s => { c(s); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\nnormal*=faceDirection; // a lock has no inside: seen from behind it is lit like the rest of the head\n{ vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz); normal=normalize(normal-up*min(0.,dot(normal,up)+.10)*1.1); }\n#endif'); }; }
   m.customProgramCacheKey = () => 'hair' + (o.face ? 1 : 0); return m;
 }
