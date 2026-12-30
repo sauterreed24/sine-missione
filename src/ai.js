@@ -72,8 +72,8 @@ export class Brain {
   // one beat of a learned string
   beat(D, R, f, to, sd) {
     const m = this.me, c = this.str.shift(); this.chain = 0; this.next = Math.max(this.next, rand(.5, 1.1) * lerp(1.4, .7, this.sk)); switch (c) {
-      case 'L': return m.cmd('light'); case 'E': m.cmd('heavy'); m.buf.s = 1; if (this.strC && this.strA === this.str) m.buf.c = this.strC; this.strC = null; return; case 'H': m.cmd('heavy'); m.buf.s = 1; return; case 'h': m.cmd('heavy'); m.buf.s = 2; m.buf.h = rand(.42, .62); return;
-      case 'F': m.feintNext = true; m.cmd('heavy'); m.buf.s = 2; return; case 'J': m.cd.leap = rand(3, 5); return m.cmd('heavy', D > R + .3 ? to : null);
+      case 'L': return m.cmd('light'); case 'E': case 'H': case 'h': m.cmd('heavy'); if (m.buf) { /* a vow can stay his hand */ m.buf.s = c === 'h' ? 2 : 1; if (c === 'h') m.buf.h = rand(.42, .62); if (c === 'E' && this.strC && this.strA === this.str) m.buf.c = this.strC; } if (c === 'E') this.strC = null; return;
+      case 'F': m.feintNext = true; m.cmd('heavy'); if (m.buf) m.buf.s = 2; else m.feintNext = false; return; case 'J': m.cd.leap = rand(3, 5); return m.cmd('heavy', D > R + .3 ? to : null);
       case 'S': return m.cd.skill <= 0 && !(m.cls.skill === 'counter' && m.state === 'attack') ? m.cmd('skill') : m.cmd('light'); case 'P': return m.cd.special <= 0 && m.sk.has('special' + m.clsId) ? m.cmd('special') : m.cmd('heavy');
       case 'G': if (m.state === 'free' && f.state === 'free' && !(f.grabT > 0) && D < 1.9) m.attack('grab'); return; case 'B': return m.cmd('evade', to.clone().negate()); case 'R': return m.cmd('evade', V().addScaledVector(sd, this.side).addScaledVector(to, .25).normalize());
       case 'C': this.guard = rand(.6, 1.1); this.strT = this.guard; return; case 'T': return m.cmd('taunt'); case '.': this.strT = lerp(.42, .26, this.sk); } }
