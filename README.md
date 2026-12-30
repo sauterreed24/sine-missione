@@ -1,12 +1,22 @@
 # Sine Missione
 
-A gladiator fighting game set in AD 79 to 80. One fighter, eight classes, ten arenas.
+A gladiator fighting game set in AD 79 to 80. One fighter, eight classes, ten arenas, from Capua to the opening of the Colosseum. It runs in a web browser, with nothing to install.
 
-[![Titus in his box, a man thrown into a fire bowl, and lightning in Lugdunum: click to play](docs/fight.webp)](https://claude.ai/artifact/QgDqi675ESvsnSrRixpLPm)
+![Titus in his box, a man thrown into a fire bowl, and lightning in Lugdunum](docs/fight.webp)
 
-## [Play it in your browser](https://claude.ai/artifact/QgDqi675ESvsnSrRixpLPm)
+## Play
 
-The link opens only for the owner's claude.ai account until the page is shared from its Share menu.
+Download this repository, serve the folder, and open http://localhost:8000:
+
+```bash
+git clone https://github.com/sauterreed24/sine-missione.git
+```
+
+```bash
+python3 -m http.server 8000 -d sine-missione
+```
+
+It needs WebGL 2, which current Chrome, Edge, Firefox and Safari all have. The first visit downloads about 22 MB. The game is violent: blood can be turned down or off in Options.
 
 | The school | The tour map |
 | --- | --- |
@@ -14,11 +24,32 @@ The link opens only for the owner's claude.ai account until the page is shared f
 
 | Titus and Domitian in the box at Rome | About to be thrown into the fire at Alexandria |
 | --- | --- |
-| ![The emperor Titus in the box, with his name on the cloth below](docs/box.jpg) | ![A murmillo grabbing his opponent beside a burning bowl](docs/fire.jpg) |
+| ![The emperor Titus in his toga, between his brother and an old senator](docs/box.jpg) | ![A murmillo grabbing his opponent beside a burning bowl](docs/fire.jpg) |
 
-| A hunt at Leptis Magna | |
-| --- | --- |
-| ![A lion standing over a fallen murmillo](docs/hunt.jpg) | **What is in it**<br>A campaign in ten chapters with 59 played scenes. In AD 69 an emperor promised two thousand gladiators their freedom and led them to a river; ten years later twelve men each keep a strip of the bronze that promise was written on. You start in the school at Capua, with a wooden sword, and every champion you meet tells you a different story about who cut the rope. What you choose, and whom you spare, changes what is said afterwards. Eleven of the fights have a rule of their own: chained to a man at the wrist, inside a ring of fire, on points, bareheaded, in noon heat with six jars of water.<br>A tournament mode: five cups for eight or sixteen men, a draw you can walk through with the keys, and a page for every man in it with his life, strengths, weak spots, habits and gifts. The better he is, the later you meet him.<br>The Long Day: one man after another until you fall, one of three gifts after every win, and a champion every fifth man whose move you can take.<br>Trials: eight one-minute tests, one for each class, with three laurels in each.<br>An upgrade tree with eight branches. Every few points it asks you to choose one of two gifts, and you can swap later.<br>40 opponents, each with his own body, gear, voice and habits you can learn and beat, and 10 special shows across ten cities: group fights, three in a row, and hunts against a leopard, a bear and a lion.<br>Eleven champions, each with his own look, voice, music, scenes, words and way of coming on to the sand (one is already sitting there, one sends his javelin first, one runs straight at you), and a trick of his own: a charge across the sand, sand in your eyes, a whirlwind, three javelins, a trap you must not spring. Break one down and he throws off his helmet and fights a second fight: one smashes the ground so a ring of earth comes at you, one calls lightning down, one vanishes into a sandstorm, one plays dead. Bring him to the edge and he locks blades with you one last time.<br>Before every champion stands his contender, a named strong man with a trick, a rage and a bigger purse of his own.<br>Fifteen legends, real men whose names came down to us: Spartacus, Crixus, Flamma, Spiculus, Hermes, Petraites, Columbus, Asteropaeus, Publius Ostorius, Marcus Attilius, Carpophorus, Pacideianus, Bato, the emperor Commodus, and Priscus and Verus as a two-against-two. Each has his own stance, walk and tricks, and a card that says what is known and what we made up. Beat one and you take his guard, his walk, his celebration or his move.<br>Your own fighting style: choose how he stands, walks, celebrates, and which cuts make up his combo.<br>Practice mode: spar for as long as you like. Pick any class for yourself and your opponent, change either man mid-session, and choose how he fights, from standing still to brutal.<br>Watch it again: after a fight, see its best moments and the last blow once more in slow motion, from new sides, with a camera you can move. Or pause at any time and choose Look around to walk round the frozen fight.<br>Eight classes you can switch between, each with its own mastery and a power only it has: fill it your class's way, then press heavy attack.<br>The real men who ruled each place in AD 79 and 80 watch from the box. Do what they order and win their favour.<br>Something different to use or fear in every arena: fire bowls, spikes, a chained bear, lightning, mud, an earthquake.<br>Side bets, school events, returning rivals, forging, training and trophies.<br>Ten champions, each with a named weapon, piece of armour or charm to win and use.<br>Four kinds of execution, with blood you can turn down or off in Options.<br>Four difficulty levels, a practice lesson and an endless mode. |
+## What is in it
+
+**Ways to play**
+
+- **Campaign.** Ten chapters with 59 played scenes. In AD 69 an emperor promised two thousand gladiators their freedom and led them to a river. Ten years later twelve men each keep a strip of the bronze that promise was written on, and each tells a different story about who cut the rope. What you choose, and whom you spare, changes what is said afterwards.
+- **Tournament.** Five cups for eight or sixteen men, with a bracket you can walk through and a page for every man in it: his life, strengths, weak spots and habits.
+- **The Long Day.** One man after another until you fall, with a gift after every win.
+- **Trials.** Eight one-minute tests, one for each class.
+- **Practice.** Spar for as long as you like, any class against any class, at seven levels.
+
+**The fights**
+
+- Eight historical classes you can switch between, each with a power only it has.
+- 40 opponents, each with his own body, gear, voice and habits you can learn and beat.
+- Eleven champions with their own music, scenes, tricks and a second fight when you break them, and a contender before each one.
+- Fifteen real men whose names came down to us, among them Spartacus, Flamma, Spiculus, Commodus, and Priscus and Verus as a pair. A card says what is known and what was made up.
+- Something to use or fear in every arena: fire bowls, spikes, a chained bear, lightning, mud, an earthquake.
+- The men who really ruled each place in AD 79 and 80 watch from the box.
+
+**Your gladiator**
+
+- An upgrade tree with eight branches, forging, painted armour, and named weapons to win.
+- His stance, his walk, his celebration, and which cuts make up his combo.
+- Four difficulty levels, and a replay of the best moments after a fight.
 
 ## Controls
 
@@ -83,14 +114,6 @@ In menus: WASD or arrows to move, Enter to choose, Q and E to switch tabs, citie
 
 Touch controls appear on phones and tablets.
 
-## Run it yourself
-
-Serve this folder over HTTP and open `index.html`:
-
-```bash
-python3 -m http.server 8000
-```
-
 ## Layout
 
 | File | What it does |
@@ -125,7 +148,7 @@ python3 -m http.server 8000
 | `src/rulers.js` | Who sits in the box in each city: name, office, tastes, sources |
 | `src/stage.js` | What each arena does to the fighters: posts, fire, spikes, lightning, tremors, mud, wind, javelins, chained beasts |
 | `src/alive.js` | How the arena answers the fight: birds, smoke, petals and ash in the air, cloths and flowers from the stands, storm light, the golden sky and the eclipse |
-| `src/stands.js`, `src/people.js` | The crowd, the emperor or governor in the box with his guests, the horn players |
+| `src/stands.js`, `src/people.js`, `src/mantle.js` | The crowd, togas, the emperor or governor in the box with his guests, the horn players |
 | `src/mats.js` | Scanned metal, leather, cloth, wood, stone and sand, shared by everything |
 | `src/physics.js`, `src/fx.js` | Cloth, nets, ragdolls, props, blood, dust |
 | `src/gore.js` | Blood that runs down skin and soaks into cloth, and blood in the air |
@@ -135,6 +158,6 @@ python3 -m http.server 8000
 
 ## Credits
 
-Body and skin: MakeHuman (CC0). Facial relief: Lee Perry-Smith head scan, Infinite-Realities (CC BY 3.0). Surfaces: Poly Haven and ambientCG (CC0). Relief: Terrain Tiles on AWS (SRTM, GMTED2010, ETOPO1). Rivers: Natural Earth (public domain). Text: Alegreya Sans (SIL OFL 1.1). Rendering: three.js (MIT, see `vendor/LICENSE`).
+Body and skin: MakeHuman (CC0). Facial relief: Lee Perry-Smith head scan, Infinite-Realities (CC BY 3.0). Surfaces: Poly Haven and ambientCG (CC0). Relief: Terrain Tiles on AWS (SRTM, GMTED2010, ETOPO1). Rivers: Natural Earth (public domain). Text: Alegreya Sans (SIL OFL 1.1, see `assets/ALEGREYA-SANS-OFL.txt`). Rendering: three.js (MIT, see `vendor/LICENSE`).
 
 Full list, with sound and music: [CREDITS.md](CREDITS.md).
