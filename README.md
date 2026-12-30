@@ -6,15 +6,7 @@ A gladiator fighting game set in AD 79 to 80. One fighter, eight classes, ten ar
 
 ## Play
 
-Download this repository, serve the folder, and open http://localhost:8000:
-
-```bash
-git clone https://github.com/sauterreed24/sine-missione.git
-```
-
-```bash
-python3 -m http.server 8000 -d sine-missione
-```
+**[Play it in your browser](https://sauterreed24.github.io/sine-missione/)**
 
 It needs WebGL 2, which current Chrome, Edge, Firefox and Safari all have. The first visit downloads about 22 MB. The game is violent: blood can be turned down or off in Options.
 
@@ -113,6 +105,18 @@ In scenes: Enter, Space or J for the next line, Esc to skip to the next choice.
 In menus: WASD or arrows to move, Enter to choose, Q and E to switch tabs, cities or tournament opponents, Esc to go back.
 
 Touch controls appear on phones and tablets.
+
+## Run it yourself
+
+There is no build step. Download the repository, serve the folder, and open http://localhost:8000:
+
+```bash
+git clone https://github.com/sauterreed24/sine-missione.git
+```
+
+```bash
+python3 -m http.server 8000 -d sine-missione
+```
 
 ## Layout
 
