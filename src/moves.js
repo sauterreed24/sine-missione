@@ -58,6 +58,8 @@ export const FIDGET = {
   dimachaerus: [[{ r: [.05, -.06, .60], rd: [-.75, .65, .2], l: [.0, .0, .58], ld: [-.75, .65, .3], cPitch: .1 }, 1.0, 3], [{ r: [.55, -.30, .36], rd: [.7, .55, .4], l: [.42, -.24, .42], ld: [.6, .6, .5] }, 1.1, 2]],
   scissor: [[{ r: [.05, -.22, .52], rd: [-.85, .5, .2], l: [.0, -.14, .60], ld: [-.7, .7, .1] }, 1.2, 4], [{ l: [.16, -.02, .66], ld: [-.6, .75, .3], cRoll: -.12, nRoll: -.1 }, 1.1, 1]],
 };
+// single cuts, kicks and turns, and the tools that made them: chains.js strings them together
+export const PARTS = {}, FORGE = {};
 const E = {}; const def = (n, m) => E[n] = { name: n, root: [], hit: [], cost: 0, ...m };
 // k: [time, overrides]; hit: [from, to, source, damage multiplier, options]; root: [from, to, metres forward]
 export const mirror = o => { const q = {}; const sw = { r: 'l', l: 'r', rd: 'ld', ld: 'rd', rk: 'lk', lk: 'rk', rel: 'lel', lel: 'rel', rcurl: 'lcurl', lcurl: 'rcurl' }; for (const k in o) { if (sw[k]) q[sw[k]] = o[k]; else if (/Yaw|Roll|^hx$|spin/.test(k)) q[k] = -o[k]; else q[k] = o[k]; } return q; };
@@ -164,7 +166,7 @@ export const REACT = {
   netted: { hYaw: -.3, hy: -.20, cPitch: .35, look: .2, r: [.15, -.42, .42], rd: [-.4, .6, .5], l: [.12, -.35, .42], ld: [-.8, .3, .2], lk: [.1, .2, 1], two: 0, snarl: 1, shout: .6 }, guard: { cPitch: .02, hPitch: -.06, hz: -.06 },
 };
 export const EVADE = { hy: -.24, hPitch: .22, cPitch: .22, r: [.38, -.50, .15], l: [.0, -.35, .5], snarl: .3 };
-export const RUN = { hPitch: .22, cPitch: .12, hYaw: -.18, cYaw: 0, hy: -.05, two: 0, r: [.30, -.72, .12], rd: [.1, .35, .9], l: [.05, -.52, .42], ld: [-.9, 0, .3], lk: [.35, 0, .9] };
+export const RUN = { hPitch: .15, cPitch: .15, nPitch: -.08, hYaw: 0, cYaw: 0, hy: -.03, hz: .02, lfx: .075, rfx: .075, lfz: 0, rfz: 0, lfa: .04, rfa: .04, two: 0, r: [.28, -.62, .10], rd: [.06, .42, .85], rk: [.2, -.8, .4], rel: .1, l: [.20, -.56, .26], ld: [-.55, .10, .80], lk: [.80, .05, .55], lel: .1, lcurl: 1, snarl: .4 };
 export const TAUNTS = [
   { dur: 1.7, k: [[.3, { hYaw: -.1, hy: -.02, cPitch: -.22, nPitch: -.25, look: .2, two: 0, r: [.85, .35, .15], rd: [.45, .85, 0], l: [.85, .20, .15], ld: [-.2, .5, .7], lk: [.8, .2, .3], shout: 1 }], [1.2, { hYaw: .1, hy: -.02, cPitch: -.26, nPitch: -.28, look: .1, two: 0, r: [.90, .42, .1], rd: [.45, .85, 0], l: [.9, .28, .1], ld: [-.2, .5, .7], lk: [.8, .2, .3], shout: 1 }]] },
   { dur: 1.5, beat: 1, k: [0, 1, 2].flatMap(i => [[.18 + i * .36, { hYaw: -.4, r: [.45, -.05, .35], rd: [-.3, .85, .4], two: 0, snarl: .8 }], [.34 + i * .36, { hYaw: -.4, r: [.05, -.18, .55], rd: [-.75, .35, .6], two: 0, shout: 1 }]]) },
@@ -291,6 +293,7 @@ export const HOLD = { a0: { hYaw: .20, cYaw: .20, hy: -.14, cPitch: .12, two: 0,
       hk: [E.sica3.k, .20, .33, 'r', { hook: .55 }], hh: [E.sicaH.k, .40, .55, 'r', { heavy: 1, hook: .5 }], hp: [E.hookPull.k, .20, .32, 'l', { hook: 1, stagger: 1 }], wh: [wheel(.10, .34), .14, .40, 'both', { wide: 1, stagger: 1 }, T], wr: [wheel(.10, .34), .14, .40, 'r', { wide: 1, stagger: 1 }, T],
       js: [air(chopL, 1, 2), .42, .57, 'r', { heavy: 1 }], jh: [air(chopL, 1, 2, .20), .42, .57, 'r', { heavy: 1, hook: .5 }], jd: [air(dualJ, 1, 2, .18), .42, .57, 'both', { heavy: 1 }], jp: [air(spearJ, 1, 2), .42, .57, 'r', { heavy: 1, thrust: 1 }], jt: [air(jumpT, 1, 2), .42, .57, 'r', { heavy: 1, thrust: 1 }] };
     const mix = (n, parts, o = {}) => { let k = [], hit = [], root = [], sp = 0, end = 0; parts.forEach(([b, at = 0, mul = 1, opt = {}, fwd = .5], i) => { const [q, h0, h1, src, base, spin = 0] = B[b], last = i === parts.length - 1, fr = (last ? q : q.slice(0, 3)).map(([t, x]) => [+(t + at).toFixed(3), sp ? { ...x, spin: sp + (x.spin || 0) } : x]); k = k.filter(x => x[0] < fr[0][0] - .02).concat(fr); if (spin) sp += spin; hit.push([+(h0 + at).toFixed(3), +(h1 + at).toFixed(3), src, mul, { ...base, ...opt }]); const a = Math.max(at + .03, end + .01), z = h0 + at + .02; root.push([+Math.min(a, z - .06).toFixed(3), +z.toFixed(3), fwd]); end = h1 + at; }); def(n, { k, hit, root, dur: +(Math.max(end + .34, k.at(-1)[0] + .16)).toFixed(3), next: +(end + .17).toFixed(3), cost: 18, ...(sp ? { spun: sp } : {}), ...o }); };
+    Object.assign(PARTS, B); Object.assign(FORGE, { low, mir, sh, cut, lng, fly, T, armOut, cutRL, cutLR, stab, chop, spearT, triT, triSweep, shieldOut, wheel, shU, air, chopL, dualJ, E });
     const H = { heavy: 1 };
     // the big shield
     mix('c2_murmillo', [['st', 0, .7, {}, 1.3], ['rl', .26, 1.1, { ...H, bleed: 1 }, .4]]); mix('c5_murmillo', [['so', 0, .45, {}, .7], ['su', .28, 1.15, { ...H, open: 1, turn: 1 }, .7]]); mix('c6_murmillo', [['su', .02, 1.75, { ...H, down: 1, up: 1, brk: 40 }, 1.1]]); mix('c8_murmillo', [['js', -.06, 2.5, { down: 1, brk: 40, push: 1 }, 1.3]]);
