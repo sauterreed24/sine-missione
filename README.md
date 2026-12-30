@@ -33,6 +33,8 @@ It needs WebGL 2, which current Chrome, Edge, Firefox and Safari all have. The f
 - Eight historical classes you can switch between, each with a power only it has.
 - 40 opponents, each with his own body, gear, voice and habits you can learn and beat.
 - Eleven champions with their own music, scenes, tricks and a second fight when you break them, and a contender before each one.
+- 64 combos for you, eight for every class, and a list of his own for every champion, contender and famous name. All on the Combos page.
+- A face-off before every fight and a last word after it. What they say depends on who he is, your class and what happened last time.
 - Fifteen real men whose names came down to us, among them Spartacus, Flamma, Spiculus, Commodus, and Priscus and Verus as a pair. A card says what is known and what was made up.
 - Something to use or fear in every arena: fire bowls, spikes, a chained bear, lightning, mud, an earthquake.
 - The men who really ruled each place in AD 79 and 80 watch from the box.
@@ -84,7 +86,7 @@ Find the rhythm: tap once, just as your cut lands, and the next one comes faster
 
 Watch the ring beside your opponent. Gold: guard as it closes. Red: dodge, it goes through a guard. Green: hit back now.
 
-Every class has three moves of his own that come out of what you are already doing: J once more after a full combo in rhythm, K straight out of a dodge, and K while you sprint at him. Your class page and the pause screen name yours.
+Every class has eight combos, such as J J K or Space K, and each ends in a move of its own: it cuts him, floors him, turns him round or knocks his guard away. The Combos page (pause, school, practice and tournament) lists yours, and his as you see them. In practice, pick one and the keys light up as you hit them.
 
 End a combo with K: J K is a kick that shoves him back, J J K sends him flying. Hold a direction while you grab to choose where he goes.
 
@@ -134,6 +136,8 @@ python3 -m http.server 8000 -d sine-missione
 | `src/tree.js` | The upgrade tree: every node, choice and effect |
 | `src/entry.js` | How each champion comes on to the sand, and what he says in the fight |
 | `src/own.js` | The brutal strike each class has to itself |
+| `src/combos.js`, `src/combopage.js` | Every combo list, and the page that shows them |
+| `src/banter.js`, `src/words.js` | What the men say before and after a fight, for every matchup |
 | `src/kill.js` | Executions: the blade is led through the body, and nothing bleeds until it touches |
 | `src/legends.js` | The fifteen legends: history, looks, tricks and what they teach, plus every guard, walk and celebration you can pick |
 | `src/run.js` | The Long Day: fight until you fall, with a choice of three gifts after every win |
