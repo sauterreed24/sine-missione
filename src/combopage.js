@@ -42,9 +42,9 @@ export class Lead {
   get L() { return listOf(this.M.p.clsId); }
   get c() { return this.L[this.i]; }
   // how far the keys he has struck so far lead into this combo
-  at() { const p = this.M.p, q = p.seq || '', P = this.c.p; if (this.c.ms) { const k = p.cbo?.chain === this.c ? p.cbo.k : 0, s = p.sqT > .75 && p.state === 'free' ? '' : p.stk || ''; return k || (s && P.startsWith(s) ? s.length : 0); } if (p.ran && P[0] === 'R' && !q) return 1; for (let n = Math.min(P.length - 1, q.length); n > 0; n--) if (q.endsWith(P.slice(0, n))) return P[n] === '.' && p.state === 'free' && p.sqT > .15 && p.sqT < .55 ? n + 1 : n; return 0; }
+  at() { const p = this.M.p, q = p.seq || '', P = this.c.p; if (this.c.ms) { const k = p.cbo?.chain === this.c && (p.state === 'attack' || p.sqT < .75) ? p.cbo.k : 0, s = p.sqT > .75 && p.state === 'free' ? '' : p.stk || ''; return k || (s && P.startsWith(s) ? s.length : 0); } if (p.ran && P[0] === 'R' && !q) return 1; for (let n = Math.min(P.length - 1, q.length); n > 0; n--) if (q.endsWith(P.slice(0, n))) return P[n] === '.' && p.state === 'free' && p.sqT > .15 && p.sqT < .55 ? n + 1 : n; return 0; }
   paint(n) { if (n === this.was) return; this.was = n; const c = this.c, d = this.ok > 0; this.el.innerHTML = `<div class="ld${d ? ' ok' : ''}"><b>${d ? 'Good!' : c.n}</b>${strokes(c, this.M.hudL, d ? 99 : n)}<p>${d ? FX[c.fx] : c.d}</p><p class="n">${this.n ? `Landed ${this.n} of 3. ` : ''}${this.all ? `Combo ${this.i + 1} of ${this.L.length}.` : ''}</p></div>`; }
   hit(c) { if (c !== this.c) return; this.n++; this.ok = 1.1; this.was = null; this.M.sfx('coin', this.M.p.pos, .6); this.paint(99); }
-  update(dt) { if (this.ok > 0) { if ((this.ok -= dt) > 0) return; this.ok = 0; this.was = null; if (this.n >= 3) { this.n = 0; if (this.all) this.i = (this.i + 1) % this.L.length; } } this.paint(this.at()); }
+  update(dt) { if (this.c !== this.c0) { if (this.c0) this.n = this.ok = 0; this.c0 = this.c; this.was = null; } if (this.ok > 0) { if ((this.ok -= dt) > 0) return; this.ok = 0; this.was = null; if (this.n >= 3) { this.n = 0; if (this.all) this.i = (this.i + 1) % this.L.length; } } this.paint(this.at()); }
 }
 export const store = save;
