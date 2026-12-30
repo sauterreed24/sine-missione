@@ -33,7 +33,7 @@ It needs WebGL 2, which current Chrome, Edge, Firefox and Safari all have. The f
 - Eight historical classes you can switch between, each with a power only it has.
 - 40 opponents, each with his own body, gear, voice and habits you can learn and beat.
 - Eleven champions with their own music, scenes, tricks and a second fight when you break them, and a contender before each one.
-- 64 combos for you, eight for every class, and a list of his own for every champion, contender and famous name. All on the Combos page.
+- 72 long combos, six to eight keys each: nine for every class, of which you carry three into the arena, plus five short ones that every class always has. Every contender, champion and famous name has cuts, a heavy blow and long chains that nobody else has. All on the Combos page.
 - A face-off before every fight and a last word after it. What they say depends on who he is, your class and what happened last time.
 - Fifteen real men whose names came down to us, among them Spartacus, Flamma, Spiculus, Commodus, and Priscus and Verus as a pair. A card says what is known and what was made up.
 - Something to use or fear in every arena: fire bowls, spikes, a chained bear, lightning, mud, an earthquake.
@@ -60,7 +60,7 @@ No mouse needed, in fights or menus. Left hand moves, right hand fights.
 | Break free when grabbed | J | | X |
 | Answer a blow | K, right after you guard one | | Y |
 | Brutal strike (each class has its own; near the wall, he goes into it) | K, when he reels and the prompt shows | | Y |
-| Play to the crowd (walk-out and lap of honour) | J raise, K roar, L beat | | X / Y / LB |
+| Play to the crowd (one press, on the way in and at the end, if you like) | J | | X |
 | Throw a javelin you picked up | K from a distance | | Y |
 | Dodge | Space | Right arrow | A |
 | Skill / special / finisher | I / O / U | | B / RB / RT |
@@ -86,7 +86,7 @@ Find the rhythm: tap once, just as your cut lands, and the next one comes faster
 
 Watch the ring beside your opponent. Gold: guard as it closes. Red: dodge, it goes through a guard. Green: hit back now.
 
-Every class has eight combos, such as J J K or Space K, and each ends in a move of its own: it cuts him, floors him, turns him round or knocks his guard away. The Combos page (pause, school, practice and tournament) lists yours, and his as you see them. In practice, pick one and the keys light up as you hit them.
+Every class has three long combo slots, and three combos to choose from for each: pick them on the Combos page (school, pause and practice). Every key is a blow of its own, up to a finisher that throws him, floors him or knocks his guard away. The same one again and again hurts less, so mix them. There are five short ones too, such as Space K. The page also lists his, as you see them, and in practice you can pick one and the keys light up as you play them.
 
 End a combo with K: J K is a kick that shoves him back, J J K sends him flying. Hold a direction while you grab to choose where he goes.
 
