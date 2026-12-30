@@ -9,7 +9,7 @@ import { noBlood } from './gore.js';
 let D = null, D2 = null;
 export const EXTRA = {};
 export async function loadBody(base = 'assets/', low = false) {
-  const [head, buf, a, b, sc, sd, sn, fn, pn, ey] = await Promise.all([fetch(base + 'body.json').then(r => r.json()), fetchBin(base), ...['skinA.webp', 'skinB.webp', 'skinC.webp', 'skinD.webp', 'skinN.jpg', 'faceN.jpg', 'poreN.jpg', 'eye.webp'].map(n => loadImg(base + n)), loadHair(base, loadImg), loadHide(base, loadImg), loadMats(base, loadImg, low)]);
+  const [head, buf, a, b, sc, sd, sn, fn, pn, ey] = await Promise.all([again(() => fetch(base + 'body.json').then(ok)), fetchBin(base), ...['skinA.webp', 'skinB.webp', 'skinC.webp', 'skinD.webp', 'skinN.jpg', 'faceN.jpg', 'poreN.jpg', 'eye.webp'].map(n => loadImg(base + n)), loadHair(base, loadImg), loadHide(base, loadImg), loadMats(base, loadImg, low)]);
   const T = { uint16: Uint16Array, int16: Int16Array, uint8: Uint8Array, uint32: Uint32Array }, ch = {};
   for (const [k, c] of Object.entries(head.chunks)) ch[k] = { a: new T[c.t](buf, c.o, c.n), s: (c.s || 1) / 32767 };
   D = { ...head, ch, idx: ch.idx.a, src: ch.src.a, uv: Float32Array.from(ch.uv.a, x => x / 65535), si: ch.si.a, sw: ch.sw.a };
@@ -24,8 +24,12 @@ export async function loadBody(base = 'assets/', low = false) {
   D.morph = D.exprKeys.map(k => { const f = new Float32Array(D.nb * 3), c = D.ch['expr.' + k], ix = D.ch[`expr.${k}.i`].a; ix.forEach((b, i) => { for (let z = 0; z < 3; z++) f[b * 3 + z] = c.a[i * 3 + z] * c.s; }); return f; });
   return D;
 }
-async function fetchBin(base) { const m = await import(new URL(base + 'body.data.js', document.baseURI)); const t = atob(m.default.replace(/\n/g, '')), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u.buffer; } // the mesh ships as a script so that it loads on public links too
-const loadImg = u => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('image ' + u)); i.src = u; });
+async function fetchBin(base) { const m = await again(i => import(new URL(base + 'body.data.js' + (i ? '?' + i : ''), document.baseURI))); const t = atob(m.default.replace(/\n/g, '')), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u.buffer; } // the mesh ships as a script so that it loads on public links too
+// a dropped connection is tried again before the game gives up, and the bar on the loading page follows what has arrived
+export const again = async f => { for (let i = 0; ; i++) try { const r = await f(i); load.done++; load.tell?.(load.done); return r; } catch (e) { if (i > 2) throw e; await new Promise(r => setTimeout(r, 500 * (i + 1) ** 2)); } };
+export const load = { done: 0, tell: null };
+export const ok = r => { if (!r.ok) throw new Error(r.url + ' ' + r.status); return r.json(); };
+const loadImg = Object.assign(u => again(n => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('image ' + u)); i.src = n ? u + '?' + n : u; })), { json: u => again(() => fetch(u).then(ok)) });
 export const bodyData = () => D;
 // ---- one round of Catmull-Clark smoothing, so close-ups show skin instead of polygons. The original corners keep their numbers.
 function fine() {
@@ -160,7 +164,7 @@ export function skinMaterial(look) {
         sk=mix(sk,sk*vec3(1.12,.80,.76),mA.b*.28);
         sk*=vec3(.955,.985,.90); /* years in the sun */ if(uTat>3.5){ float t=paint(vRef,uTat,n1.b*.6+n2.g*.5); sk=mix(sk,uTatC*(.55+.6*n2.r),t*.80); } else if(uTat>.5){ float t=tattoo(vRef,uTat); sk=mix(sk,uTatC*(.6+lum),t*(.62+.3*n1.b)); }
         float st=.42+.8*texture2D(tN,vU*150.).b; float mus=smoothstep(.7545,.7575,vRef.y)*smoothstep(.036,.024,abs(vRef.x));
-        float hm=max(max(mB.r*uScalp*(uScalp<.5?smoothstep(.0,.9,mB.r)*(.75+.35*n2.r):1.),mB.b*.22),mB.g*max(uBeard,uMus*mus)); sk=mix(sk,uHair*vec3(.40,.37,.36)+sk*.05,clamp(hm*st*1.15,0.,.90)); gHm=clamp(hm*1.3,0.,1.);
+        float hm=max(max(mB.r*uScalp*(uScalp<.5?smoothstep(.0,.9,mB.r)*(.75+.35*n2.r):1.),mB.b*.22),mB.g*max(uBeard,uMus*mus)); sk=mix(sk,uHair*vec3(.40,.37,.36)*mix(.50,1.,smoothstep(.015,.12,dot(uHair,vec3(.333))))+sk*.022,clamp(hm*st*1.15,0.,.90)); gHm=clamp(hm*1.3,0.,1.);
         { float ax=abs(vRef.x), m=smoothstep(.24,.30,ax)*smoothstep(.70,.60,ax)*step(vRef.y,.70)*step(.05,vRef.y); if(m>0.){ vec2 q=vec2(ax*2.1,vRef.z*7.+vRef.y*1.5); float w=texture2D(tN,q*.55).g, v=abs(texture2D(tN,q*.42+w*.10).r-.5); float ve=smoothstep(.030,.004,v)*smoothstep(.38,.62,texture2D(tN,q*.8+.37).b)*m*clamp(uRel*1.5-.55,0.,1.); sk*=mix(vec3(1.),vec3(.90,.945,.975),ve); gCut+=ve*.0010; } }
         for(int i=0;i<10;i++){ vec3 q=vRef-uS[i].xyz; vec3 d=uSd[i].xyz; float h=clamp(dot(q,d),-uS[i].w,uS[i].w); float r=length(q-d*h); float w=uSd[i].w*(1.-.6*abs(h)/max(uS[i].w,.001))*(.8+.6*n1.b); float k=smoothstep(w*1.5,w*.4,r); sk=mix(sk,sk*vec3(1.35,1.02,.98)+vec3(.05,.02,.02),k*.85); gCav=mix(gCav,1.,k); gPore=mix(gPore,.6,k); }
         vec4 bq=texture2D(tBl,vU); float bh=bq.r+(n2.r-.5)*.16*step(.01,bq.r); float bl=smoothstep(.20,.36,bh), bt=smoothstep(.42,.95,bh), bw=smoothstep(.0,.9,bq.g);
@@ -187,6 +191,7 @@ export function eyeMaterial(col = '#4a2f18') {
     float lid=smoothstep(.34,.05,e.y-.02); c*=mix(.28,1.,lid)*mix(.6,1.,smoothstep(1.1,.45,abs(e.x)))*mix(.38,1.,smoothstep(-.46,-.06,e.y)); diffuseColor.rgb=c;`).replace('#include <opaque_fragment>', '{ float wet=smoothstep(-.31,-.25,e.y)*smoothstep(-.17,-.23,e.y); outgoingLight+=vec3(.016)*wet; }\n#include <opaque_fragment>'); }; return m;
 }
 const GP = {
+  mantle: 'vec3 n0=texture2D(tN,vRef.xy*vec2(2.,3.)+vRef.z).rgb; float wv=texture2D(tN,vRef.xy*1.3+vRef.z*.7).g*9.; float p1=sin(vG.z*21.+wv),p2=sin(vG.z*37.+wv*1.7+1.); float fo=p1*.6+p2*.4; H=fo*.0022+n0.r*.0016; diffuseColor.rgb*=(.84+.16*smoothstep(-.9,.5,fo))*(.84+.26*n0.g); float eb=vG.y, sb=smoothstep(.052,.048,vG.x)*smoothstep(.008,.012,vG.x)*step(.9,vRef.y); sb=max(sb,smoothstep(.052,.048,eb)*smoothstep(.006,.010,eb)*smoothstep(.232,.205,abs(vUb.x-.5))); diffuseColor.rgb=mix(diffuseColor.rgb,uC2*(.6+.5*n0.r),sb); diffuseColor.rgb*=1.-.55*smoothstep(-.040,-.002,eb)*step(eb,0.); rough=.95;',
   linen: 'float w=sin(vG.y*900.)*sin(vG.z*180.); vec3 n0=texture2D(tN,vec2(vG.z*.6,vG.y*3.)).rgb; H=n0.r*.004+w*.0002; diffuseColor.rgb*=.72+.5*n0.r; rough=.95;',
   tunic: 'float tw=texture2D(tN,vec2(vRef.x*1.2+vRef.z*.7,vRef.y*.8)).r, side=smoothstep(.02,.10,abs(vRef.z)), ax=mix(vRef.z,vRef.x,step(abs(vRef.x)*.55,abs(vRef.z))), pu=ax*(1.-.22*vRef.y); float t1=sin(pu*92.+tw*8.+sin(vRef.y*9.)*.8),t2=sin(pu*171.+tw*13.+2.); float fo=t1*.60+t2*.40; vec3 n0=texture2D(tN,vRef.xy*vec2(3.,2.)).rgb; H=fo*.0052+n0.r*.0015; diffuseColor.rgb*=(.58+.42*smoothstep(-.95,.45,fo))*(.80+.34*n0.g); rough=.95;',
   toga: 'float d=vRef.y*.95-vRef.x*.62-abs(vRef.z)*.35; vec2 fq=vec2(vRef.x*1.3+vRef.z,d); float wa=texture2D(tN,fq*vec2(1.1,.9)).r; float s1=sin(d*46.+wa*9.),s2=sin(d*97.+wa*15.+1.); float fo=s1*.62+s2*.38; vec3 n0=texture2D(tN,fq*vec2(2.,3.)).rgb; H=fo*.0085+n0.r*.003; diffuseColor.rgb*=(.44+.56*smoothstep(-.95,.55,fo))*(.78+.36*n0.g); diffuseColor.rgb=mix(diffuseColor.rgb,uC2*(.6+.5*n0.r),smoothstep(.046,.042,vG.x)*smoothstep(.006,.010,vG.x)); rough=.95;',
@@ -198,7 +203,7 @@ const GP = {
   belt: 'vec3 n0=texture2D(tN,vec2(vG.z*.6,vG.y*4.)).rgb; vec2 g=vec2(vG.z*3.1+.5,(vG.y-.040)*25.); float cx=fract(g.x)-.5; vec2 q=abs(vec2(cx*1.62,g.y*.5)); float bx=max(q.x,q.y)-.42; float pl=smoothstep(.012,-.012,bx); float rm=smoothstep(.0,-.04,bx)*smoothstep(-.12,-.08,bx); float r=length(vec2(cx*1.62,g.y*.5)); float bs=sqrt(max(0.,1.-r*r/.045)); float ring=smoothstep(.035,.0,abs(r-.29)); float rv=smoothstep(.05,.03,length(q-vec2(.33,.33))); H=pl*.0022+rm*.0014+bs*pl*.0048+ring*pl*.0010+rv*pl*.0013+n0.r*.0005; float lip=step(vG.x,.006); H+=smoothstep(.008,.003,vG.x)*.0014; float mt=max(pl,lip); diffuseColor.rgb=mix(uC2*(.62+.6*n0.r),diffuseColor.rgb*(1.-.45*pl*(1.-max(max(rm,bs),max(ring,rv)))),mt); rough=mix(.68,.30,mt); metal=mt;',
   leather: 'vec3 n0=texture2D(tN,vec2(vG.z*.6,vG.y*4.)).rgb; H=n0.r*.0008+smoothstep(.0045,.0015,vG.x)*-.001; float stc=step(.5,fract(vG.z*24.))*smoothstep(.0012,.0006,abs(vG.x-.0035)); diffuseColor.rgb*=.75+.5*n0.g; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.45,.3),stc*.6); rough=.66;',
 };
-const SC = { linen: [4, '7.', '.8', '1.1'], tunic: [4, '7.', '.55', '.8'], toga: [4, '5.', '.7', '.9'], quilt: [4, '9.', '.8', '1.1'], wrap: [4, '9.', '1.0', '1.2'], scale: [2, '6.', '.4', '.9'], plate: [2, '3.', '.4', '.9'], mail: [2, '3.', '.0', '.4'], belt: [3, '6.', '.8', '1.0'], leather: [3, '6.', '.9', '1.1'] };
+const SC = { mantle: [4, '5.', '.7', '.8'], linen: [4, '7.', '.8', '1.1'], tunic: [4, '7.', '.55', '.8'], toga: [4, '5.', '.7', '.9'], quilt: [4, '9.', '.8', '1.1'], wrap: [4, '9.', '1.0', '1.2'], scale: [2, '6.', '.4', '.9'], plate: [2, '3.', '.4', '.9'], mail: [2, '3.', '.0', '.4'], belt: [3, '6.', '.8', '1.0'], leather: [3, '6.', '.9', '1.1'] };
 export function garmentMaterial(kind, o = {}) {
   const u = { tN: { value: noiseTex() }, uF: { value: o.f || 40 }, uC2: { value: new THREE.Color(o.c2 || '#3a2213') }, uDirt: { value: kind === 'plate' || kind === 'scale' ? .22 : .78 }, uBlood: { value: 0 }, tBl: noBlood(), uOrn: { value: o.orn || 0 } };
   const m = new THREE.MeshStandardMaterial({ color: o.col || '#c8b48c', side: THREE.DoubleSide, roughness: .9 }); m.userData.u = u; m.userData.cloth = kind === 'linen' || kind === 'tunic' || kind === 'wrap' || kind === 'quilt'; m.envMapIntensity = kind === 'plate' || kind === 'scale' ? 1.35 : 1.0;
