@@ -21,6 +21,7 @@ The score was written for this game and is played by recordings of real instrume
 | Choir | Fluid R3 GM, Frank Wen, adapted: recut, filtered, layered | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | Some impacts, cloth and coins | RPG Audio and Impact Sounds, [Kenney](https://kenney.nl) | CC0 |
 | One of the fighters' voices and the Latin words (in `assets/audio/men.mp3`) | [0 A.D.](https://play0ad.com), [Wildfire Games](http://www.wildfiregames.com/), adapted: trimmed, evened in loudness, one voice lowered by two hundredths | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/); `men.mp3` is shared under the same licence |
+| Two of the fighters' voices and the tired breaths (in `assets/audio/men2.mp3` and `assets/audio/hits.mp3`) | Oculus Audio Pack, © 2015 Oculus VR, LLC, adapted: trimmed, evened in loudness, shifted by a hundredth | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Weapons, armour, bodies, other voices, beasts, crowd, steps, wind | The [OpenGameArt](https://opengameart.org) entries below | CC0 |
 
 OpenGameArt entries, by the name in their address (`opengameart.org/content/…`):

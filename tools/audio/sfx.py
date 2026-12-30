@@ -1,5 +1,5 @@
 """Builds every sound effect from real recordings: each one is several layers (the snap, the body, the weight, the tail), several takes per sound.
-   python3 -I sfx.py make <group> <work folder>     groups: steel body air voice men beast props crowd beds
+   python3 -I sfx.py make <group> <work folder>     groups: steel body arms air voice men men2 beast props crowd beds
    python3 -I sfx.py pack <work folder> <assets/audio folder> <src/sounds.js>        (REC is the folder with the recordings; see README.md)"""
 import sys, os, re, glob, json, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -87,6 +87,19 @@ def body():
     put('gurgle', [gur(i) for i in range(4)])
     st = [one(f) for f in F(r'Fantozzi-Sand')]; lt = [one(f) for f in F(r'boots-leather-step')]; gr = [one(f) for f in F(r'(gravel|Gravel)')][:4]
     put('step', [fin(mix((P(st, i), 0, dict(r=.62+.04*(i % 3), hi=3600)), (P(lt, i), -5, dict(r=.8, hi=1800, d=.12)), (P(gr, i), -13, dict(d=.2)), (thump(100, 52, .1, .02), -6)), 1.3) for i in range(10)])
+def arms():
+    """What each weapon sounds like when it goes in, and what bronze and mail answer."""
+    M = 'medieval-sound-effects-weapon-impacts'; P = lambda L, i: L[i % len(L)]; ph, pm = [[one(f) for f in F(KP+'impactPunch_'+k)] for k in ('heavy', 'medium')]; wh, pk = [[one(f) for f in F(KP+k)] for k in ('impactWood_heavy', 'impactPlank_medium')]; tb = [one(f, floor=-36) for f in F(r'wet_towel_on_body')]; wb = [one(f) for f in F(r'Wet Break')]; dbk = [one(f) for f in F(r'Deep Break')]; sp = [one(f, floor=-36) for f in F(r'impactsplat')]; sq = [one(f) for f in F(r'squish_0|creature_slime|slime_0[1-9]\.')]; kn = [one(f) for f in F(r'knife_slice')]; cl = [one(f) for f in F(r'rpgaudio/Audio/(cloth|dropLeather|handleSmallLeather)')]
+    hf = [h for f in F(M+r'.*(on [Hh]aft)') for h in hits(f, .3)[:3]]; bl = [h for f in F(M+r'.*(Sabre|Seax|Dagger|Axe) (Norse Sword|Katana|Sabre|Dagger) Blade on Blade') for h in hits(f, .8)[:3]]; pan = [one(f) for f in F(r'cast iron clangs - Marker')]; mt = [h for f in F(r'hit-sounds.*/(Metal Hit|Hard Metal|Harder Metal|Plain Metal)') for h in hits(f, .6)[:2]]; bell = [one(f) for f in F(r'impactBell_heavy')]; pot = [one(f) for f in F(r'metalPot')]; ch = [one(f) for f in F(r'chainmail|chain_0')]; scr = [one(f, floor=-34) for f in F(r'sword-(thermos|table-leg)-scrape')]; sh = [one(f, floor=-34) for f in F(r'10-impactshield')]
+    put('chop', [fin(mix((P(tb, i*2), 0, dict(r=.66, d=.3)), (P(ph, i), -1, dict(r=.78, d=.25)), (P(kn, i), -9, dict(r=.62, d=.25, lo=300)), (P(wb, i+1), -5, dict(r=.85, d=.3)), (P(dbk, i), -7, dict(r=.8, d=.25, o=.012)), (P(sq, i*2), -6, dict(r=.75, o=.03)), (P(bl, i*3), -15, dict(r=.62, lo=700)), (thump(150, 42, .3), -1)), 1.9) for i in range(8)])
+    put('spear', [fin(mix((P(tb, i*3+1), 0, dict(r=.62, d=.22)), (P(sq, i*2+1), -2, dict(r=.68, o=.02)), (P(hf, i*2), -8, dict(r=.62, d=.16, hi=2600)), (P(sp, i), -9, dict(r=1.0, o=.05, d=.4)), (P(cl, i), -12, dict(r=.8)), (P(sq, i*3), -9, dict(r=.9, o=.17, d=.3)), (thump(110, 44, .26), -2)), 1.9) for i in range(7)])
+    put('prongs', [fin(mix(*[(P(tb, i*3+k), -k*1.5, dict(r=.8+.09*k, d=.2, o=.013*k)) for k in range(3)], (P(sq, i*2), -2, dict(r=.72, o=.03)), (P(pan, i*2), -13, dict(r=.95, d=.5, lo=500)), (P(hf, i+3), -8, dict(r=.55, d=.16, hi=2400)), (P(sq, i*2+5), -8, dict(r=.95, o=.19, d=.3)), (thump(105, 42, .28), -2)), 1.9) for i in range(6)])
+    put('hook', [fin(mix((P(kn, i), -4, dict(r=.6, d=.3, lo=300)), (P(cl, i+1), -5, dict(r=.62, d=.3)), (P(scr, i), -17, dict(r=.9, d=.22, lo=600)), (P(tb, i*2+1), -1, dict(r=.9, d=.24)), (P(wb, i+3), -7, dict(r=1.0, d=.25, o=.05)), (P(sq, i*2+3), -3, dict(r=.8, o=.06)), (thump(130, 55, .2), -5)), 1.8) for i in range(6)])
+    put('nick', [fin(mix((P(kn, i), -5, dict(r=1.05+.05*(i % 3), d=.14, lo=600)), (P(tb, i*2), 0, dict(r=1.28, d=.13)), (P(sq, i*2+1), -4, dict(r=1.15, d=.22)), (P(pm, i), -6, dict(r=1.1, d=.12)), (thump(170, 80, .12, .02), -8)), 1.7) for i in range(7)])
+    put('helm', [fin(room(mix((P(bell, i), -3, dict(r=.62+.05*(i % 4), d=.75, lo=140)), (P(pot, i), -4, dict(r=.8, d=.5)), (P(mt, i*2+1), -1, dict(r=.8, d=.3)), (P(ph, i), -4, dict(r=.9, d=.2)), (thump(140, 60, .18), -6)), -17, .4), 1.6) for i in range(7)])
+    put('mail', [fin(mix((P(ch, i), -1, dict(r=.92, d=.5)), (P(ch, i+2), -7, dict(r=1.1, d=.4, o=.03)), (P(mt, i*2), -6, dict(r=.75, d=.25)), (P(tb, i*2), -3, dict(r=.8, d=.22)), (P(ph, i+2), -4, dict(r=.85, d=.2)), (thump(125, 50, .22), -4)), 1.7) for i in range(6)])
+    put('boss', [fin(room(mix((P(mt, i*2), 0, dict(r=.62, d=.4)), (P(pan, i*3+1), -3, dict(r=.6, d=.8)), (P(bell, i+1), -9, dict(r=.5, d=.6)), (P(sh, i), -4, dict(r=.9, d=.35)), (P(ph, i+1), -5, dict(d=.18)), (thump(140, 56, .2), -5)), -16, .45), 1.7) for i in range(6)])
+    put('tap', [fin(room(mix((P(wh, i), 0, dict(r=1.02)), (P(hf, i*2+1), -2, dict(r=.8, d=.2)), (P(pk, i), -4, dict(r=1.0)), (P(pan, i*2), -14, dict(r=1.1, d=.35)), (thump(165, 72, .16), -5)), -18, .3), 1.7) for i in range(6)])
 def air():
     P = lambda L, i: L[i % len(L)]; cl = [one(f) for f in F(r'rpgaudio/Audio/cloth')]
     def pas(f):   # one pass of the blade out of a take: the loudest whoosh, faded in and out around its peak
@@ -105,23 +118,36 @@ def air():
     put('draw', [fin(mix((P(dr, i), 0, dict(r=.85)), (P(dr, i+3), -8, dict(r=.6))), 1.2, 90) for i in range(3)])
 def man(i, r=1, **T):
     """One recorded man is one voice: whole takes, at the pitch he made them, with nothing layered, chopped or echoed. r may shift a man by a few hundredths, no more."""
-    A = dict(A='RPG Male Adventurer/', Y='/yelling sounds/', T='vx-takes/e', Z='vx-0ad/actor_human_death_male_death_', L='vx-0ad/voice_latin_civ_civ_male_', S='vx-acted/')
+    A = dict(A='RPG Male Adventurer/', Y='/yelling sounds/', T='vx-takes/e', Z='vx-0ad/actor_human_death_male_death_', L='vx-0ad/voice_latin_civ_civ_male_', S='vx-acted/', O='vx-oculus/VOX')
     for n, L in T.items():
         out = []
         for q in L.split():
             a = one(F(re.escape(A[q[0]]+q[1:])+r'\.')[0], pre=.015, floor=-42, at=.02); a = a if r == 1 else shift(np.stack([a, a], 1), r)[:, 0]
-            a = cap(a, {'grunt': .75, 'hurt': 1.15, 'yell': 1.4, 'roar': 2.3, 'die': 2.9, 'vow': 1.6}[n], .22); a = flt(a, 85, 12000, 1); a = tail(a, min(.09, len(a)/SR*.3)); a = a/lev(a)*.42   # evened by loudness, so no take jumps out
+            a = cap(a, {'grunt': .75, 'hurt': 1.15, 'yell': 1.4, 'roar': 2.3, 'die': 2.9, 'vow': 1.6, 'hah': .42, 'strain': 1.7, 'wind': .85, 'cry': 2.7, 'laugh': 1.8}[n], .22); a = flt(a, 85, 12000, 1); a = tail(a, min(.09, len(a)/SR*.3)); a = a/lev(a)*.42   # evened by loudness, so no take jumps out
             m = abs(a).max(); out.append(a if m < .92 else np.tanh(a/m*1.35)/np.tanh(1.35)*.92)
         put(n+(str(i) if i else ''), out)
 def voice():
-    man(0, grunt='Aattack0 Aattack4 Aattack8 Aattack2 Ajump0 Ajump1 Aattack1', hurt='Ahurt0 Ahurt3 Ahurt4 Ahurt5 Ahurt1', yell='Aattackbig2 Aattackbig3 Aattackbig4 Aattack3 Aattack6', roar='Aattackbig0 Aattackbig1 Aattackbig5', die='Adeath1')     # an actor who plays a fighter: quick and clear
+    man(0, hah='Aattack0 Aattack2 Aattack4 Aattack8 Ajump0 Ajump1', grunt='Aattack0 Aattack4 Aattack8 Aattack2 Aattack1 Aattack5 Aattack7', hurt='Ahurt0 Ahurt3 Ahurt4 Ahurt5 Ahurt1 Ahurt2 Ahurt6', yell='Aattackbig2 Aattackbig3 Aattackbig4 Aattack3 Aattack6', roar='Aattackbig0 Aattackbig1 Aattackbig5', cry='Aattackbig0 Aattackbig1 Aattackbig5', die='Adeath1 Adeath0', strain='Ahurt9 Aattack5 Ahurt5', wind='Ahurt7 Ahurt8 Ahurt9')     # an actor who plays a fighter: quick and clear
+    pant()
+def pant():
+    """A tired man's breath: whole breaths cut out of one long recording, in and out together."""
+    L = []
+    for f in F(r'HMNBrth_MaleBreathing')[:1]:
+        a = flt(mono(f), 110, 9000); e = nd.uniform_filter1d(env(a, 60), int(.12*SR)); lo = [k for k in sg.argrelmin(e, order=int(.22*SR))[0] if e[k] < e.max()*.35]; lo = [0]+lo+[len(a)-1]; k = 0
+        while k+2 < len(lo):
+            q = a[lo[k]:lo[k+2]]; k += 2
+            if .7*SR < len(q) < 3.4*SR: n = int(.05*SR); q = q.copy(); q[:n] *= np.linspace(0, 1, n); q = tail(q, .12); q = q/lev(q)*.42; m = abs(q).max(); L.append(q if m < .92 else np.tanh(q/m*1.35)/np.tanh(1.35)*.92)
+    put('pant', L[:7])
 def men():
-    man(1, grunt='T10 T14 T15', hurt='T03 T09 T17 T15', yell='T09 T03 T11', roar='T05 T08 T07', die='T00 T18 T04 T12')                                                      # raw, from the belly
-    man(2, .97, grunt='Y3grunt3 Y3grunt5 Y3yell3 Y3grunt1', hurt='Y3yell12 Y3yell11 Y3yell15', yell='Y3yell12 Y3yell2 Y3yell15', roar='Y3yell13 Y3yell10 Y3yell2', die='Y3yell16 Y3yell10 Y3yell11')      # a big chest
-    man(3, .98, grunt='Z44 Z45 Z48 Z54 Z56', hurt='Z47 Z57 Z60 Z61', yell='Z48 Z47 Z46', roar='Z49 Z55 Z46', die='Z50 Z55 Z46')                                              # through his teeth
-    man(4, 1.02, grunt='Y1yell15 Y1yell16 Y1yell13 Y1yell8', hurt='Y1yell6 Y1yell10 Y1yell12 Y1yell4', yell='Y1yell14 Y1yell12 Y1yell10', roar='Y1yell11 Y1yell5 Y1yell3', die='Y1yell5 Y1yell4 Y1yell11')            # young and light
-    man(5, .97, grunt='SMinion_Sword_002 SGuard_See_001 SPaladin_Kill_001 SHero_Attack_003', hurt='SMinion_DieSword_001 SMinion_DieImpact_001 SKnight_Kill_001', yell='SHero_Attack_002 SMinion_Sword_001 SMinion_Attack_002 SKnight_Attack_002', roar='SMinion_Attack_001 SPaladin_Attack_001 SMinion_Attack_002', die='SGuard_Die_001 SPikeman_Die_001 SKnight_Kill_001')   # an actor again: big and loud
+    man(1, hah='T10 T02 T15', grunt='T10 T14 T15 T02', hurt='T03 T09 T17 T15 T11', yell='T09 T03 T11 T00', roar='T05 T08 T07', cry='T05 T13 T01 T07 T18', die='T00 T18 T04 T12', strain='T16 T12 T06', wind='T14 T17 T04')                                                      # raw, from the belly
+    man(2, .97, hah='Y3grunt4 Y3grunt3 Y3grunt5 Y3yell3', grunt='Y3grunt3 Y3grunt5 Y3yell3 Y3grunt1', hurt='Y3yell12 Y3yell11 Y3yell15 Y3grunt6 Y3grunt2', yell='Y3yell12 Y3yell2 Y3yell15 Y3yell11', roar='Y3yell13 Y3yell10 Y3yell2', cry='Y3yell1 Y3yell10 Y3yell14 Y3yell2', die='Y3yell16 Y3yell10 Y3yell11', strain='Y3grunt6 Y3yell13 Y3grunt2', wind='Y3grunt2 Y3grunt6 Y3grunt4')      # a big chest
+    man(3, .98, hah='Z44 Z54 Z53', grunt='Z44 Z45 Z48 Z54 Z56 Z53', hurt='Z47 Z57 Z60 Z61 Z45', yell='Z48 Z47 Z46 Z57', roar='Z49 Z55 Z46', cry='Z49 Z51 Z52 Z55 Z46', die='Z50 Z55 Z46', strain='Z58 Z56 Z59', wind='Z59 Z62 Z60')                                              # through his teeth
+    man(4, 1.02, hah='Y1yell15 Y1yell9 Y1yell7 Y1yell16', grunt='Y1yell15 Y1yell16 Y1yell13 Y1yell8 Y1yell9 Y1yell7', hurt='Y1yell6 Y1yell10 Y1yell12 Y1yell4 Y1yell2', yell='Y1yell14 Y1yell12 Y1yell10 Y1yell13', roar='Y1yell11 Y1yell5 Y1yell3', cry='Y1yell3 Y1yell11 Y1yell5 Y1yell4', die='Y1yell5 Y1yell4 Y1yell11', strain='Y1yell8 Y1yell2 Y1yell13', wind='Y1yell1 Y1yell16 Y1yell2')            # young and light
+    man(5, .97, hah='SGuard_See_001 SPaladin_Kill_001 SMinion_DiePaladin_001 SHero_Attack_003', grunt='SMinion_Sword_002 SGuard_See_001 SPaladin_Kill_001 SHero_Attack_003', hurt='SMinion_DieSword_001 SMinion_DieImpact_001 SKnight_Kill_001 SMinion_DieSpike_001 SMinion_Bombed_001', yell='SHero_Attack_002 SMinion_Sword_001 SMinion_Attack_002 SKnight_Attack_002', roar='SMinion_Attack_001 SPaladin_Attack_001 SMinion_Attack_002', cry='SPaladin_Attack_001 SMinion_Attack_001 SMinion_Feared_001 SMinion_OnFire_002', die='SGuard_Die_001 SPikeman_Die_001 SKnight_Kill_001', strain='SMinion_DieCrushing_001 SKnight_Die_001 SHero_Die_001', wind='SMinion_DieCrushing_001 SMinion_DiePaladin_001 SMinion_Bombed_001')   # an actor again: big and loud
     man(6, vow='Lfight_1 Lattack_1 Lmarch_1')    # Latin, spoken: I will fight! I attack! I am coming!
+def men2():
+    man(6, .99, hah='OEfrt_Male01Effort_OS_01 OMale_Male01Hurt_OS_03', grunt='OEfrt_Male01Effort_OS_01 OMale_Male01Hurt_OS_03 OMale_Male01Hurt_OS_01', hurt='OMale_Male01Hurt_OS_01 OMale_Male01Hurt_OS_02 OMale_Male01Hurt_OS_03', yell='OMale_Male01Hurt_OS_02 OMale_Male01Death_OS_01 OMale_Male01Hurt_OS_01', roar='OMale_Male01DeathScream_OS_01 OMale_Male01Death_OS_03', cry='OMale_Male01DeathScream_OS_01 OMale_Male01Death_OS_03', die='OMale_Male01Death_OS_02 OMale_Male01Death_OS_03 OMale_Male01Death_OS_01', strain='OMale_Male01Death_OS_03 OMale_Male01Hurt_OS_02', wind='OMale_Male01Hurt_OS_02 OMale_Male01Hurt_OS_03', laugh='OLaff_Male01Laugh_OS_01 OLaff_Male01Laugh_OS_02')      # rough, from the back of the throat
+    man(7, 1.01, hah='OEfrt_Male02Effort_OS_01 OMale_Male02Hurt_OS_02', grunt='OEfrt_Male02Effort_OS_01 OMale_Male02Hurt_OS_01 OMale_Male02Hurt_OS_02', hurt='OMale_Male02Hurt_OS_01 OMale_Male02Hurt_OS_02 OMale_Male02Hurt_OS_03', yell='OMale_Male02Death_OS_01 OMale_Male02Hurt_OS_03 OMale_Male02Death_OS_02', roar='OMale_Male02DeathScream_OS_01 OMale_Male02Death_OS_02', cry='OMale_Male02DeathScream_OS_01 OMale_Male02Death_OS_02', die='OMale_Male02Death_OS_01 OMale_Male02Death_OS_02 OMale_Male02Death_OS_03', strain='OMale_Male02Death_OS_03 OMale_Male02Hurt_OS_03', wind='OMale_Male02Death_OS_03 OMale_Male02Hurt_OS_02', laugh='OLaff_Male02Laugh_OS_01 OLaff_Male02Laugh_OS_02 OLaff_Male02Laugh_OS_03')      # hard and cheerful
 def beast():
     P = lambda L, i: L[i % len(L)]; o = lambda pat: [one(f, floor=-34) for f in F(pat)]; cat = o(r'silent_beast_growl|creature_roar_03|grunt_09|rpg_sound_pack.*/burp\.'); bear = o(r'bear_0[12]'); gr = o(r'(Beast or Animal/Growl (1|2)\.|monster_06|growl_0\.)'); org = o(r'ORC (GROWL 2|GRUNT 3)'); mn = o(r'mnstr(7|13|3)\.')
     R = lambda *L: cap(fin(room(mix(*L), -12, .9), 1.8, 34, floor=-38), 2.4, .9)
@@ -220,14 +246,14 @@ def beds():
     ro = flat(bed((1.0, 1.12), 2)); r2 = stands('yl', D, yl, 260, (), 2.0, 1, 6, True); ro = ro/lev(ro.mean(1), 400)+r2/lev(r2.mean(1), 400)*db(-3)+flat(cut(ap, 0, 1.))/lev(flat(cut(ap, 0, 1.)).mean(1), 400)*db(-7)
     w = raw(F('wind background noise 2')[0]).astype('f8'); w = far(loop(w[:14*SR+X], 14*SR, X), 3500); w = np.stack([flt(w[:, c], 60) for c in (0, 1)], 1)
     for k, a in (('murmur', mur), ('roarbed', ro), ('wind', w)): a = a if k == 'wind' else air_eq(np.concatenate([a[-SR:], a]), 5. if k == 'murmur' else 8.)[SR:]; a = a/np.percentile(abs(a), 99.9)*.8; put(k, [np.tanh(a*1.2)/np.tanh(1.2)])
-GROUPS = dict(steel=steel, body=body, air=air, voice=voice, men=men, beast=beast, props=props, crowd=crowd, beds=beds)
+GROUPS = dict(steel=steel, body=body, arms=arms, air=air, voice=voice, men=men, men2=men2, beast=beast, props=props, crowd=crowd, beds=beds)
 def mp3(x, name, *a): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', str(x.shape[1] if x.ndim > 1 else 1), '-i', '-', '-c:a', 'libmp3lame', *a, '-map_metadata', '-1', name], input=x.astype('f4').tobytes(), check=True); return os.path.getsize(name)
-MEN = re.compile(r'(grunt|hurt|yell|roar|die|vow)\d\.')
+MEN = re.compile(r'((grunt|hurt|yell|roar|die|hah|strain|wind|cry)[1-5]|vow6)\.'); MEN2 = re.compile(r'(grunt|hurt|yell|roar|die|hah|strain|wind|cry|laugh)[67]\.')
 def pack(work, out, js):
     """One file per kind, one after another, with a click at .1 s so the game can tell where the codec moved everything."""
     T = {}; Z = {}
     for f in sorted(glob.glob(work+'/*.npz')): z = np.load(f); Z.update({k: z[k] for k in z.files})
-    for sheet, want in (('hits', lambda k, a: a.ndim == 1 and not MEN.match(k)), ('men', lambda k, a: a.ndim == 1 and bool(MEN.match(k))), ('crowd', lambda k, a: a.ndim == 2 and len(a) < 9*SR)):
+    for sheet, want in (('hits', lambda k, a: a.ndim == 1 and not MEN.match(k) and not MEN2.match(k)), ('men', lambda k, a: a.ndim == 1 and bool(MEN.match(k))), ('men2', lambda k, a: a.ndim == 1 and bool(MEN2.match(k))), ('crowd', lambda k, a: a.ndim == 2 and len(a) < 9*SR)):
         ks = sorted((k for k, a in Z.items() if want(k, a)), key=lambda k: (k.split('.')[0], int(k.split('.')[1]))); st = 1 if sheet != 'crowd' else 2; S = [np.zeros((int(.3*SR), st))]; S[0][int(.1*SR)] = .9; p = len(S[0]); t = {}
         for k in ks: a = Z[k].reshape(-1, st); t.setdefault(k.split('.')[0], []).append([round(p/SR, 4), round(len(a)/SR, 3)]); S += [a, np.zeros((int(.06*SR), st))]; p += len(a)+int(.06*SR)
         n = mp3(np.concatenate(S), f'{out}/{sheet}.mp3', *(('-b:a', '128k') if st == 1 else ('-q:a', '3'))); T[sheet] = t; print(sheet, f'{p/SR:.0f}s {n/1e6:.2f} MB', {k: len(v) for k, v in t.items()})

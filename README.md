@@ -147,6 +147,7 @@ python3 -m http.server 8000 -d sine-missione
 | `src/figure.js`, `src/body.js`, `src/gear.js` | Bodies, faces, armour |
 | `src/arena.js`, `src/ludus.js`, `src/map.js` | Places |
 | `src/fighters.js` | The 40 opponents: body, face, gear, voice and fighting habit, one entry each |
+| `src/voices.js` | Whose voice each fighter has, and what each weapon sounds like in flesh, bronze, mail and wood |
 | `src/boss.js` | Champions and contenders: entrance, music, voice, and their tricks, how each is announced and how it is beaten |
 | `src/spectacle.js` | The big ones: the ring of breaking ground, called lightning, the sandstorm, the thrown shield |
 | `src/rulers.js` | Who sits in the box in each city: name, office, tastes, sources |

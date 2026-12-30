@@ -58,7 +58,7 @@ export function ownStep(M, B, dt, go, h) { // h: hit (the blow that goes through
   } else if (B.cls === 'hoplomachus') { // low, so that he looks down; then high
     if (go(0, .22)) { const c = V(); M.aim(a, { ...POSES.poleIn, r: [.14, -.70, .44], rd: [-.08, -.42, .92] }, 20, y, () => b.fig.pointOn('thigh_l', V(0, -.20, .02), c), 16); M.sfx('thrust', a.pos, 1); }
     if (go(1, .36)) { const at = bone('thigh_l', 0, -.20, .08); M.sfx('stab', at, 1); cut(at, V(0, 1, 0), .034); M.impact(.6, at, d); bleed(at, V(fr.x * .6 + sd.x * .3, .3, fr.z * .6 + sd.z * .3), .8); b.wounds.leg = 1; b.fig.pain = 1; M.sfx('hurt', at, 1, b); M.pose(b, { ...REACT.legL, ...OFF }, 16, back); }
-    if (go(2, .60)) { M.pose(a, POSES.poleUp, 15, y); const at = bone('thigh_l', 0, -.20, .08); bleed(at, V(fr.x * .9, .4, fr.z * .9), .7); if (full) M.sfx('squelch', at, .8); }
+    if (go(2, .60)) { M.pose(a, POSES.poleUp, 15, y); const at = bone('thigh_l', 0, -.20, .08); bleed(at, V(fr.x * .9, .4, fr.z * .9), .7); if (full) M.sfx('splat', at, .8); }
     if (go(3, .94)) { engine.slowmo(.26, .7); const c = V(); M.aim(a, { ...POSES.poleIn, r: [.14, -.30, .46], rd: [-.08, -.02, 1] }, 21, y, () => b.fig.pointOn('spine_03', V(.02, .04, .02), c), 16); M.sfx('thrust', a.pos, 1); M.sfx('yell', a.pos, 1, a); }
     if (go(4, 1.08)) { const at = chest(.02, .04); M.sfx('stab', at, 1); if (full) M.sfx('splat', at, 1); cut(at, V(0, 1, 0), .036, .011); B.last = h.hit(at, V(fr.x * .5 + sd.x * .4, .5, fr.z * .5 + sd.z * .4), .19, true); M.pose(b, { ...REACT.gut, ...OFF }, 16, back); spurt('spine_03', V(.02, .04, .14), V(0, .2, 1), 2.2, .5); }
     if (go(5, 1.40)) h.end(d, 2.6);
@@ -78,7 +78,7 @@ export function ownStep(M, B, dt, go, h) { // h: hit (the blow that goes through
     if (go(1, .36)) { const at = bone('spine_02', 0, 0, .12); M.sfx('stab', at, 1); for (const x of [-.06, 0, .06]) cut(bone('spine_02', x, 0, .12), V(0, 1, 0), .024, .009); h.hit(at, V(fr.x * .5, .35, fr.z * .5), .10); M.pose(b, HANDS.impaled, 16, back); B.push = 1; M.sfx('yell', a.pos, 1, a); }
     if (B.push && t2(B) < 1.0) { const v = 2.5 * dt, x = b.pos.x + d.x * v, z = b.pos.z + d.z * v, A = M.arena; const near = q => Math.hypot(q.x - x - d.x * .5, q.z - z - d.z * .5) < .8; if (Math.hypot(x / (A.a - .8), z / (A.b - .8)) < 1 && !M.men.some(m => m !== a && m !== b && m.hp > 0 && near(m.pos)) && !(M.stage?.embers || []).some(e => e.t > 0 && near(e))) { b.pos.x = x; b.pos.z = z; a.pos.x += d.x * v; a.pos.z += d.z * v; } if ((B.drip = (B.drip || 0) + dt) > .11) { B.drip = 0; M.fx.dust(V(b.pos.x, .05, b.pos.z), 4, .6); bleed(bone('spine_02', 0, 0, .13), V(fr.x * .4, .1, fr.z * .4), .25); } }
     if (go(2, 1.02)) { B.push = 0; engine.slowmo(.3, .5); M.pose(a, { ...POSES.poleIn, cYaw: -.10, hYaw: -.62, hy: -.16, r: [.34, -.40, .46], rd: [-.42, -.02, .92] }, 20, y); M.sfx('grunt', a.pos, 1, a); }
-    if (go(3, 1.12)) { const at = bone('spine_02', 0, .02, .12); if (full) { M.sfx('squelch', at, 1); M.sfx('splat', at, 1); } cut(at, V(.9, .4, 0), .07, .012); B.last = h.hit(at, V(fr.x * .6 + sd.x * .6, .5, fr.z * .6 + sd.z * .6), .11, true); spurt('spine_02', V(0, .02, .13), V(0, .15, 1), 2.4, .55); }
+    if (go(3, 1.12)) { const at = bone('spine_02', 0, .02, .12); if (full) { M.sfx('splat', at, 1); M.sfx('splat', at, 1); } cut(at, V(.9, .4, 0), .07, .012); B.last = h.hit(at, V(fr.x * .6 + sd.x * .6, .5, fr.z * .6 + sd.z * .6), .11, true); spurt('spine_02', V(0, .02, .13), V(0, .15, 1), 2.4, .55); }
     if (go(4, 1.32)) h.end(V(d.x * .6 + sd.x * .8, 0, d.z * .6 + sd.z * .8), 3.0);
   } else if (B.cls === 'dimachaerus') { // one blade behind each collarbone, a breath, and out to both sides
     if (go(0, .24)) { engine.slowmo(.3, .5); M.pose(a, HANDS.down2, 24, y); M.sfx('swing', a.pos, 1); M.sfx('yell', a.pos, 1, a); }
@@ -91,7 +91,7 @@ export function ownStep(M, B, dt, go, h) { // h: hit (the blow that goes through
     if (go(1, .27)) { const at = b.fig.bone('hand_r', V()); M.sfx('clang', at, 1); M.fx.sparks(at, UPV, 18); M.impact(.5, at, d); M.pose(b, HANDS.armUp, 20, back); }
     if (go(2, .56)) { engine.slowmo(.24, .8); B.R = .84; M.pose(a, HANDS.under, 24, y); M.sfx('thrust', a.pos, 1); }
     if (go(3, .66)) { const at = chest(-.13, .10, .06); M.sfx('stab', at, 1); if (full) M.sfx('splat', at, 1); cut(at, V(0, 1, 0), .036, .011); h.hit(at, V(fr.x * .5 + sd.x * .5, .35, fr.z * .5 + sd.z * .5), .10); }
-    if (go(4, .96)) { M.pose(a, { ...HANDS.under, cYaw: .12, r: [.02, -.12, .74], rd: [-.05, .42, .9], hy: -.10 }, 22, y); const at = chest(-.12, .13, .06); if (full) M.sfx('squelch', at, 1); M.sfx('grunt', a.pos, 1, a); cut(at, V(.3, .9, 0), .05, .012); B.last = h.hit(at, V(fr.x * .6 + sd.x * .6, .6, fr.z * .6 + sd.z * .6), .11, true); spurt('spine_03', V(-.13, .11, .07), V(-.6, .3, .7), 2.4, .55); }
+    if (go(4, .96)) { M.pose(a, { ...HANDS.under, cYaw: .12, r: [.02, -.12, .74], rd: [-.05, .42, .9], hy: -.10 }, 22, y); const at = chest(-.12, .13, .06); if (full) M.sfx('splat', at, 1); M.sfx('grunt', a.pos, 1, a); cut(at, V(.3, .9, 0), .05, .012); B.last = h.hit(at, V(fr.x * .6 + sd.x * .6, .6, fr.z * .6 + sd.z * .6), .11, true); spurt('spine_03', V(-.13, .11, .07), V(-.6, .3, .7), 2.4, .55); }
     if (go(5, 1.24)) h.end(V(d.x * .8 - sd.x * .6, 0, d.z * .8 - sd.z * .6), 2.6);
   } else { // scissor: the hook goes in behind the shoulder, he is pulled onto the sword, and the sword goes up
     if (go(0, .18)) { M.pose(a, HANDS.hookL, 26, y); M.sfx('swing', a.pos, .9); }
@@ -100,7 +100,7 @@ export function ownStep(M, B, dt, go, h) { // h: hit (the blow that goes through
     if (go(3, .62)) { M.pose(a, HANDS.low, 26, y); M.sfx('thrust', a.pos, 1); }
     if (go(4, .70)) { const at = bone('spine_01', 0, 0, .12); M.sfx('stab', at, 1); if (full) M.sfx('splat', at, 1); cut(at, V(0, 1, 0), .036, .011); h.hit(at, V(fr.x * .5, .2, fr.z * .5), .09); M.pose(b, { ...HANDS.hooked, cPitch: .34, hz: -.06 }, 18, back); }
     if (go(5, .98)) { engine.slowmo(.24, .65); M.pose(a, HANDS.gutUp, 17, y); M.sfx('yell', a.pos, 1, a); }
-    if (go(6, 1.08)) { const at = bone('spine_02', 0, 0, .12); M.sfx('slash', at, 1); if (full) { M.sfx('squelch', at, 1); M.sfx('splat', at, 1); } for (const [n, v] of [['spine_01', .02], ['spine_02', -.02], ['spine_02', .06], ['spine_03', -.06]]) cut(bone(n, 0, v, .12), V(0, 1, 0), .05, .012); B.last = h.hit(at, V(fr.x * .7 + sd.x * .2, .7, fr.z * .7 + sd.z * .2), .12, true); spurt('spine_02', V(0, 0, .13), V(0, .2, 1), 2.6, .6); M.pose(b, { ...REACT.gut, ...OFF }, 14, back); }
+    if (go(6, 1.08)) { const at = bone('spine_02', 0, 0, .12); M.sfx('slash', at, 1); if (full) { M.sfx('splat', at, 1); M.sfx('splat', at, 1); } for (const [n, v] of [['spine_01', .02], ['spine_02', -.02], ['spine_02', .06], ['spine_03', -.06]]) cut(bone(n, 0, v, .12), V(0, 1, 0), .05, .012); B.last = h.hit(at, V(fr.x * .7 + sd.x * .2, .7, fr.z * .7 + sd.z * .2), .12, true); spurt('spine_02', V(0, 0, .13), V(0, .2, 1), 2.6, .6); M.pose(b, { ...REACT.gut, ...OFF }, 14, back); }
     if (go(7, 1.40)) h.end(d, 2.8);
   }
 }
