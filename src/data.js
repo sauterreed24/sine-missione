@@ -21,18 +21,7 @@ export const EDGE = {
   scissor: { n: 'Shield ripper', need: 3, how: 'Hit his guard, or hook him', does: 'tears the shield off his arm' },
 };
 // what a man shrugs off and what undoes him: one of each, shown before the fight and under his name
-// what each style does when the fight is flowing: the last quick attack of a string in rhythm, a heavy out of a dodge, a heavy at a run
-export const FLOW = {
-  murmillo: [['Rim and blade', 'The shield goes up under his chin, then the sword comes down.'], ['Turning shield', 'You spin out of the dodge and swat him across the sand.'], ['Flying shield', 'You leave the ground and land on him shield first.']],
-  thraex: ['The hooking wheel|A full turn that hooks round his guard twice.', 'Heel cutter|You drop low and open the back of his leg.', 'Knee and blade|A flying knee, with the sword right behind it.'].map(x => x.split('|')),
-  hoplomachus: ['Needlework|High, low, high: three thrusts before he can move his shield.', 'Butt and point|The back end of the spear, then the front.', 'The lance|You run him down behind the point.'].map(x => x.split('|')),
-  secutor: ['Three knocks|Shield, helmet, sword, with nothing in between.', 'Inside his guard|Your shoulder moves his shield and the sword goes in under it.', 'The tackle|Head down, shield first. He goes over backwards.'].map(x => x.split('|')),
-  retiarius: ['Whirling trident|The shaft goes round once, then the points go in.', 'Heel hook|A low sweep that takes his feet away.', 'The vault|You plant the trident and go over it, feet first.'].map(x => x.split('|')),
-  dimachaerus: ['Scissors and wheel|Both blades cross, spin, and fall.', 'The spiral|Two full turns straight out of the dodge.', 'Falling blades|Both swords come down with you behind them.'].map(x => x.split('|')),
-  provocator: ['Rim, boss, point|Two blows of the shield and a thrust over the top.', 'Turn the tables|You spin round the blow and cut him from the side.', 'Rising ram|The shield comes up from the sand and lifts him off it.'].map(x => x.split('|')),
-  scissor: ['Threshing|Hook, sword, hook, sword.', 'The rip|The hook goes in and comes back out.', 'The reaper|You slide in low and the hook takes his ankle.'].map(x => x.split('|')),
-};
-export const TELL = { quick: 'quick attacks', heavy: 'heavy attacks', skill: 'kicks and your skill', leap: 'leaping attacks', spin: 'spinning attacks', ender: 'combo enders', counter: 'hits after a parry or clean dodge', throw: 'throws', wall: 'being thrown into things' };
+export const TELL = { quick: 'quick attacks', heavy: 'heavy attacks', skill: 'kicks and your skill', leap: 'leaping attacks', spin: 'spinning attacks', ender: 'the last blow of a combo', counter: 'hits after a parry or clean dodge', throw: 'throws', wall: 'being thrown into things' };
 export const TELLHOW = { quick: ['light'], heavy: ['heavy'], skill: ['skill'], leap: ['W', 'heavy'], spin: ['A', 'heavy'], ender: ['light', 'light', 'heavy'], counter: ['block', 'heavy'], throw: ['block', 'light'], wall: ['block', 'light'] };
 // moves learned from beaten champions; one of them can take the place of your own special
 export const LEARN = {
@@ -55,7 +44,7 @@ export const TRAITS = {
   stone: { n: 'Stone wall', deed: 'parry', need: 25, u: 'parries', d: 'Every parry gives you back 4% of your health.' },
   ghost: { n: 'Untouchable', deed: 'dodge', need: 25, u: 'clean dodges', d: 'Your next hit after a clean dodge is a third stronger.' },
   brawler: { n: 'Brawler', deed: 'throw', need: 12, u: 'throws', d: 'Throws hurt three times as much and give you stamina back.' },
-  finisher: { n: 'Closer', deed: 'ender', need: 25, u: 'combo enders', d: 'Combo enders hit a quarter harder.' },
+  finisher: { n: 'Closer', deed: 'ender', need: 25, u: 'combos landed', d: 'The last blow of every combo hits a quarter harder.' },
   wrecker: { n: 'Wrecker', deed: 'wall', need: 12, u: 'men thrown into things', d: 'Walls, posts and stakes do twice the damage to him.' },
   killer: { n: 'Closing in', deed: 'win', need: 12, u: 'wins', d: 'You hit 20% harder once he is under a third of his health.' },
   survivor: { n: 'Never beaten', deed: 'close', need: 3, u: 'wins with a quarter of your health or less', d: 'The less health you have left, the harder you hit, up to a quarter more.' },
@@ -75,7 +64,7 @@ export const STAT_MAX = 13; // five skills, 63 points in a whole career
 export const STATS = { vir: { name: 'Vires', eng: 'Strength', d: 'Damage dealt' }, fir: { name: 'Firmitas', eng: 'Toughness', d: 'Health and poise' }, cel: { name: 'Celeritas', eng: 'Speed', d: 'Footwork and attack speed' }, spi: { name: 'Spiritus', eng: 'Stamina', d: 'Stamina and recovery' }, ars: { name: 'Ars', eng: 'Skill', d: 'Parry timing and critical wounds' } };
 export const SKILLS = {
   special: { name: 'Special move', cost: 250, d: 'A powerful extra attack with a few seconds of wait between uses.', cls: 1 }, sig: { name: 'Finisher', cost: 600, d: 'A devastating combo you can unleash whenever the crowd bar is full.', cls: 1 },
-  fourth: { name: 'Combo ender', cost: 350, d: 'Two quick attacks followed by a heavy one end in a stronger blow.', cls: 1 },
+  fourth: { name: 'Combo master', cost: 350, d: 'The last blow of every combo hits 12% harder, and using the same one again weakens it only half as much.', cls: 1 },
   riposte: { name: 'Riposte', cost: 300, d: 'For a moment after a parry your hits do double damage, instead of 40% more.' }, footwork: { name: 'Footwork', cost: 300, d: 'Dodging costs a third less stamina and takes you further.' }, wind: { name: 'Second wind', cost: 450, d: 'Once per fight, when you drop below a quarter health, you get a quarter back.' },
   stance: { name: 'Rooted stance', cost: 400, d: 'Quick hits can no longer interrupt your heavy attacks.' }, show: { name: 'Showman', cost: 350, d: 'The crowd bar fills 40% faster, and taunting gives stamina back.' }, blood: { name: 'Scent of blood', cost: 450, d: 'You do 20% more damage to anyone below a third of their health.' },
 };

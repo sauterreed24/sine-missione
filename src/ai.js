@@ -1,6 +1,7 @@
 // Opponents that read distance, stamina and habits. Difficulty changes how fast and how well they answer, never their damage alone.
 import { V, clamp, lerp, rand, wrapPi, pick } from './util.js';
 import { MOVES } from './moves.js';
+import { theirs, COMBOS } from './combos.js';
 // How a man likes to fight. ag: eagerness, far: how much room he keeps, gd: guarding, ev: dodging, hv: heavy blows, ch: length of his strings, tn: taunting, ft: feints.
 export const ARCH = {
   steady: { n: 'All-rounder', t: 'No bad habits. Wait for his ring, then answer.', ag: .55, far: 1, gd: 1, ev: 1, hv: 1, ch: 1, tn: 1, ft: .6 },
@@ -12,7 +13,7 @@ export const ARCH = {
   showman: { n: 'Showman', t: 'Plays to the crowd. Punish him when he poses.', ag: .5, far: 1.15, gd: .9, ev: 1.1, hv: 1.5, ch: 1, tn: 5, ft: 1 },
 };
 export class Brain {
-  constructor(me, o = {}) { this.me = me; this.sk = clamp(o.skill ?? .3); const H = this.H = o.habit || {}, A = this.A = o.habit ? { ...ARCH.steady, ag: .55, tn: H.proud ? 2.4 : .5, ...H } : ARCH[o.arch] || ARCH.steady; this.str = []; this.strT = 0; this.sc = 0; this.last = null; this.grew = 0; this.patience = 0; this.coy = 0; this.rushed = !H.rush; this.ag = clamp((o.aggr ?? rand(.4, .75)) * .45 + A.ag * .6, .2, 1.1); this.t = 0; this.next = rand(.8, 1.6); this.side = pick([-1, 1]); this.sideT = 0; this.react = null; this.plan = null; this.seen = {}; this.cool = 0; this.rest = 0; this.was = ''; this.book = []; this.read = 0; this.punish = 0; this.gh = 0; }
+  constructor(me, o = {}) { this.me = me; this.sk = clamp(o.skill ?? .3); const H = this.H = o.habit || {}, A = this.A = o.habit ? { ...ARCH.steady, ag: .55, tn: H.proud ? 2.4 : .5, ...H } : ARCH[o.arch] || ARCH.steady; this.str = []; this.strC = null; this.C = theirs(me.o || {}); this.c0 = me.clsId; this.cc = Math.floor(Math.random() * 3); this.strT = 0; this.sc = 0; this.last = null; this.grew = 0; this.patience = 0; this.coy = 0; this.rushed = !H.rush; this.ag = clamp((o.aggr ?? rand(.4, .75)) * .45 + A.ag * .6, .2, 1.1); this.t = 0; this.next = rand(.8, 1.6); this.side = pick([-1, 1]); this.sideT = 0; this.react = null; this.plan = null; this.seen = {}; this.cool = 0; this.rest = 0; this.was = ''; this.book = []; this.read = 0; this.punish = 0; this.gh = 0; }
   update(dt) {
     const m = this.me, f = m.foe; let k = this.sk; this.t += dt; this.read -= dt; this.punish -= dt; if (f) this.gh += ((f.blocking ? 1 : 0) - this.gh) * dt * .35; m.move.set(0, 0, 0); m.heavyHeld = false; if (!f || !f.alive || !m.alive) { m.blockHeld = false; m.sprint = false; return; }
     const D = m.dist(), to = V(f.pos.x - m.pos.x, 0, f.pos.z - m.pos.z).normalize(), sd = V(to.z, 0, -to.x), R = m.armed ? m.cls.range : .95, tired = m.st < 24, A = this.A, turn = m.w.mayStrike?.(m) ?? true; if (m.raged && !this.hot) { this.hot = true; this.ag = Math.min(1.2, this.ag + .35); this.sk = k = Math.min(1, k + .1); }
@@ -40,7 +41,7 @@ export class Brain {
     m.blockHeld = false; if (this.guard > 0) { this.guard -= dt; m.blockHeld = true; }
     if (this.react) { this.react.t -= dt; if (this.react.t <= 0) { const r = this.react; this.react = null; if (r.a === 'evade') { const back = Math.random() < .4 && !r.side; const dir = V().addScaledVector(sd, back ? this.side * .35 : this.side).addScaledVector(to, back ? -1 : -.15); m.cmd('evade', dir.normalize()); this.next = Math.min(this.next, rand(.1, .35)); if (r.hv) { this.next = .02; this.punish = .9; } } else { m.blockHeld = true; m.meant = r.a === 'parry'; if (m.meant) m.blockT = 0; this.guard = r.a === 'parry' ? .22 : r.hold; this.next = Math.min(Math.max(this.next, .25), .6 + rand(.4)); } } }
     if (m.state === 'attack') { const ripe = !m.buf && !(m.holdT > 0) && m.P.t > Math.max(m.mv.next ?? .3, (m.mv.hit.at(-1)?.[1] ?? 0) + .03) - .12; // keep the string going while it is landing
-      if (this.str.length) { if (ripe && 'LHhFSPJ'.includes(this.str[0])) { if (f.state === 'evade' && Math.random() < .35 + k * .3) this.str = []; else this.beat(D, R, f, to, sd); } } else if (ripe && this.chain > 0) { this.chain--; if (f.state !== 'evade' || Math.random() < .3) m.cmd(this.chain === 0 && Math.random() < .35 ? 'heavy' : 'light'); } m.heavyHeld = m.mv?.charge && this.hold > 0; this.hold -= dt; return; }
+      if (this.str.length) { if (ripe && 'LHhFSPJE'.includes(this.str[0])) { if (f.state === 'evade' && Math.random() < .35 + k * .3) this.str = []; else this.beat(D, R, f, to, sd); } } else if (ripe && this.chain > 0) { this.chain--; if (f.state !== 'evade' || Math.random() < .3) m.cmd(this.chain === 0 && Math.random() < .35 ? 'heavy' : 'light'); } m.heavyHeld = m.mv?.charge && this.hold > 0; this.hold -= dt; return; }
     if (m.state !== 'free') return;
     if (!this.rushed && m.w.live) { if (D > R + 2.1) { m.move.copy(to); m.sprint = true; if (this.t < 4) return; } this.rushed = true; if (turn) { this.next = rand(1, 1.6); return m.cmd('heavy', to); } }
     if (this.str.length && !this.react) { if ((this.strT -= dt) > 0) { m.move.addScaledVector(to, clamp((D - R * .9) * 1.6, -1, 1)); return; } if (!m.buf) this.beat(D, R, f, to, sd); m.move.addScaledVector(to, clamp((D - R * .85) * 1.6, -1, 1)); return; }
@@ -55,10 +56,15 @@ export class Brain {
     if (tired && D < R * 1.4 && Math.random() < dt * 1.2) this.guard = .5; else if (A.gd > 1.4 && turn && D < R * 1.7 && this.next > .5 && Math.random() < dt * .9) this.guard = rand(.5, 1.1);
     if (this.next <= 0) this.strike(D, R, open, f, k, down, to, sd);
   }
+  // his own combos, in turn: a champion keeps the last of them until he is hurt. A man without a list borrows from his class.
+  named(D, R) {
+    const m = this.me; let L = this.C; if (!L.length || m.clsId !== this.c0) L = this.lent(m.clsId); const h = m.hp / m.maxHp, n = L.length > 3 ? Math.min(L.length, m.raged || h < .4 ? 9 : h < .7 ? L.length - 1 : Math.max(3, L.length - 2)) : L.length;
+    for (let i = 0; i < n; i++) { const c = L[(this.cc + i) % n]; if (!m.can(c.m) || (c.m === 'c5_retiarius' && !(m.cls.net && m.cd.skill <= 0))) continue; if (c.s[0] === 'J' ? D > R + .6 && D < R + 2.6 && !m.cd.leap : D < R + .85) { this.cc = this.cc + i + 1; return c; } } return null; }
+  lent(cls) { return this.lentC?.cls === cls ? this.lentC.L : (this.lentC = { cls, L: (COMBOS[cls] || []).filter(c => /^[JK]/.test(c.p) && !/[DI]/.test(c.p)).slice(0, 4).map(c => ({ i: -1, n: c.n, s: c.p.slice(0, -1).replace(/J/g, 'L').replace(/K/g, 'H'), m: c.m })) }).L; }
   // one beat of a learned string
   beat(D, R, f, to, sd) {
     const m = this.me, c = this.str.shift(); this.chain = 0; this.next = Math.max(this.next, rand(.5, 1.1) * lerp(1.4, .7, this.sk)); switch (c) {
-      case 'L': return m.cmd('light'); case 'H': m.cmd('heavy'); m.buf.s = 1; return; case 'h': m.cmd('heavy'); m.buf.s = 2; m.buf.h = rand(.42, .62); return;
+      case 'L': return m.cmd('light'); case 'E': m.cmd('heavy'); m.buf.s = 1; if (this.strC) { m.buf.c = this.strC; this.strC = null; } return; case 'H': m.cmd('heavy'); m.buf.s = 1; return; case 'h': m.cmd('heavy'); m.buf.s = 2; m.buf.h = rand(.42, .62); return;
       case 'F': m.feintNext = true; m.cmd('heavy'); m.buf.s = 2; return; case 'J': m.cd.leap = rand(3, 5); return m.cmd('heavy', D > R + .3 ? to : null);
       case 'S': return m.cd.skill <= 0 && !(m.cls.skill === 'counter' && m.state === 'attack') ? m.cmd('skill') : m.cmd('light'); case 'P': return m.cd.special <= 0 && m.sk.has('special' + m.clsId) ? m.cmd('special') : m.cmd('heavy');
       case 'G': if (m.state === 'free' && f.state === 'free' && !(f.grabT > 0) && D < 1.9) m.attack('grab'); return; case 'B': return m.cmd('evade', to.clone().negate()); case 'R': return m.cmd('evade', V().addScaledVector(sd, this.side).addScaledVector(to, .25).normalize());
@@ -71,6 +77,7 @@ export class Brain {
     const m = this.me, H = this.H; if (m.w.terms?.mute(m)) { this.next = .12; return; } if (H.wait && !open && !down && this.punish <= 0 && !(this.patience > 3.2) && f.state !== 'taunt') { this.patience += .35; this.next = .35; this.coy = .5; return; } this.patience = 0; if (!down && k > .22 && !f.beast && D < 1.75 && m.st > 22 && !(f.grabT > 0) && !(this.gcd > this.t) && ['free'].includes(f.state) && Math.random() < (f.blocking ? .42 + this.gh * .5 : .025) * (.6 + k) * (H.thief ? 2.6 : 1)) { this.gcd = this.t + rand(5, 9) * (1 - this.gh * .55) * (H.thief ? .55 : 1); this.next = rand(.6, 1.2); if (m.attack('grab')) return; } this.next = rand(.45, 1.25) * lerp(1.35, .55, k) / lerp(.8, 1.25, this.ag); if (down) return; if (m.st < 16) { this.next = .8; return; }
     if ((D > R + 3.2 && Math.random() < .12 * this.A.tn) || (this.A.tn > 2 && D > R + 1 && Math.random() < .16)) { m.cmd('taunt'); return; } if (D > R + 3.4) return; const u = Math.random(), guard = f.blocking; if (this.punish > 0 && m.armed && D < R + .9) { this.punish = 0; m.quick = 1; this.chain = Math.random() < k ? 1 : 0; return m.cmd('light'); }
     if (m.favor >= 100 && D < R + .7 && (open || u < .5) && m.sk.has('sig' + m.clsId)) return m.cmd('sig');
+    if (m.armed && !open && !m.w.gentle && !f.beast && Math.random() < (m.boss ? .62 : m.mini ? .55 : .40) * lerp(.55, 1.15, k)) { const c = this.named(D, R); if (c) { this.strC = c; this.str = [...c.s, 'E']; this.strL = 0; this.strT = 0; m.w.ev('begins', m, c); return this.beat(D, R, f, to, sd); } }
     if (H.s && m.armed && !open && Math.random() < .88) { let L = H.s.filter(x => x[0] === 'J' ? D > R + .6 && D < R + 2.6 && !m.cd.leap : D < R + .85); if (H.mirror && this.last && D < R + .85) L = [{ light: 'LL', heavy: 'H', skill: 'S' }[this.last]]; if (L.length) { this.str = [...L[this.sc++ % L.length]]; this.strL = 0; this.strT = 0; return this.beat(D, R, f, to, sd); } }
     if (!m.armed) { if (D < 1.9) m.cmd(u < .3 ? 'heavy' : 'light'); return; }
     if (m.cls.net && m.cd.skill <= 0 && D > 1.7 && D < 4.4 && f.state !== 'evade' && u < .6 * (H.skillful || 1)) return m.cmd('skill');
