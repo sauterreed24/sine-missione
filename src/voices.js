@@ -10,8 +10,8 @@ const sum = s => { let h = 7; for (const c of s || '') h = (h * 31 + c.charCodeA
 // [which man, his pitch, the take of his battle cry if he has one]
 export function voiceOf(o) {
   const L = o.look || {}, m = L.mass ?? .5, a = L.age ?? .2, own = OWN[o.name], n = MEN[o.key || o.name]?.v, h = sum(o.name), B = m > .72 ? [2, 5, 1] : a > .42 ? [3, 1, 6] : m < .5 ? [4, 0, 7] : [0, 1, 5, 7, 6];
-  const v = own ? own[0] : typeof L.voice === 'number' ? clamp(Math.round(L.voice), 0, 7) : n === undefined ? B[h % B.length] : [[0, 7], [4, 1], [2, 5], [3, 6], [3, 5]][n][h % 2];
-  return [v, 1.012 - m * .03 + ((h >> 4) % 5 - 2) * .006, own?.[1]];
+  const v = typeof L.voice === 'number' ? clamp(Math.round(L.voice), 0, 7) : own ? own[0] : n === undefined ? B[h % B.length] : [[0, 7], [4, 1], [2, 5], [3, 6], [3, 5]][n][h % 2];
+  return [v, 1.012 - m * .03 + ((h >> 4) % 5 - 2) * .006, typeof L.voice === 'number' ? undefined : own?.[1]];
 }
 // how high each weapon sings through the air
 const PITCH = { Gladius: 1, Sica: 1.07, 'Curved sword': .9, Pugio: 1.22, Hasta: .92, Trident: .8, 'Scissor blade': 1.13, Rudis: .94 };

@@ -26,9 +26,9 @@ export function his(o, all) {
   return `<div class="cbs h">${C.map((c, i) => all || met(o, i) ? `<div><span class="tx"><b>${c.n}</b><small>${answer(c)}</small></span></div>` : '').join('')}</div>${n < C.length ? `<p class="note">${n ? `${C.length - n} more you have not seen yet.` : `He has ${C.length} combos of his own. They appear here once he has used them on you.`}</p>` : ''}`;
 }
 export const RULES = 'Press each key as the blow before it lands. <b>Short wait</b> means let your arm drop for a moment first. <b>In rhythm</b> means press the last key exactly as the blow before it bites, when the steel rings. The same combo again and again does less each time, and he starts to see it coming.';
-export function page(M) {
-  const p = M.p, f = M.f, o = f.o || {}, all = M.spar, H = f.beast ? '' : his(o, all);
-  return `<div class="veil"></div><section class="sheet wide">${R('Combos')}<p class="note">${RULES}</p><h3>Yours: ${CLASSES[p.clsId].en.toLowerCase()}</h3>${mine(p.clsId, M.hudL)}${H ? `<h3>${esc(f.name)}</h3>${H}` : ''}<div class="acts"><button class="b" data-a="${M.spar ? 'sparmenu' : 'pausemenu'}" data-f>Back</button></div></section>`;
+export function page(M, spar) {
+  const p = M.p, f = M.f, o = f.o || {}, all = spar, H = f.beast ? '' : his(o, all);
+  return `<div class="veil"></div><section class="sheet wide">${R('Combos')}<p class="note">${RULES}</p><h3>Yours: ${CLASSES[p.clsId].en.toLowerCase()}</h3>${mine(p.clsId, M.hudL)}${H ? `<h3>${esc(f.name)}</h3>${H}` : ''}<div class="acts"><button class="b" data-a="${spar ? 'sparmenu' : 'pausemenu'}" data-f>Back</button></div></section>`;
 }
 // practice: one combo at a time, its keys lit as they go in
 export class Lead {

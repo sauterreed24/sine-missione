@@ -9,11 +9,11 @@ export function past(S, o) { const id = idOf(o), t = S?.talk?.[id]; if (t) retur
 // the words before the fight, at most four
 export function before(S, o, cls, two) {
   const id = idOf(o), W = SAY[id], P = past(S, o), n = P?.n || 0, arms = ARM[`${o.cls} ${cls}`];
-  if (!W) { if (o.was) return nth(HEIR, sum(o.was) + n).split('|').map(x => line(x.trim().replace('{n}', o.was))); if (!n) return [his(arms), mine(nth(AGAIN.back, sum(id) + 2).slice(1).trim())]; return [his(nth(P.last === 'l' ? AGAIN.lost : AGAIN.won, sum(id) + n)), line(nth(AGAIN.back, n)), his(arms)]; }
-  const pr = two && SAY[two] && W.p; if (!P || P.last === 'd' && n < 2 && !P.s && !P.l) { // a friend of his, if you have met one; else what he makes of your arms
+  if (!W) { if (o.was) return nth(HEIR, sum(o.was) + n).split('|').map(x => line(x.trim().replace('{n}', o.was))); if (!n || P.last === 'd' && !P.s && !P.l) return [his(arms), mine(nth(AGAIN.back, sum(id) + 2).slice(1).trim())]; return [his(nth(P.last === 'l' || P.last === 'd' && !P.s ? AGAIN.lost : AGAIN.won, sum(id) + n)), line(nth(AGAIN.back, n)), his(arms)]; }
+  const lost = P && (P.last === 'l' || P.last === 'd' && !P.s); const pr = two && SAY[two] && W.p; if (!P || P.last === 'd' && !P.s && !P.l) { // a friend of his, if you have met one; else what he makes of your arms
     if (pr) return W.p; const sad = W.x && gone(S, 'Priscus'); if (sad) return W.x; const l = (LINK[id] || []).filter(l => fate(S, l.b) === l.k).at(-1); return [his(l ? l.t : arms), ...W.o].slice(0, 4); }
   if (P.last === 'k') return [his(nth(GHOST, n - 1 + sum(id))), ...(W.o.length > 2 ? W.o.slice(-3) : W.o)].slice(0, 4);
-  const lost = P.last === 'l', k = lost ? 'b' : 'r', other = P.cls && P.cls !== cls && nth(CHANGED, sum(id) + n).replace('{o}', low(P.cls)).replace('{n}', low(cls)); if ((P[k + 'x'] || 0) < 1) return other && W[k].length < 4 && W[k].at(-1).me ? [...W[k], his(other)] : W[k];
+  const k = lost ? 'b' : 'r', other = P.cls && P.cls !== cls && nth(CHANGED, sum(id) + n).replace('{o}', low(P.cls)).replace('{n}', low(cls)); if ((P[k + 'x'] || 0) < 1) return other && W[k].length < 4 && W[k].at(-1).me ? [...W[k], his(other)] : W[k];
   return [his(other || nth(lost ? AGAIN.lost : AGAIN.won, sum(id) + n)), line(nth(AGAIN.back, sum(id) + n)), his(other ? nth(lost ? AGAIN.lost : AGAIN.won, sum(id) + n) : arms)];
 }
 export const gone = (S, name) => fate(S, name) === 'k';
