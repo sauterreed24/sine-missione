@@ -27,7 +27,9 @@ They need Python 3 with numpy and scipy, `ffmpeg`, and the recordings named in `
 | `ludus`, `via` | School, map |
 | `harena`, `ferrum` | Fights, by city |
 | `imperator` | Rome, and before a champion walks in |
-| `oceanus`, `celadus`, `invictus`, `epona`, `mordax`, `ferox`, `mavortius`, `ptolemaeus`, `euxenius`, `priscus`, `verus` | One theme for each champion, in two layers |
+| `oceanus`, `celadus`, `invictus`, `epona`, `mordax`, `ferox`, `mavortius`, `ptolemaeus`, `euxenius`, `priscus`, `verus` | One theme for each champion, in three layers |
+| `rivalis`, `audax` | The strong man of each city: a slow heavy theme and a quick one. The game plays it in a different key for each man |
+| `minae` | The face-off, while the two men talk. The game plays it in the key of the fight that follows |
 | `spartacus`, `commodus`, `crixus`, `flamma`, `nemesis` | The legends. Nemesis covers the night bouts of the others |
 | `bestiae` | Animal hunts |
 | `judicium` | The verdict |
