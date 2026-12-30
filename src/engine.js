@@ -10,7 +10,7 @@ const SHED = [q => { q.shafts = 0; q.dof = 0; }, q => { q.ao = Math.min(q.ao, 7)
 export const SHEDS = SHED.length;
 const quadVS = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }';
 class Engine {
-  constructor() { this.time = 0; this.real = 0; this.timeScale = 1; this.freeze = 0; this.slow = null; this.updaters = new Set(); this.res = 1; this.ft = 16; this.fps = 60; }
+  constructor() { this.time = 0; this.real = 0; this.timeScale = 1; this.freeze = 0; this.slow = null; this.updaters = new Set(); this.res = 1; this.ft = 16; this.fps = 60; this.stuck = this.fine = 0; }
   init(canvas, quality) {
     this.canvas = canvas;
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
@@ -79,7 +79,7 @@ class Engine {
   pass(m, target) { this.fsq.material = m; this.renderer.setRenderTarget(target); this.renderer.render(this.fsScene, this.fsCam); }
   setView(scene, camera) { this.scene = scene; this.camera = camera; camera.aspect = this.w / this.h; camera.updateProjectionMatrix(); }
   render() {
-    const r = this.renderer, g = this.grade, cam = this.camera; r.info.reset(); if (!this.scene || r.getContext().isContextLost()) return;
+    const r = this.renderer, g = this.grade, cam = this.camera; r.info.reset(); if (!this.scene || this.hold || r.getContext().isContextLost()) return;
     r.setRenderTarget(this.rt); r.clear(); r.render(this.scene, cam);
     this.mBright.uniforms.t.value = this.rt.texture; this.mBright.uniforms.px.value.set(1 / this.W, 1 / this.H); this.pass(this.mBright, this.bl[0]);
     for (let i = 1; i < this.bl.length; i++) { this.mDown.uniforms.t.value = this.bl[i - 1].texture; this.mDown.uniforms.px.value.set(1 / this.bl[i - 1].width, 1 / this.bl[i - 1].height); this.pass(this.mDown, this.bl[i]); }
@@ -92,21 +92,24 @@ class Engine {
     o.t.value = this.rt.texture; o.b.value = last.texture; o.sh.value = this.srt.texture; o.d.value = this.rt.depthTexture; o.px.value.set(1 / this.W, 1 / this.H).multiplyScalar(this.H / 900); o.time.value = this.real % 10; o.exposure.value = g.exposure; o.lift.value = g.lift; o.gain.value = g.gain; o.sat.value = g.sat; o.contrast.value = g.contrast; o.vig.value = g.vignette; o.bloom.value = g.bloom / Math.max(1, this.bl.length * .7); o.grain.value = g.grain; o.shK.value = sk; o.shC.value = g.shaftCol; o.hurt.value = g.hurt; o.near.value = cam.near; o.far.value = cam.far; o.focus.value = g.focus || 5; o.dof.value = this.q.dof ? g.dof : 0; o.fade.value = g.fade; o.fadeC.value = g.fadeCol; o.desat.value = g.desat; o.quiet.value = g.quiet || 0; o.flash.value = this.calm ? (g.flash || 0) * .25 : g.flash || 0; if (g.tS) { o.tS.value.fromArray(g.tS); o.tH.value.fromArray(g.tH); } o.sepC.value.fromArray(g.sepC || [1, 1, 1]); { const k = g.rim || 0, v = (this.rv ||= new THREE.Vector3()).copy(this.sunPos).transformDirection(cam.matrixWorldInverse), L = Math.hypot(v.x, v.y) || 1; o.rimD.value.set(v.x / L, Math.max(.15, v.y / L)); o.rimC.value.set(g.shaftCol.r, g.shaftCol.g, g.shaftCol.b).multiplyScalar(k); }
     this.pass(this.mOut, null);
   }
+  // build every program a scene needs side by side, while the loading card is up, instead of one by one at first sight
+  async prep(scene, cam, rt = this.rt, max = 12000) { const r = this.renderer, o = r.getRenderTarget(); let p; r.setRenderTarget(rt); try { p = r.compileAsync(scene, cam); } catch { } r.setRenderTarget(o); if (p) await Promise.race([p, new Promise(k => setTimeout(k, max))]); }
   punch(k) { if (!this.calm) this.pk = Math.max(this.pk || 0, k); } // a short lens kick on heavy hits
   hitstop(s) { if (s >= this.freeze) this.freeze = this.frz = s; this.struck = true; }
   slowmo(scale, dur) { if (!this.slow || scale <= this.slow.scale) this.slow = { scale, t: dur, d: dur }; }
   start(tick) {
     let last = performance.now(); this.tick = tick;
-    const loop = now => { requestAnimationFrame(loop); let dt = Math.min(.05, (now - last) / 1000); last = now; if (this.manual) return; this.step(dt); this.adapt(dt * 1000); };
+    const loop = now => { requestAnimationFrame(loop); const ms = now - last, dt = Math.min(.05, ms / 1000); last = now; if (this.manual) return; this.step(dt); this.adapt(ms); };
     requestAnimationFrame(loop);
   }
   step(dt) {
     this.real += dt; this.dtr = dt; if (this.pk) this.pk = this.pk < .004 ? 0 : this.pk * Math.exp(-dt * 9); let s = this.timeScale; if (this.slow) { this.slow.t -= dt; const k = clamp(this.slow.t / Math.min(.25, this.slow.d)); s *= lerp(1, this.slow.scale, k); if (this.slow.t <= 0) this.slow = null; }
     let g = dt * s; if (this.freeze > 0) { this.freeze -= dt; g *= lerp(.32, .04, clamp((this.frz - this.freeze - dt) / .05)); } this.struck = false; /* the blow runs into the stop, it is not cut off by it */ this.time += g; this.tick(g, dt); this.render();
   }
-  adapt(ms) { this.ft = lerp(this.ft, Math.min(ms, 45), .05); this.fps = 1000 / this.ft; if (!this.auto) return; this.acc = (this.acc || 0) + ms; if (this.acc < 2500) return; this.acc = 0;
+  adapt(ms) { if (this.hold || document.hidden) { this.skipF = 4; return; } if (this.skipF > 0) { this.skipF--; return; } /* loading is not slowness */ ms = Math.min(ms, 400); this.ft = lerp(this.ft, ms, 1 - Math.exp(-ms / 330)); this.fps = 1000 / this.ft; if (!this.auto) return;
+    const bare = this.shed >= SHED.length; this.stuck = bare && this.ft > 37 ? this.stuck + ms : Math.min(this.stuck, 0); this.fine = !this.shed && this.ft < 17.5 ? this.fine + ms : 0; this.acc = (this.acc || 0) + ms; if (this.acc < (this.ft > 40 ? 900 : 2500)) return; this.acc = 0;
     // a slow machine gives up the trimmings first and sharpness last; a passing hitch is made good again
-    if (this.ft > 21) { this.calmT = 0; if (this.shed < SHED.length) this.trim(this.shed + 1); } else if (this.ft < 18 && this.shed > 0 && (this.back || 0) < 4 && ++this.calmT >= 4) { this.calmT = 0; this.back = (this.back || 0) + 1; this.trim(this.shed - 1); } }
+    if (this.ft > 21) { this.calmT = 0; if (this.shed < SHED.length) this.trim(Math.min(SHED.length, this.shed + (this.ft > 60 ? 3 : this.ft > 40 ? 2 : 1))); } else if (this.ft < 18 && this.shed > 0 && (this.back || 0) < 4 && ++this.calmT >= 4) { this.calmT = 0; this.back = (this.back || 0) + 1; this.trim(this.shed - 1); } }
   trim(n) { const Q = QUALITY[this.qname] || QUALITY.medium, ms = this.q.msaa, rs = this.res; this.q = { ...Q }; this.res = 1; this.crowdK = 1; for (let i = 0; i < n; i++) SHED[i](this.q, this); this.shed = n; if (this.q.msaa !== ms || this.res !== rs) this.resize(); }
 }
 export const engine = new Engine();

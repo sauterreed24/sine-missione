@@ -26,19 +26,24 @@ const FOLK = [ // the first five wear the toga and sit in the front rows
   { sk: 5, hair: 'cropped', hc: '#0e0a08', mass: .35, shawl: 1 }, { sk: 0, hair: 'long', hc: '#6b4524', sex: 'f', mass: .35, shawl: 1 }, { sk: 1, hair: 'knot', hc: '#24150d', sex: 'f', mass: .4 },
   { sk: 4, hair: 'curled', hc: '#8a5a2c', beard: 'full', mass: .45, age: .3 }, { sk: 2, hair: 'bald', hc: '#4a4038', beard: 'full', age: .85, mass: .65, shawl: 1 }, { sk: 3, hair: 'long', hc: '#120c09', sex: 'f', mass: .3, shawl: 1 }];
 const REST = pose(STANCES.relaxed, {}); let atlas = null;
-export function crowdAtlas() {
-  if (atlas) return atlas; const big = engine.q.crowd > .8, cw = big ? 160 : 104, ch = Math.round(cw * CELL.h / CELL.w), W = cw * CELL.poses, H = ch * CELL.folk, r = engine.renderer;
+// the same work in two ways: all at once, or in small steps so the loading card stays alive
+export function crowdAtlas() { if (!atlas) { const g = paintFolk(); while (!g.next().done); } return atlas; }
+let warming = null; export function crowdWarm() { return atlas ? null : warming ||= (async () => { const g = paintFolk(true); try { for (let s = g.next(); !s.done; s = g.next()) { if (s.value) await engine.prep(...s.value); await new Promise(k => setTimeout(k, 0)); if (atlas) break; } } finally { warming = null; } })(); }
+function* paintFolk(calm) {
+  const big = engine.q.crowd > .8, cw = big ? 160 : 104, ch = Math.round(cw * CELL.h / CELL.w), W = cw * CELL.poses, H = ch * CELL.folk, r = engine.renderer;
   const mk = cs => { const t = new THREE.WebGLRenderTarget(W, H, { samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, colorSpace: cs }); t.texture.anisotropy = 2; return t; }; const col = mk(THREE.SRGBColorSpace), nor = mk(THREE.NoColorSpace);
   const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight('#ffffff', '#8d8680', Math.PI * 1.05)); const key = new THREE.DirectionalLight('#ffffff', .55); key.position.set(.3, 1, .6); sc.add(key);
   const cam = new THREE.OrthographicCamera(-CELL.w / 2, CELL.w / 2, CELL.h - CELL.y0, -CELL.y0, .1, 12); cam.position.set(0, 0, 5); cam.updateMatrixWorld(); const nm = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide });
-  const old = r.getRenderTarget(), cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha(); r.setClearColor(0x000000, 0); for (const t of [col, nor]) { r.setRenderTarget(t); r.clear(); }
-  FOLK.forEach((o, i) => { const c = new Civic(sc, { bake: 1, toga: o.toga ? WOOL : 0, tunic: WOOL, shawl: o.shawl ? '#b7c4dc' : 0, trim: o.trim || (o.toga ? '#7d2436' : '#a89e8c'), len: o.sex === 'f' ? .84 : o.toga ? .86 : .56, look: { skin: SK[o.sk], hair: o.hair, hairCol: o.hc, beard: o.beard || 'none', sex: o.sex || 'm', mass: o.mass, soft: 1, muscle: .02, definition: 0, age: o.age ?? .5 } }, [0, 0, 0], 0);
+  const cc = new THREE.Color(); let old, ca; const take = () => { old = r.getRenderTarget(); r.getClearColor(cc); ca = r.getClearAlpha(); r.setClearColor(0x000000, 0); }, give = () => { r.setRenderTarget(old); r.setClearColor(cc, ca); }; take(); for (const t of [col, nor]) { r.setRenderTarget(t); r.clear(); }
+  const men = [], born = o => new Civic(sc, { bake: 1, toga: o.toga ? WOOL : 0, tunic: WOOL, shawl: o.shawl ? '#b7c4dc' : 0, trim: o.trim || (o.toga ? '#7d2436' : '#a89e8c'), len: o.sex === 'f' ? .84 : o.toga ? .86 : .56, look: { skin: SK[o.sk], hair: o.hair, hairCol: o.hc, beard: o.beard || 'none', sex: o.sex || 'm', mass: o.mass, soft: 1, muscle: .02, definition: 0, age: o.age ?? .5 } }, [0, 0, 0], 0); give();
+  if (calm) { for (const o of FOLK) { const c = born(o); c.fig.group.visible = false; men.push(c); yield; } sc.add(new THREE.Mesh(men[0].fig.gear.garments[0]?.geometry, nm)); const x = sc.children.at(-1); yield [sc, cam, col]; sc.remove(x); }
+  for (const [i, o] of FOLK.entries()) { take(); const c = men[i] || born(o); c.fig.group.visible = true;
     // on their feet first, then they sit down slowly, so the cloth settles over their knees as it would
     const f = c.fig, step = (n, T, k) => { for (let q = 0; q < n; q++) { for (let i = 0; i < f.pose.length; i++) f.pose[i] += (T[i] - f.pose[i]) * k; c.tg = f.pose.slice(); f.snap = true; c.tick(1 / 30); } }; const lp = f.addSkinned(lap(f.shape, o.toga || o.sex ? .16 : .01), garmentMaterial('toga', { col: WOOL, c2: WOOL })); f.gear.garments.push(lp); f.place(V(0, 0, 0), 0); f.snap = true; c.flap.reset(); step(6, pose(REST, POSE[4]), 1);
     [4, 5, 6, 7, 0, 1, 2, 3].forEach((k, n) => { const T = pose(REST, POSE[k]); lp.visible = n > 3; c.flap.loose = n > 3; step(n === 4 ? 26 : 7, T, n === 4 ? .16 : .5); step(1, T, 1);
       for (const [t, m] of [[col, null], [nor, nm]]) { t.viewport.set(k * cw, i * ch, cw, ch); t.scissor.set(k * cw, i * ch, cw, ch); t.scissorTest = true; r.setRenderTarget(t); sc.overrideMaterial = m; r.render(sc, cam); } });
-    sc.remove(c.fig.group); c.dispose(); });
-  r.setRenderTarget(old); r.setClearColor(cc, ca); nm.dispose(); atlas = { col: col.texture, nor: nor.texture }; return atlas; }
+    sc.remove(c.fig.group); c.dispose(); give(); yield; }
+  nm.dispose(); atlas = { col: col.texture, nor: nor.texture }; }
 export const crowdVS = `attribute vec4 iP,iC; varying vec3 vC,vW,vR,vF; varying vec2 vU; varying float vY,vFl; uniform float time,uEx,uMercy,uDeath; uniform vec4 uW[3]; float h1(float n){ return fract(sin(n*127.1)*43758.5453); }
 void main(){ float va=floor(iC.w),sd=fract(iC.w),s2=h1(sd+.13),s3=h1(sd+.37),s4=h1(sd+.71); float wv=0.; for(int i=0;i<3;i++){ vec4 w=uW[i]; if(w.w<=0.) continue; float dw=length(iP.xz-w.xy)-w.z*19.-1.; wv+=w.w*exp(-dw*dw*.085)*smoothstep(2.6,1.2,w.z); } float ex=clamp(uEx*1.6-s2*.85+wv*1.25,0.,1.); float up=max(step(.5,smoothstep(.35,.75,ex)),step(.97,s3)); float hot=smoothstep(.35,.75,ex);
  float mood=h1(sd*3.+floor(time*(.05+.07*s4)+s2*9.)); float k=mood<.42?0.:mood<.64?1.:mood<.78?2.:3.; float beat=time*(1.5+s2*1.1)+sd*40.; if(up>.5) k=fract(beat)<.5+.2*s3?4.:5.; if(hot<.4&&up>.5) k=6.;

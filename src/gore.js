@@ -80,3 +80,4 @@ export class Strands {
   }
   dispose() { this.scene.remove(this.mesh); this.geo.dispose(); this.mat.dispose(); }
 }
+export const stainPrep = () => { const k = tools(), s = new THREE.Scene(), a = k.sc.children[0], b = k.sd.children[0]; s.add(new THREE.Mesh(a.geometry, a.material), new THREE.Mesh(b.geometry, b.material)); return engine.prep(s, k.cam); };
