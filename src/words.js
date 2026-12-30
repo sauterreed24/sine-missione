@@ -397,6 +397,7 @@ k I hated you more than any of them. I want you to know that. It was an honour.
 l In the lungs. As I said. I did say it. Everybody heard me.
 = verus
 o They told us that we could bring a friend. | > I brought one, too. | Good. Ours is the only fight anybody ever wrote down, and it ended with two men walking out.
+p They told us that we could bring a friend. | > I brought one, too. | < Good. He will need somebody to lean on. | Ours is the only fight anybody ever wrote down, and it ended with two men walking out.
 r Two palms and two wooden swords. We have to share a shelf. | > And you came back? | He snores. I needed the air.
 b We were going to let you up. But then he looked so pleased with himself. | > He is about to stop.
 c You two were watching each other. All the time! That is how it is done. It took us twenty years.
@@ -587,8 +588,15 @@ export const AGAIN = {
   won: ['I have not forgotten.', 'I have learned something since then.', 'This time I ate first.', 'Let us see it again, then.', 'I asked for you. By name.', 'I have been looking forward to this, and dreading it.'],
   back: ['> I have had time to think.', '> Not today.', '> Come on, then.', '> Once was enough.', '> I remember all of it.', '> Same sand. Different day.'],
 };
-const cut = s => s.split('|').map(x => x.trim()).filter(Boolean).map(x => x[0] === '>' ? { me: 1, t: x.slice(1).trim() } : { me: 0, t: x });
+const cut = s => s.split('|').map(x => x.trim()).filter(Boolean).map(x => x[0] === '>' ? { me: 1, t: x.slice(1).trim() } : x[0] === '<' ? { me: 2, t: x.slice(1).trim() } : { me: 0, t: x });
 export const SAY = {}, ARM = {}, LINK = {};
 { let m = null; for (const l of men.trim().split('\n')) { if (l[0] === '=') m = SAY[l.slice(2).trim()] = {}; else m[l[0]] = cut(l.slice(2)); } }
 for (const l of ARMS.trim().split('\n')) { const i = l.indexOf('|'); ARM[l.slice(0, i)] = l.slice(i + 1); }
 for (const l of LINKS.trim().split('\n')) { const [a, b, k, t] = l.split('|'); (LINK[a] ||= []).push({ b, k, t }); }
+// a man you buried once, met again (the legends do not mind)
+export const GHOST = ['You buried me. I want to say that it was quite well done.', 'I remember you. You were the last thing I saw.', 'Nobody told you? We do not stay down. It is in the poems.', 'You closed my eyes for me. That was decent of you.', 'It did not take. As you see.'];
+// the man they send when the one you killed cannot come. {n} is the dead man
+export const HEIR = ['They gave me the bed of {n}. It is still warm. | > Then keep it warm. | I mean to sleep in it tonight.', '{n} taught me everything I know. | > It was not enough for him. | He did not know about you. I do.', 'You know who used to stand here. | > {n}. | He owed me money. Now you owe it.', 'I drew the short straw. {n} drew it last time. | > You could draw again. | They only had the one straw.', 'I am wearing the greaves of {n}. | > They did not help him. | No. But nobody has looked at my knees all day.', '{n} had a joke about you. | > Tell it. | I do not think he had finished it.'];
+export const HEIRS = { s: ['He told me that you would not. He was dead, so I did not believe him.', 'I shall give that bed back.'], k: ['Somebody else will want the bed, then.', 'Tell the next one to bring his own greaves.'], c: ['You are nearly done. Whoever comes after me will have you.', 'So that is how he felt. Close.'], l: ['That was for {n}. No. It was for me.', 'They can stop asking about {n} now!'] };
+// he saw you last time with something else in your hands
+export const CHANGED = ['You were a {o} last time. Can you not make up your mind?', 'A {n} now? I had only just got used to the other one.', 'New kit. Same man inside it, though.', 'Last time you came as a {o}. Did they want it back?', 'Dressed as a {n}. I have fought better ones this week.'];

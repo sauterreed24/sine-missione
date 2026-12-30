@@ -2,10 +2,10 @@
 import { CLASSES } from './data.js';
 import { MOVES } from './moves.js';
 import { idOf } from './fighters.js';
-// J quick, K heavy, I class skill, D dodge, R at a run, P just after a parry, G just after a blow taken on the guard, '.' a short wait, '!' the last key goes in on the gold flash of the blow before it
+// J quick, K heavy, I class skill, D dodge, R at a run, P just after a parry, G just after a blow taken on the guard, '.' a short wait, '!' the key before it goes in just as the blow before lands
 // what the last blow does to him, in words
 export const FX = { cut: 'He goes on bleeding.', wind: 'It knocks the breath out of him: he is slow and tired for a while.', turn: 'It spins him round, wide open for whatever comes next.', guard: 'No guard stops it.', push: 'It sends him flying. Mind what is behind him.', down: 'It puts him on his back.', up: 'It throws him off his feet, high.', rip: 'It tears the shield off his arm. If he has none, it cuts deep.', net: 'The net goes over him.', hard: 'It hits harder than either hand alone.' };
-const L = (cls, s) => s.trim().split('\n').map((r, i) => { const [n, p, m, fx, d] = r.trim().split('|'); return { id: cls + i, n, p: p.split(' ').join('').replace('!', ''), show: p.split(' '), beat: p.includes('!'), m: m.replace('*', cls), fx, d, lv: i < 4 ? 0 : i < 6 ? 1 : 2 }; });
+const L = (cls, s) => s.trim().split('\n').map((r, i) => { const [n, p, m, fx, d] = r.trim().split('|'); return { id: cls + i, n, p: p.split(' ').join('').replace(/!/g, ''), show: p.split(' '), beat: p.trim().endsWith('!'), m: m.replace('*', cls), fx, d, lv: i < 4 ? 0 : i < 6 ? 1 : 2 }; });
 export const COMBOS = {
   murmillo: L('murmillo', `
     Shield and steel|J J K|bashStab|hard|The shield knocks his arm away and the sword goes in behind it.
@@ -14,7 +14,7 @@ export const COMBOS = {
     Flying shield|R K|run_*|down|You leave the ground and land on him shield first.
     Slam the gate|J J I|c5_*|guard|Shield, and shield again before he has his feet.
     Answer in iron|P J K|c6_*|up|You catch his blow and give it back under his chin.
-    Rim and blade|J J J J !|flo_*|push|The rim under his jaw, then the sword on his head.
+    Rim and blade|J J J ! J !|flo_*|push|The rim under his jaw, then the sword on his head.
     The falling gate|J J K K !|c8_*|down|He is still reeling when you come down on him from above.`),
   thraex: L('thraex', `
     Hamstring|J J K|hamstring|cut|One low, behind the knee. One high, while he looks down.
@@ -23,8 +23,8 @@ export const COMBOS = {
     Knee and blade|R K|run_*|push|A flying knee, with the sword right behind it.
     Over his shoulder|J J D K|c5_*|turn|He swings at where you were. You are beside him.
     The reaping|K J K|c6_*|cut|Down, across, and down again like a man in a field.
-    The hooking wheel|J J J J !|flo_*|cut|A full turn that hooks round his guard twice.
-    The dog star|J J J . K|c8_*|down|Three cuts, a held breath, and you fall out of the sun.`),
+    The hooking wheel|J J J ! J !|flo_*|cut|A full turn that hooks round his guard twice.
+    The dog star|J J J ! . K|c8_*|down|Three cuts, a held breath, and you fall out of the sun.`),
   hoplomachus: L('hoplomachus', `
     Crack and run through|J J K|crackRun|push|The shaft across his ribs, then the point.
     Butt to the chin|J K J|c2_*|wind|Turn the spear round. The other end hurts too.
@@ -32,7 +32,7 @@ export const COMBOS = {
     The lance|R K|run_*|push|You run him down behind the point.
     Not one step closer|D J K|c5_*|push|Two thrusts that put him back where he belongs.
     Shield and shaft|J J I|c6_*|turn|The shield hides the spear. He finds it with his thigh.
-    Needlework|J J J J !|flo_*|wind|High, low, high: three thrusts before he can move his shield.
+    Needlework|J J J ! J !|flo_*|wind|High, low, high: three thrusts before he can move his shield.
     Lifted off the sand|J . J . K|c8_*|up|Slow, slower, and then the whole of your back behind it.`),
   secutor: L('secutor', `
     Helmet and gut|J J K|buttGut|hard|The smooth helmet in his face, the sword under his ribs.
@@ -41,7 +41,7 @@ export const COMBOS = {
     The tackle|R K|run_*|down|Head down, shield first. He goes over backwards.
     Twice with the helmet|J J I|c5_*|turn|Once to stop him. Once to turn him round.
     Run to ground|R J K|c6_*|down|A lunge, the helmet, the shield. He has nowhere left to run.
-    Three knocks|J J J J !|flo_*|cut|Shield, helmet, sword, with nothing in between.
+    Three knocks|J J J ! J !|flo_*|cut|Shield, helmet, sword, with nothing in between.
     Never let go|J J K K !|c8_*|cut|Four short stabs from so close that he cannot lift his arm.`),
   retiarius: L('retiarius', `
     Hook and stab|J J K|hookStab|hard|You pull his front leg away and stab where he falls.
@@ -50,7 +50,7 @@ export const COMBOS = {
     The vault|R K|run_*|down|You plant the trident and go over it, feet first.
     Cast on the third beat|J J I|c5_*|net|He guards against the trident. He should have watched the other hand.
     The undertow|D J K|c6_*|turn|Forward, and then his legs go sideways.
-    Whirling trident|J J J J !|flo_*|push|The shaft goes round once, then the points go in.
+    Whirling trident|J J J ! J !|flo_*|push|The shaft goes round once, then the points go in.
     Out of the water|J J . K|c8_*|up|Wait until he thinks it is over, then lift.`),
   dimachaerus: L('dimachaerus', `
     Scissor cut|J J K|crossCut|cut|Both blades close on him, and open again.
@@ -58,8 +58,8 @@ export const COMBOS = {
     The spiral|D K|slip_*|cut|Two full turns straight out of the dodge.
     Falling blades|R K|run_*|down|Both swords come down with you behind them.
     Both sides of him|J J D J|c6_*|turn|Round him on one side and out on the other.
-    The windmill|J J J K|c5_*|push|Two blades going round, and then both of them stop in him.
-    Scissors and wheel|J J J J J !|flo_*|push|Both blades cross, spin, and fall.
+    The windmill|J J J ! K|c5_*|push|Two blades going round, and then both of them stop in him.
+    Scissors and wheel|J J J ! J J !|flo_*|push|Both blades cross, spin, and fall.
     The five gates|J K J K !|c8_*|down|Right, left, and then the sky.`),
   provocator: L('provocator', `
     Shield and turn|J J K|turnStrike|push|The shield stops him. You turn all the way round behind it.
@@ -68,7 +68,7 @@ export const COMBOS = {
     Rising ram|R K|run_*|down|The shield comes up from the sand and lifts him off it.
     Hold, step, strike|G J K|c6_*|push|You take his blow, and he takes your next two.
     Paid twice|P J J K|c5_*|down|He gave you one opening. You use it three times.
-    Rim, boss, point|J J J J !|flo_*|wind|Two blows of the shield and a thrust over the top.
+    Rim, boss, point|J J J ! J !|flo_*|wind|Two blows of the shield and a thrust over the top.
     The long count|J J . K|c8_*|up|One. Two. Wait for his guard to drop. Now.`),
   scissor: L('scissor', `
     Stab and rip|J J K|gutRip|cut|In with the sword, out with the hook.
@@ -77,7 +77,7 @@ export const COMBOS = {
     The reaper|R K|run_*|down|You slide in low and the hook takes his ankle.
     Reeled in|J J I|c5_*|turn|You hook him, pull, and let him run onto the point.
     Carved|K J K|c6_*|cut|Sword, hook, sword. He will need a great deal of thread.
-    Threshing|J J J J !|flo_*|cut|Hook, sword, hook, sword.
+    Threshing|J J J ! J !|flo_*|cut|Hook, sword, hook, sword.
     Takes the shield|J J K K !|c8_*|rip|The hook closes on the rim and does not come back empty.`),
 };
 export const combo = m => { for (const k in COMBOS) { const c = COMBOS[k].find(x => x.m === m); if (c) return c; } return null; };

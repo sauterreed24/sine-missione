@@ -11,7 +11,7 @@ const word = w => `<i>${w}</i>`;
 // the keys of one combo. n: how many of them are in already, for the practice panel
 export function strokes(c, L = LABEL.key, n = -1) {
   const T = { J: key(L.light), K: key(L.heavy), I: key(L.skill), D: key(L.evade), R: word('running'), P: word('parry'), G: word('after a guard'), '.': word('short wait') };
-  let k = 0; const last = c.show.at(-1) === '!' ? c.show.length - 2 : -1; return `<span class="ks">${c.show.map((x, i) => x === '!' ? '' : `${i === last ? word('in rhythm') : ''}<span class="${k++ < n ? 'on' : ''}">${T[x]}</span>`).join('')}</span>`;
+  let k = 0; return `<span class="ks">${c.show.map((x, i) => x === '!' ? '' : `${c.show[i + 1] === '!' ? word('in rhythm') : ''}<span class="${k++ < n ? 'on' : ''}">${T[x]}</span>`).join('')}</span>`;
 }
 export const landed = (cls, i) => book().m[cls]?.[i] || 0;
 export function land(c, cls) { const m = book().m, i = COMBOS[cls].indexOf(c); if (i < 0) return 0; const a = Array.isArray(m[cls]) ? m[cls] : (m[cls] = []); a[i] = Math.min(9999, (a[i] || 0) + 1); return a[i]; }
@@ -34,7 +34,7 @@ export class Lead {
   constructor(M, el, k) { this.M = M; this.el = el; this.all = k === 'all'; this.i = this.all ? 0 : +k; this.n = 0; this.ok = 0; this.paint(-1); }
   get c() { return COMBOS[this.M.p.clsId][this.i]; }
   // how far the keys he has struck so far lead into this combo
-  at() { const p = this.M.p, q = p.seq || '', P = this.c.p; if (p.runT > .25 && P[0] === 'R' && !q) return 1; for (let n = Math.min(P.length - 1, q.length); n > 0; n--) if (q.endsWith(P.slice(0, n))) return P[n] === '.' && p.state === 'free' && p.sqT > .15 && p.sqT < .55 ? n + 1 : n; return 0; }
+  at() { const p = this.M.p, q = p.seq || '', P = this.c.p; if (p.ran && P[0] === 'R' && !q) return 1; for (let n = Math.min(P.length - 1, q.length); n > 0; n--) if (q.endsWith(P.slice(0, n))) return P[n] === '.' && p.state === 'free' && p.sqT > .15 && p.sqT < .55 ? n + 1 : n; return 0; }
   paint(n) { if (n === this.was) return; this.was = n; const c = this.c, d = this.ok > 0; this.el.innerHTML = `<div class="ld${d ? ' ok' : ''}"><b>${d ? 'Good!' : c.n}</b>${strokes(c, this.M.hudL, d ? 99 : n)}<p>${d ? FX[c.fx] : c.d}</p><p class="n">${this.n ? `Landed ${this.n} of 3. ` : ''}${this.all ? `Combo ${this.i + 1} of 8.` : ''}</p></div>`; }
   hit(c) { if (c !== this.c) return; this.n++; this.ok = 1.1; this.was = null; this.M.sfx('coin', this.M.p.pos, .6); this.paint(99); }
   update(dt) { if (this.ok > 0) { if ((this.ok -= dt) > 0) return; this.ok = 0; this.was = null; if (this.n >= 3) { this.n = 0; if (this.all) this.i = (this.i + 1) % 8; } } this.paint(this.at()); }
