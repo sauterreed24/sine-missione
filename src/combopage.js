@@ -6,6 +6,7 @@ import { opt, save } from './save.js';
 import { key } from './hud.js';
 import { esc } from './util.js';
 import { LABEL } from './input.js';
+import { R } from './ui.js';
 const book = () => { const b = opt.cbs && typeof opt.cbs === 'object' ? opt.cbs : (opt.cbs = {}); b.m = b.m && typeof b.m === 'object' ? b.m : {}; b.h = b.h && typeof b.h === 'object' ? b.h : {}; return b; };
 const word = w => `<i>${w}</i>`;
 // the keys of one combo. n: how many of them are in already, for the practice panel
@@ -27,7 +28,7 @@ export function his(o, all) {
 export const RULES = 'Press each key as the blow before it lands. <b>Short wait</b> means let your arm drop for a moment first. <b>In rhythm</b> means press the last key exactly as the blow before it bites, when the steel rings. The same combo again and again does less each time, and he starts to see it coming.';
 export function page(M) {
   const p = M.p, f = M.f, o = f.o || {}, all = M.spar, H = f.beast ? '' : his(o, all);
-  return `<div class="veil"></div><section class="sheet wide"><h2>Combos</h2><p class="note">${RULES}</p><h3>Yours: ${CLASSES[p.clsId].en.toLowerCase()}</h3>${mine(p.clsId, M.hudL)}${H ? `<h3>${esc(f.name)}</h3>${H}` : ''}<div class="acts"><button class="b" data-a="${M.spar ? 'sparmenu' : 'pausemenu'}" data-f>Back</button></div></section>`;
+  return `<div class="veil"></div><section class="sheet wide">${R('Combos')}<p class="note">${RULES}</p><h3>Yours: ${CLASSES[p.clsId].en.toLowerCase()}</h3>${mine(p.clsId, M.hudL)}${H ? `<h3>${esc(f.name)}</h3>${H}` : ''}<div class="acts"><button class="b" data-a="${M.spar ? 'sparmenu' : 'pausemenu'}" data-f>Back</button></div></section>`;
 }
 // practice: one combo at a time, its keys lit as they go in
 export class Lead {

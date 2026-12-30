@@ -216,7 +216,7 @@ r You came in on the wrong beat last time, and it worked. I have thought of noth
 b You danced beautifully, right up to the end. | > I have brought my own drum.
 c Listen. Yours and mine. They are both going like that. Tum tum tum tum.
 s Leave it there, on the up. Let it hang. Yes. That is how you finish.
-k Slower. A little slower. There
+k Slower. A little slower. There...
 l And ONE. You always wait for the one.
 = Mavortius
 o My brother says that you look tired. | > Tell him I slept well. | He says you should have had the other bed. He was not using it.
@@ -380,7 +380,7 @@ s Do they count if you are alive afterwards? They do? Then I must go back throug
 k What was the number? Somebody say the number.
 l A hundred and eight! Write it bigger than the others.
 = hermes
-o Hermes, delight of the age. Hermes, master of every weapon. Hermes | > How long is it? | Fifteen lines, and every one begins with me. You will not hear the end of it.
+o Hermes, delight of the age. Hermes, master of every weapon. Hermes... | > How long is it? | Fifteen lines, and every one begins with me. You will not hear the end of it.
 r Martial asked me who you were. I said nobody. | > Thank you. | Then I sat up all night trying to do that thing with your wrist.
 b I beat you with three weapons. Two of them were for my own pleasure. | > Bring a fourth. | I have only got two hands. It is my one weakness.
 c You had an answer to all three of me! Then I must become somebody else. How exciting.

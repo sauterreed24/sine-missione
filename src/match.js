@@ -234,11 +234,11 @@ export class Match {
   }
   // two men, three paces apart, with something to say to each other
   *parley(T) {
-    const p = this.p, f = this.f, Y = m => m.team ? -Math.PI / 2 : Math.PI / 2, W = this.foes[1]; let was = null, n = 0; for (const m of this.men) { this.pose(m, POSES.planted, 4, Y(m)); m.fig.lookAt = (m.team ? p : f).fig.pointOn('head', V(0, .05, .05), V()); } audio.dip(.5); this.cut(V(.6, .55, 4.6), V(0, 1.05, 0), V(.2, .8, 3.9), V(0, 1.15, 0), 1.6, { fov: 38, dof: .7 }); this.sfx('step', f.pos, .6); yield 1.0;
+    const p = this.p, f = this.f, Y = m => m.team ? -Math.PI / 2 : Math.PI / 2, W = this.foes[1]; let was = null, n = 0; for (const m of this.men) { this.pose(m, POSES.planted, 4, Y(m)); m.fig.lookAt = (m.team ? p : f).fig.pointOn('head', V(0, .05, .05), V()); } audio.dip(.5); this.on('say', ''); this.cut(V(.6, .55, 4.6), V(0, 1.05, 0), V(.2, .8, 3.9), V(0, 1.15, 0), 1.6, { fov: 38, dof: .7 }); this.sfx('step', f.pos, .6); yield 1.0;
     for (const x of T) { if (this.skip) break; const m = x.me === 1 ? p : x.me === 2 && W ? W : f, to = m.team ? p : f, s = m.team ? -1 : 1, md = mood(x.t), d = stay(x.t), end = n === T.length - 1; for (const o of this.men) if (o !== m && o === was) this.pose(o, POSES.planted, 3.5, Y(o)); for (const o of this.men) if (o.team !== m.team) o.fig.lookAt = m.fig.pointOn('head', V(0, .05, .05), V());
       const G = SPEECH[md]; this.pose(m, G[(n + m.name.length) % G.length], 4.5, Y(m)); const near = m === was || end;
       if (!n) { const a = to.pos, z = m.pos.z; this.cut(V(a.x - s * -.95, 1.72, a.z + .62), V(m.pos.x, 1.5, z), V(a.x - s * -.70, 1.70, a.z + .56), V(m.pos.x, 1.52, z), d + .4, { fov: 30, fov1: 27, dof: .8 }); }
-      else if (near) this.face(m, V(s, 0, .42), 1.02, -.03, { fov: 30, r1: .84, dur: d + .3, k: 12 }); else this.lens(v => m.fig.pointOn('spine_03', V(0, .14, 0), v), V(s, 0, .55), 1.75, .06, { fov: 36, r1: 1.55, dur: d + .3, dof: .9 });
+      else if (near) this.face(m, V(s, 0, .42), 1.02, -.03, { fov: 30, r1: .84, dur: d + .3, k: 12 }); else this.lens(v => m.fig.pointOn('spine_03', V(0, .22, 0), v), V(s, 0, m === W ? -.6 : .55), 1.95, .06, { fov: 37, r1: 1.72, dur: d + .3, dof: .9 });
       this.utter(m, x.t, d, n); was = m; n++; yield d; }
     this.hushed(); for (const m of this.men) m.fig.lookAt = null;
   }
@@ -247,7 +247,7 @@ export class Match {
   hushed() { this.on('words', ''); if (this.tk) { this.tk.m.fig.jaw = 0; this.tk = null; } }
   mouths(dt) { const k = this.tk; if (!k) return; k.t += dt; const t = k.t * 1.06; k.m.fig.jaw = k.t > k.d ? 0 : .05 + .34 * (Math.abs(Math.sin(t * 9.2)) * .55 + Math.abs(Math.sin(t * 5.3 + 1)) * .45) * (.6 + .4 * Math.sin(t * 1.9)); }
   // what the beaten man, or the one who beat you, has to say about it
-  *lastWord(m, k, to, o = {}) { const t = m.player ? '' : this.o.talk?.end(m.o, k); if (!t) return; const d = stay(t) + .35, y = m.fig.yaw, x = Math.sin(y), z = Math.cos(y), q = this.camSide() < 0 ? -1 : 1; m.fig.lookAt = to ? to.fig.pointOn('head', V(0, .05, .05), V()) : null; this.face(m, V(x + z * .5 * q, 0, z - x * .5 * q), 1.12, o.h ?? .02, { fov: 32, r1: .92, dur: d + .2, k: 12 }); this.utter(m, t, d); audio.dip(.6); yield d; this.hushed(); m.fig.lookAt = null; }
+  *lastWord(m, k, to, o = {}) { const t = m.player ? '' : this.o.talk?.end(m.o, k); if (!t) return; this.on('say', ''); const d = stay(t) + .35, y = m.fig.yaw, x = Math.sin(y), z = Math.cos(y), q = this.camSide() < 0 ? -1 : 1; m.fig.lookAt = to ? to.fig.pointOn('head', V(0, .05, .05), V()) : null; this.face(m, V(x + z * .5 * q, 0, z - x * .5 * q), 1.12, o.h ?? .02, { fov: 32, r1: .92, dur: d + .2, k: 12 }); this.utter(m, t, d); audio.dip(.6); yield d; this.hushed(); m.fig.lookAt = null; }
   // a few words from him in the middle of it: once when you first draw real blood, once near the end
   speak(i) { const t = saying(this.boss, i); if (!t || this.said?.[i]) return; (this.said ||= {})[i] = 1; this.on('words', t, 1); this.wordT = 2.6; this.sfx(i ? 'yell' : 'grunt', this.f.pos, 1.1, this.f); audio.dip(.6); }
   // the last clash: a champion on his last legs throws everything into one lock of the blades

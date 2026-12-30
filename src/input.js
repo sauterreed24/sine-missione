@@ -34,5 +34,5 @@ export class Input {
   }
   rumble(s, l, ms) { const p = this.kind === 'pad' && this.pad(); if (p?.vibrationActuator) p.vibrationActuator.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: s, weakMagnitude: l })?.catch?.(() => { }); }
 }
-export const LABEL = { key: { move: 'W A S D', light: 'J', heavy: 'K', block: 'L', evade: 'Space', skill: 'I', special: 'O', sig: 'U', taunt: 'T' }, pad: { move: 'Left stick', light: 'X', heavy: 'Y', block: 'LB', evade: 'A', skill: 'B', special: 'RB', sig: 'RT', taunt: 'D-pad' }, touch: { move: 'Left thumb', light: 'Cut', heavy: 'Heavy', block: 'Guard', evade: 'Dodge', skill: 'Skill', special: 'Special', sig: 'Finisher', taunt: 'Taunt' } };
+export const LABEL = { key: { move: 'W A S D', light: 'J', heavy: 'K', block: 'L', evade: 'Space', skill: 'I', special: 'O', sig: 'U', taunt: 'T' }, pad: { move: 'Left stick', light: 'X', heavy: 'Y', block: 'LB', evade: 'A', skill: 'B', special: 'RB', sig: 'RT', taunt: 'D-pad' }, touch: { move: 'Left thumb', light: 'Quick', heavy: 'Heavy', block: 'Guard', evade: 'Dodge', skill: 'Skill', special: 'Special', sig: 'Finisher', taunt: 'Taunt' } };
 export const ALT = { light: '←', heavy: '↑', block: '↓', evade: '→' };

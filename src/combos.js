@@ -83,6 +83,7 @@ export const COMBOS = {
 export const combo = m => { for (const k in COMBOS) { const c = COMBOS[k].find(x => x.m === m); if (c) return c; } return null; };
 // what he has just done, written as keys. Finds the longest combo that these keys finish.
 export function match(cls, seq, beat, from) {
+  if (!from?.p) from = null;
   let best = null; for (const c of COMBOS[cls] || []) { if (c.beat && !beat) continue; if (from ? !(c.p.length > from.p.length && c.p.startsWith(from.p) && seq === c.p) : !seq.endsWith(c.p)) continue; if (c.p[0] === 'R' && seq !== c.p) continue; if (!best || c.p.length > best.p.length) best = c; } return best;
 }
 // ---- the other men. name | how it starts, in the letters of fighters.js | the blow it ends in
