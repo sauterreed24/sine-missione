@@ -5,7 +5,7 @@ import { audio } from './audio.js';
 import { TOUR } from './data.js';
 import { SKIES } from './arena.js';
 export const RING = { ...TOUR[0], id: 'ludus', name: 'The school', a: 10.5, b: 8.6, rows: 3, mat: 'timber', wall: 'paint', sky: 'ludus', crowd: .16, lvl: 1, foes: [] };
-const SOUND = { slash: 'wood', stab: 'wood', clang: 'wood', ring: 'wood', scrape: 'wood', parry: 'wood', crunch: 'bash', splat: '', squelch: '', gurgle: '', draw: 'wood' };
+const SOUND = { slash: 'wood', stab: 'wood', clang: 'wood', ring: 'wood', scrape: 'wood', parry: 'wood', crunch: 'bash', splat: '', squelch: '', gurgle: '', draw: 'wood', chop: 'wood', spear: 'wood', prongs: 'wood', hook: 'wood', nick: 'wood', helm: 'wood', mail: 'wood', boss: 'wood', tap: 'wood' };
 export const soundOf = n => n in SOUND ? SOUND[n] : n;
 export class Bout { // stands where a fight's brain would: keeps the count, calls it out, ends it
   constructor(M, to, on) { this.M = M; this.to = to; this.on = on; this.t = 0; this.me = this.he = 0; this.end = 0; M.opt = { ...M.opt, blood: 0 }; M.fx.blood_ = 0; M.fx.sparks = () => { }; M.f.wind = Math.max(M.f.wind || .7, .8); for (const m of [M.p, M.f]) m.immortal = false; }

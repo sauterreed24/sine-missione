@@ -143,7 +143,7 @@ export class Figure {
     if (this.stain) this.stain.update(dt);
     for (const o of this.att) { M.fromArray(a, o.userData.bone * 16); o.matrix.multiplyMatrices(M, o.userData.local); o.matrixWorldNeedsUpdate = true; }
     const p = this.pose, mi = this.skin.morphTargetInfluences; this.blink -= dt; if (this.blink < -.13) this.blink = 1.5 + Math.random() * 4; const bl = this.dead ? .85 : this.blink < 0 ? Math.sin(-this.blink / .13 * Math.PI) : 0; const pain = this.pain || 0; if (this.pain) this.pain = Math.max(0, this.pain - dt * 1.6);
-    this.expr[1] = damp(this.expr[1], clamp(p[F.snarl] + pain), 14, dt); this.expr[2] = damp(this.expr[2], clamp(p[F.shout] + pain * .5), 16, dt); if (mi) { mi[0] = clamp(bl); mi[1] = this.expr[1]; mi[2] = this.expr[2]; }
+    this.expr[1] = damp(this.expr[1], clamp(p[F.snarl] + pain), 14, dt); this.expr[2] = damp(this.expr[2], clamp(p[F.shout] + pain * .5 + (this.jaw || 0)), 16, dt); if (mi) { mi[0] = clamp(bl); mi[1] = this.expr[1]; mi[2] = this.expr[2]; }
     for (const h of this.hair) { if (h.isBeard) h.visible = !this.hideBeard; else if (h.isHair) h.visible = !this.hideHair; if (mi && h.morphTargetInfluences) for (let i = 0; i < 3; i++) h.morphTargetInfluences[i] = mi[i]; }
   }
   // what he holds is solid: a rim or a point that meets the sand turns the wrist, and his own knee or chest pushes the shield out in front of it

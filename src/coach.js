@@ -1,5 +1,5 @@
 // The practice bout: one lesson at a time against a trainer who only does what the lesson needs.
-import { FLOW } from './data.js';
+import { COMBOS } from './combos.js';
 import { V, clamp, lerp } from './util.js';
 import { key } from './hud.js';
 export const LESSONS = [
@@ -13,7 +13,7 @@ export const LESSONS = [
   { id: 'counter', t: 'Counter', d: L => `Parry him again, then hit ${key(L.heavy)} while he reels. It knocks him flat.`, n: 1, mode: 'swing', ev: 'hit', ok: a => !a[0].player && a[1].counter, slow: 1 },
   { id: 'brutal', t: 'Break him', d: L => `Keep hitting him until he <b>staggers</b>. Then step in close and press ${key(L.heavy)}.`, n: 1, mode: 'guard', ev: 'brutal', ok: () => true, start: c => { c.f.bal = 45; } },
   { id: 'dodge', t: 'Dodge', d: L => `A <b class="red">red ring</b> goes through any guard. Press ${key(L.evade)} to dodge, with a direction if you like.`, n: 2, mode: 'red', slow: 1 },
-  { id: 'flow', t: 'Out of the dodge', d: (L, p) => `Dodge with ${key(L.evade)}, then press ${key(L.heavy)} <b>straight away</b>. Every style has its own answer; yours is the <b>${FLOW[p.clsId][1][0].toLowerCase()}</b>. Do it twice.`, n: 2, mode: 'idle', ev: 'attack', ok: a => a[0].player && /^slip_/.test(a[1].name) },
+  { id: 'flow', t: 'Out of the dodge', d: (L, p) => `Dodge with ${key(L.evade)}, then press ${key(L.heavy)} <b>straight away</b>. Every style has its own answer; yours is the <b>${COMBOS[p.clsId][2].n.toLowerCase()}</b>. Do it twice.`, n: 2, mode: 'idle', ev: 'attack', ok: a => a[0].player && /^slip_/.test(a[1].name) },
   { id: 'grab', t: 'Grab and throw', d: L => `A man behind his shield cannot stop a grab. Step in close, <b>hold ${key(L.block)} and tap ${key(L.light)}</b>. Hold a direction as well to choose where he flies. If he grabs you, tap ${key(L.light)} to break free.`, n: 1, mode: 'guard', ev: 'thrown', ok: a => !a[0].player },
   { id: 'skill', t: 'Class skill', d: (L, p) => `${key(L.skill)} uses your class skill: <b>${p.cls.skillEn.toLowerCase()}</b>. ${p.cls.skillTip}`, n: 1, mode: 'idle', ev: 'attack', ok: (a, p) => a[0].player && a[1].name === p.cls.skill },
   { id: 'special', t: 'Special move', d: (L, p) => `${key(L.special)} is your big one: <b>${p.cls.specialEn.toLowerCase()}</b>. It hits hard, then needs a few seconds before you can use it again.`, n: 1, mode: 'idle', ev: 'attack', ok: (a, p) => a[0].player && a[1].name === p.cls.special, start: c => { c.p.cd.special = 0; c.p.sk.add('special' + c.p.clsId); } },

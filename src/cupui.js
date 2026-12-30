@@ -1,4 +1,5 @@
 // The tournament on paper, or rather on plaster: games were advertised in red paint on whitewashed walls, and so is this draw.
+import * as cb from './combopage.js';
 import { esc } from './util.js';
 import { CLASSES, TELL, TELLHOW } from './data.js';
 import { LABEL } from './input.js';
@@ -34,7 +35,7 @@ export function page(c, id) {
   const f = man(id), b = bio(id), lg = id.startsWith('l:') ? legend(id.slice(2)) : null, rd = Math.min(rounds(c) - 1, Math.max(round(c), lastOf(c, id))), fs = strength(c, id, rd).fighter, me = mine(c, S?.name ? S : { stat: {}, tier: { weapon: 0, helm: 0, armour: 0, shield: 0 }, origin: 'thracia' }), x = derive(c.cls, me.stat, me.tier), y = derive(f.cls, fs.stat, fs.tier, fs.hpMul, fs.dmgMul), h = habitOf(f), sw = SW[idOf(f)], tr = tricksOf(f), q = beatBy(c, id), ag = AGAINST[f.cls]?.[0] === c.cls ? AGAINST[f.cls][1] : '', nx = foeId(c) === id && alive(c), L = LABEL.key;
   return `<header>${R(f.name)}<p>${f.title ? esc(f.title) + '. ' : ''}<b>${clsName(f.cls)}</b>, ${b.a} years old</p><p>${rec(f, id)}</p></header><div class="body" data-k="cup${esc(id)}"><p class="lead">${esc(lg ? lg.line : b.b)}</p>${lg ? `<p>${esc(lg.known)}</p><p class="note">We made up: ${esc(lg.made.replace(/^That/, 'that'))}</p>` : `<p class="note">Home: ${esc(b.h)}${/[.?]$/.test(b.h) ? '' : '.'}${f.real ? ' ' + esc(f.real) : ''}</p>`}
   <h3>Where he is strong</h3><p>${esc(b.s)}</p>${sw?.s ? `<p>He shrugs off ${TELL[sw.s]}.</p>` : ''}<h3>Where he is weak</h3><p>${esc(b.w)}</p>${sw?.w ? `<p>Use ${TELL[sw.w]}: ${TELLHOW[sw.w].map(k => key(L[k] || k)).join(' ')}. They do more to him than to other men.</p>` : ''}${ag ? `<h3>Against you</h3><p>${ag}</p>` : ''}
-  <h3>How he fights</h3><p><b>${esc(h.n)}.</b> ${esc(h.t)}</p>${tr.length ? `<h3>What he will try</h3>${tr.map(k => `<p><b>${TRICKS[k].n}.</b> ${TRICKS[k].t}</p>`).join('')}` : ''}<h3>His gifts</h3>${gifts(id).map(g => `<p><b>${g.n}.</b> ${g.d}</p>`).join('')}
+  <h3>How he fights</h3><p><b>${esc(h.n)}.</b> ${esc(h.t)}</p>${tr.length ? `<h3>What he will try</h3>${tr.map(k => `<p><b>${TRICKS[k].n}.</b> ${TRICKS[k].t}</p>`).join('')}` : ''}<h3>His combos</h3>${cb.his(f)}<h3>His gifts</h3>${gifts(id).map(g => `<p><b>${g.n}.</b> ${g.d}</p>`).join('')}
   <h3>You and him</h3><div class="cvs"><span></span><b>You</b><b>Him</b>${BARS.map(([k, n]) => { const m = Math.max(x[k], y[k]) || 1; return `<span>${n}</span><i style="--w:${x[k] / m * 100}%"></i><i class="h" style="--w:${y[k] / m * 100}%"></i>`; }).join('')}</div>${me.up && nx ? '<p class="note">The hosts train and arm you up to the level of this cup.</p>' : ''}
   ${q ? `<h3>In this cup</h3><p>${q.by === 'me' ? 'You put him out.' : `${esc(nm(c, q.by))} put him out.`} ${esc(q.by === 'me' ? '' : q.how?.t || '')}</p>` : ''}</div><footer>${nx ? btn('Fight him', 'cgo', '', 'q') : ''}${btn('Back to the draw', 'cup', '', '', 'data-f')}</footer>`;
 }

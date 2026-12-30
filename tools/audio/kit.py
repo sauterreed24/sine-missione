@@ -136,7 +136,7 @@ GRP = dict(vcs='vc', vcspic='vc', vctrem='vc', vcpiz='vc', cb='cb', cbspic='cb',
 SHORT = {'vcspic', 'cbspic', 'vaspic', 'vnspic', 'vcpiz', 'cbpiz', 'hnst', 'tbst', 'otbst', 'tust', 'tpst', 'harp', 'charp', 'lute', 'psalp'}
 class Song:
     def __init__(s, bpm, bpb, bars, stems=('a',), seed=7, tail=0):
-        s.bt = 60/bpm; s.bpb = bpb; s.n = int(round(bars*bpb*s.bt*SR)); s.tail = int(tail*SR); s.rg = np.random.default_rng(seed); s.b = {}; s.rr = {}; s.stems = stems; s.lv = {}; s.N = s.n+s.tail+(int(.05*SR) if tail else 0); s.loop = not tail; s.fade = {}
+        s.bt = 60/bpm; s.bpb = bpb; s.n = int(round(bars*bpb*s.bt*SR)); s.tail = int(tail*SR); s.rg = np.random.default_rng(seed); s.b = {}; s.rr = {}; s.stems = stems; s.lv = {}; s.N = s.n+s.tail+(int(.05*SR) if tail else 0); s.loop = not tail; s.fade = {}; s.kick = []; s.arc = None
     def buf(s, st, g): return s.b.setdefault((st, g), np.zeros((s.N, 2)))
     def put(s, st, g, a, t):
         b = s.buf(st, g); i = int(round((t+(0 if s.loop else .05))*SR))
@@ -199,14 +199,22 @@ class Song:
             return y[:nn_]
         wrap = (lambda x, f: f(np.concatenate([x[-SR:], x]))[SR:]) if s.loop else (lambda x, f: f(x)); gr = sorted({g for _, g in s.b}); rep = {}
         lv = {g: loud(sum(b for (q, h), b in s.b.items() if h == g)) for g in gr}   # one level per section, whole piece, so stems keep their balance
+        pump = np.ones(nn_)                                      # the big drums push everything else down for a moment, so each one lands in a space of its own
+        if s.kick:
+            k = np.zeros(nn_); shape = np.exp(-np.arange(int(.3*SR))/(.085*SR))
+            for t, v in s.kick: i = int(t*SR) % nn_; j = min(nn_, i+len(shape)); k[i:j] = np.maximum(k[i:j], v*shape[:j-i])
+            pump = 1-.42*nd.uniform_filter1d(k, int(.004*SR))
         for (q, g), b in s.b.items():
             pan, wid, hl, tg, e = MIX[g]
+            if s.kick and g not in ('slam', 'low', 'drum', 'hand', 'metal', 'cym', 'sub', 'timp', 'shout'): b = b*pump[:, None]
             if g in DRIVE: k = DRIVE[g]; b = b/(np.percentile(np.abs(b), 99.8)+1e-9); b = b*.35+np.tanh(b*k+.12*k*b*b)*.65; b = b-b.mean(0); b = b*db(lv[g]-loud(b))
             x = b*db(np.clip(tg+trim.get(g, 0)-lv[g], -30, 30)); mid, sd = x.mean(1), (x[:, 0]-x[:, 1])/2*wid; x = np.stack([(mid+sd)*np.sqrt(1-pan)*1.0, (mid-sd)*np.sqrt(1+pan)], 1); x = wrap(x, lambda z: eq(z, e)); w = conv(x)
             st[q] = st.get(q, 0)+x*(1-hl*.35)+w*hl*1.05
+        if s.arc and 'b' in st:                                  # the middle layer leaves room at the start and stands up at the end
+            t, g = zip(*s.arc); st['b'] = st['b']*nd.uniform_filter1d(np.interp(np.arange(nn_)/SR/s.bt, t, g), int(.05*SR), mode='wrap')[:, None]
         full = sum(st.values())
         if tilt:   # nudge the long-term spectrum towards that of big film music, gently
-            F, X = sg.welch(full.mean(1), SR, nperseg=16384); fc = np.array([45, 65, 95, 140, 200, 300, 450, 700, 1000, 1500, 2200, 3300, 5000, 7500, 11000]); tgt = np.array([-7, -2.5, -1, -1, -1.5, -2.5, -3.5, -5, -6, -7, -8.5, -10.5, -13.5, -17, -22.])
+            F, X = sg.welch(full.mean(1), SR, nperseg=16384); fc = np.array([45, 65, 95, 140, 200, 300, 450, 700, 1000, 1500, 2200, 3300, 5000, 7500, 11000]); tgt = np.array([-4.5, -.8, 0, -.6, -1.5, -3, -4, -5.2, -6, -6.8, -8.2, -10.2, -13, -16.5, -21.5]) if s.kick else np.array([-7, -2.5, -1, -1, -1.5, -2.5, -3.5, -5, -6, -7, -8.5, -10.5, -13.5, -17, -22.])
             lv_ = np.array([10*np.log10(X[(F > f/1.2) & (F < f*1.2)].mean()*f+1e-20) for f in fc]); d = tgt-lv_; d -= d[4:11].mean(); gq = np.clip(nd.gaussian_filter1d(d, 1.1)*.95, -8, 7); taps = sg.firwin2(4097, [0, 20/24000]+list(fc/24000)+[1], db(np.r_[gq[0], gq[0], gq, gq[-1]]))
             app = lambda z: sg.fftconvolve(np.concatenate([z[-8192:] if s.loop else np.zeros((8192, 2)), z, z[:8192] if s.loop else np.zeros((8192, 2))]), taps[:, None], axes=0)[8192+2048:8192+2048+len(z)]
             st = {q: app(z) for q, z in st.items()}; full = sum(st.values()); rep['eq'] = dict(zip(fc.tolist(), gq.round(1).tolist()))
