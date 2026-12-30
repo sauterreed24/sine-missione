@@ -59,7 +59,7 @@ export const COMBOS = {
     Falling blades|R K|run_*|down|Both swords come down with you behind them.
     Both sides of him|J J D J|c6_*|turn|Round him on one side and out on the other.
     The windmill|J J J ! K|c5_*|push|Two blades going round, and then both of them stop in him.
-    Scissors and wheel|J J J ! J J !|flo_*|push|Both blades cross, spin, and fall.
+    Scissors and wheel|J J J ! J ! J !|flo_*|push|Both blades cross, spin, and fall.
     The five gates|J K J K !|c8_*|down|Right, left, and then the sky.`),
   provocator: L('provocator', `
     Shield and turn|J J K|turnStrike|push|The shield stops him. You turn all the way round behind it.
