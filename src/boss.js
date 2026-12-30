@@ -56,9 +56,9 @@ export const MINI = {
 // how each of them comes in: his own music, what he does when the town looks at him, and the words he says, if any
 const WIDE = { hYaw: 0, hy: -.03, cPitch: -.16, nPitch: -.22, look: 0, lf: [.18, .08, .3], rf: [.18, -.06, .35], two: 0, r: [.92, .10, .22], rd: [.6, .7, .3], l: [.92, .10, .22], ld: [-.6, .7, .3], snarl: .8, shout: .8 };
 export const BOSS = {
-  Oceanus: { fury: 'Now hear the ground.', theme: 'oceanus', act: 'beat', line: ['laugh', '', .92] }, Celadus: { fury: 'Look at me, all of you!', theme: 'celadus', act: 'hold1', love: 1 }, Invictus: { fury: 'I never needed the net.', theme: 'invictus', act: 'victory' }, 'Epona\'s Son': { fury: 'Taranis! Here he is!', theme: 'epona', act: WIDE },
-  Mordax: { fury: 'Under the mud with you.', theme: 'mordax', act: 'roar', line: ['mercy', 'Mercy is for the weak.', .94] }, Ferox: { fury: 'Run. I like it when they run.', theme: 'ferox', act: 'roar' }, Mavortius: { fury: 'The desert hides me. What hides you?', theme: 'mavortius', act: 'beat', line: ['all', 'Is that all you have?', .90] }, Ptolemaeus: { fury: 'Light the points!', theme: 'ptolemaeus', act: 'victory' },
-  Euxenius: { fury: 'You thought I was dead?', theme: 'euxenius', act: WIDE }, Priscus: { fury: 'Again. Harder!', theme: 'priscus', act: 'salute' }, Verus: { fury: 'Open the floor!', theme: 'verus', act: WIDE },
+  Oceanus: { fury: 'I will put you under this floor!', theme: 'oceanus', act: 'beat', line: ['laugh', '', .92] }, Celadus: { fury: 'Look at me! Look what I do to him!', theme: 'celadus', act: 'hold1', love: 1 }, Invictus: { fury: 'Now I use my hands.', theme: 'invictus', act: 'victory' }, 'Epona\'s Son': { fury: 'Taranis! Take this one!', theme: 'epona', act: WIDE },
+  Mordax: { fury: 'Down. In the mud. With the others.', theme: 'mordax', act: 'roar', line: ['mercy', 'Mercy? Look at my hands.', .94] }, Ferox: { fury: 'Run! Go on, run!', theme: 'ferox', act: 'roar' }, Mavortius: { fury: 'You will die with sand in your mouth.', theme: 'mavortius', act: 'beat', line: ['all', 'Is that all you have?', .90] }, Ptolemaeus: { fury: 'Light them! I want to smell him burn!', theme: 'ptolemaeus', act: 'victory' },
+  Euxenius: { fury: 'I am not dead yet!', theme: 'euxenius', act: WIDE }, Priscus: { fury: 'Again! Hit me again!', theme: 'priscus', act: 'salute' }, Verus: { fury: 'Open the floor! Drop him in!', theme: 'verus', act: WIDE },
 };
 for (const l of Object.values(LEGS)) { OWN[l.id] = l.own; BOSS[l.id] = l.boss; }
 for (const k in BOSS) BOSS[k].id = k;
