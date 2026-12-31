@@ -34,7 +34,7 @@ It needs WebGL 2, which current Chrome, Edge, Firefox and Safari all have. The f
 - 40 opponents, each with his own body, gear, voice and habits you can learn and beat.
 - Every line is spoken aloud: the face-offs, the threats in the middle of a fight, the last words and the story. You pick your own man's voice and expression.
 - Eleven champions with their own music, scenes, tricks and a second fight when you break them, and a contender before each one.
-- 72 long combos, six to eight keys each: nine for every class, of which you carry three into the arena, plus five short ones that every class always has. Every contender, champion and famous name has cuts, a heavy blow and long chains that nobody else has. All on the Combos page.
+- 96 long combos, six to eight keys each: twelve for every class, of which you carry four into the arena. Three answers for each class, straight out of a parry, a dodge or a run, and a set of short ones that are always with you. Every contender, champion and famous name has cuts, a heavy blow and long chains that nobody else has. All on the Combos page.
 - A face-off before every fight and a last word after it. What they say depends on who he is, your class and what happened last time.
 - Fifteen real men whose names came down to us, among them Spartacus, Flamma, Spiculus, Commodus, and Priscus and Verus as a pair. A card says what is known and what was made up.
 - Something to use or fear in every arena: fire bowls, spikes, a chained bear, lightning, mud, an earthquake.
@@ -87,7 +87,11 @@ Find the rhythm: tap once, just as your cut lands, and the next one comes faster
 
 Watch the ring beside your opponent. Gold: guard as it closes. Red: dodge, it goes through a guard. Green: hit back now.
 
-Every class has three long combo slots, and three combos to choose from for each: pick them on the Combos page (school, pause and practice). Every key is a blow of its own, up to a finisher that throws him, floors him or knocks his guard away. The same one again and again hurts less, so mix them. There are five short ones too, such as Space K. The page also lists his, as you see them, and in practice you can pick one and the keys light up as you play them.
+Every class has four long combo slots, and three combos to choose from for each: pick them on the Combos page (school, pause and practice). Every key is a blow of its own, up to a finisher that throws him, floors him or knocks his guard away. The same one again and again hurts less, so mix them. Straight after a parry, a dodge or at a run, J K K is an answer of its own. There are short ones too, such as Space K. The page also lists his, as you see them, and in practice you can pick one and the keys light up as you play them.
+
+Dodge or parry in the middle of a long combo and you can go straight on where you stopped, harder than before. Land three different combos without being hit and your class power is ready at once.
+
+Start a heavy attack and tap L before it lands to pull it. A man who has already reacted stands there wide open. He falls for it less each time.
 
 End a combo with K: J K is a kick that shoves him back, J J K sends him flying. Hold a direction while you grab to choose where he goes.
 
