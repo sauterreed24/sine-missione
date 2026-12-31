@@ -4,8 +4,8 @@ import { POSES } from './moves.js';
 import { audio } from './audio.js';
 import { engine } from './engine.js';
 const L = -Math.PI / 2; // facing the player's end
-export const HOW = { Oceanus: 'seated', Celadus: 'darling', Invictus: 'silence', 'Epona\'s Son': 'thunder', Mordax: 'drag', Ferox: 'charge', Mavortius: 'storm', Ptolemaeus: 'javelin', Euxenius: 'plea', Priscus: 'sand', Verus: 'gates',
-  attilius: 'charge', ostorius: 'count', petraites: 'darling', columbus: 'drag', spiculus: 'guards', carpophorus: 'beast', asteropaeus: 'count', hermes: 'javelin', pacideianus: 'charge', verus: 'gates', crixus: 'drag', flamma: 'fire', commodus: 'guards', bato: 'sand', spartacus: 'silence', priscus: 'sand' };
+export const HOW = { Oceanus: 'seated', Celadus: 'darling', Invictus: 'silence', 'Epona\'s Son': 'thunder', Mordax: 'drag', Ferox: 'stalk', Mavortius: 'storm', Ptolemaeus: 'javelin', Euxenius: 'plea', Priscus: 'sand', Verus: 'gates',
+  attilius: 'novice', ostorius: 'count', petraites: 'darling', columbus: 'drag', spiculus: 'guards', carpophorus: 'beast', asteropaeus: 'count', hermes: 'javelin', pacideianus: 'stalk', verus: 'gates', crixus: 'drag', flamma: 'fire', commodus: 'guards', bato: 'sand', spartacus: 'silence', priscus: 'sand' };
 // what he says when you first really hurt him, and when he has almost nothing left
 export const SAYS = {
   Oceanus: ['Good. Now I know what you weigh.', 'You will have to drown me, boy.'], Celadus: ['You cut my face. You are going to die slowly for that.', 'Do not look away. None of you look away!'], Invictus: ['Nobody has ever made me bleed.', 'One loss. It will not be to you.'], 'Epona\'s Son': ['Cut deeper. My gods are watching.', 'I will ride you down on one leg.'],
@@ -48,10 +48,18 @@ export const ENTER = {
     M.arena.doors[0].want = 1; audio.sfx('gate', 1); f.place(a + 4.2, 0, L); M.walk(f, lead, 0, 1.15); let n = 0; M.pulse = () => { const p = V(a + 1.2 - n * .5, 1.0 + rand(-.06, .06), -1.25); n++; M.sfx('scrape', p, 1.8); M.fx.sparks(p, V(-.6, .4, .6), 16); }; M.pulseT = .2;
     M.cut(V(a - 4.4, 1.0, .9), V(a + 1.4, 1.1, -.3), V(a - 3.7, .9, .6), V(a + .6, 1.1, -.2), 2.6, { fov: 32, dof: .8 }); yield 2.4; M.pulse = () => { M.sfx('scrape', f.pos, 1.2); M.sfx('boom', f.pos, .4); }; if (on()) { near(M, f, lead + 3.6); iron(M, f, 1.5); yield 1.4; } if (on()) { feet(M, f, 1.2); yield 1.1; } M.pulse = null;
   },
-  // he does not walk
-  *charge(M, f, on, a, lead) {
-    const p = M.p, x = -lead, z = 1.2; p.place(x, z, -L); M.pose(p, {}, 30, -L); M.arena.doors[0].want = 1; audio.sfx('gate', 1); f.place(Math.min(a + .6, x + 12), z, L); M.cut(V(x - 1.7, 1.74, z + .75), V(a, 1.2, z), V(x - 1.4, 1.66, z + .62), V(x + 1.2, 1.5, z), 2.6, { fov: 46, fov1: 40, dof: .35, ease: 0 }); yield .5; M.sfx('roar', f.pos, 1, f); M.walk(f, x + .7, z, 7.5, L); M.pulse = () => { M.fx.dust(V(f.pos.x, .05, f.pos.z), 5, .8); M.sfx('step', f.pos, 2); M.shake = Math.max(M.shake, .14); }; M.pulseT = 0; for (let t = 0; t < 3.2 && on() && f.pos.x > x + 1.55; t += .05) yield .05;
-    M.pulse = null; if (on()) { M.sfx('boom', f.pos, .9); M.shake = Math.max(M.shake, .5); audio.crowd('ooh', 1); f.place(x + 1.1, z, L); M.pose(f, {}, 9, L); M.cut(V(x + .55, 1.56, z + 1.7), V(x + .58, 1.55, z), V(x + .55, 1.56, z + 1.4), V(x + .58, 1.58, z), 1.8, { fov: 34, dof: .9 }); yield 1.7; } f.place(lead + .3, 0, L); M.walk(f, lead, 0, .8, L);
+  // he does not stop at his mark. He keeps walking until you can smell him
+  *stalk(M, f, on, a, lead) {
+    const p = M.p, x = -lead, z = 1.2; come(M, f, a, lead + 2, 1.5); far(M, a, a - 2.6, 2.3, { fov: 13, fov1: 11 }); M.pulse = () => M.sfx('step', f.pos, 1.5); M.pulseT = .2; yield 2.2;
+    if (on()) { p.place(x, z, -L); M.pose(p, {}, 30, -L); f.place(x + 5.6, z, L); M.walk(f, x + .98, z, 1.7, L); M.cut(V(x - 1.7, 1.74, z + .75), V(x + 4, 1.35, z), V(x - 1.35, 1.66, z + .60), V(x + 1.1, 1.5, z), 3.1, { fov: 42, fov1: 36, dof: .5, ease: 0 }); let n = 0; M.pulse = () => { n++; M.sfx('step', f.pos, 2); M.sfx('boom', f.pos, .2 + n * .05); M.shake = Math.max(M.shake, .05 + n * .015); M.pulseT = .5; }; M.pulseT = 0; for (let t = 0; t < 3.6 && on() && f.pos.x > x + 1.12; t += .1) yield .1; }
+    M.pulse = null; if (on()) { M.pose(f, {}, 6, L); audio.crowd('ooh', 1); M.sfx('grunt', f.pos, .8, f); M.cut(V(x + .52, 1.56, z + 1.7), V(x + .54, 1.55, z), V(x + .52, 1.56, z + 1.35), V(x + .54, 1.58, z), 2.0, { fov: 34, dof: .9 }); yield 1.9; } f.place(lead + .3, 0, L); M.walk(f, lead, 0, .8, L);
+  },
+  // two fights to his name. They laugh when they see him, and he lets them finish
+  *novice(M, f, on, a, lead) {
+    come(M, f, a, lead + 1.2, 1.35); audio.crowd('boo', .8); M.cut(V(a - 8, 5.2, 5.6), V(a, .7, 0), V(a - 7, 4.2, 4.6), V(a - 2, .9, 0), 2.5, { fov: 34, fov1: 30, dof: .4 }); yield 2.4;
+    if (on()) { near(M, f, lead + 3.4); feet(M, f, 1.5); yield 1.4; }
+    if (on()) { audio.hold(true); M.arena.excite(0); f.place(lead + .9, 0, L); M.pose(f, { ...POSES.idleA, look: 1, hPitch: -.24, shout: 0, snarl: 0 }, 5, L); M.face(f, V(-1, 0, .5), 1.25, -.10, { fov: 34, dur: 2.0, r1: 1.05 }); M.sfx('heart', f.pos, .7); yield .9; M.sfx('heart', f.pos, .9); yield 1.0; audio.hold(false); }
+    if (on()) { iron(M, f, 1.3); M.pose(f, POSES.planted, 9, L); M.sfx('clang', f.pos, .5); M.sfx('grunt', f.pos, .9, f); audio.crowd('ooh', .9); M.arena.excite(.8); yield 1.2; } M.walk(f, lead, 0, 1.0, L);
   },
   // the wind brings him
   *storm(M, f, on, a, lead) {
