@@ -17,7 +17,7 @@ export const STANCES = {
 export const CARRY = {
   thraex: { hy: -.077, hPitch: .15, cPitch: .13, r: [.50, -.10, .16], rd: [.05, .86, .40] },
   secutor: { hYaw: -.52, hy: -.075, hPitch: .19, cPitch: .20, nPitch: -.05, lf: [.15, .37, .1], rf: [.17, -.33, .85], r: [.35, -.52, -.02], rd: [-.10, .34, .94], l: [-.10, -.26, .63], ld: [-1, .04, .05], lk: [.05, .06, 1] },
-  provocator: { hYaw: -.78, hy: -.033, hPitch: .04, cPitch: .05, cYaw: .16, lf: [.11, .33, .08], rf: [.14, -.27, .95], r: [.46, .20, .06], rd: [-.10, -.10, 1], rk: [.05, .85, .3], rel: .75, l: [-.10, -.40, .62] },
+  provocator: { hYaw: -.78, hy: -.033, hPitch: .04, cPitch: .05, cYaw: .16, lf: [.11, .33, .08], rf: [.14, -.27, .95], r: [.56, .10, .26], rd: [-.16, -.06, 1], rk: [.05, .85, .3], rel: .45, l: [-.10, -.40, .62] },
 };
 // how each man carries himself. cad: steps a second, lift: how high the feet come, sway/roll/twist/bob: how much of him moves, hop: how light he stands
 export const MANNER = {
