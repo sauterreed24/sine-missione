@@ -228,7 +228,7 @@ export function hold(fig, obj, s, isTube, isShield) { // rigid mount in the fist
   if (isShield) { const Z = b.fd.clone(), X = b.g.clone().negate(), Y = V().crossVectors(Z, X); m.makeBasis(X, Y, Z); g.position.copy(W).add(b.G); }
   else if (isTube) { const Y = b.fd.clone(), X = b.g.clone(), Z = V().crossVectors(X, Y); m.makeBasis(X, Y, Z); g.position.copy(W).add(b.G); }
   else { const Y = b.g.clone(), Z = b.fd.clone(), X = V().crossVectors(Y, Z); m.makeBasis(X, Y, Z); g.position.copy(W).add(b.G); }
-  g.quaternion.setFromRotationMatrix(m); fig.attach(g, 'hand_' + s); g.userData.obj = obj; g.userData.side = s;
+  g.quaternion.setFromRotationMatrix(m); fig.attach(g, 'grip_' + s); g.userData.obj = obj; g.userData.side = s;
   // its outermost points, seen from the wrist: enough to feel where it touches the ground
   const pts = [], v = V(); obj.updateMatrixWorld(true); obj.traverse(o => { const p = o.isMesh && o.geometry.attributes.position; if (p) for (let i = 0; i < p.count; i += p.count > 900 ? 3 : 1) pts.push(v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).clone()); }); const sup = new Set(); for (let x = -1; x < 2; x++) for (let y = -1; y < 2; y++) for (let z = -1; z < 2; z++) if (x || y || z) { let b = -1e9, q = null; for (const p of pts) { const d = p.x * x + p.y * y + p.z * z; if (d > b) { b = d; q = p; } } if (q) sup.add(q); } g.userData.sup = [...sup].map(p => p.clone().applyMatrix4(g.userData.local).sub(W)); return g;
 }

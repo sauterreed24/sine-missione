@@ -13,7 +13,7 @@ export async function loadBody(base = 'assets/', low = false) {
   const T = { uint16: Uint16Array, int16: Int16Array, uint8: Uint8Array, uint32: Uint32Array }, ch = {};
   for (const [k, c] of Object.entries(head.chunks)) ch[k] = { a: new T[c.t](buf, c.o, c.n), s: (c.s || 1) / 32767 };
   D = { ...head, ch, idx: ch.idx.a, src: ch.src.a, uv: Float32Array.from(ch.uv.a, x => x / 65535), si: ch.si.a, sw: ch.sw.a };
-  D.bi = Object.fromEntries(D.bones.map((n, i) => [n, i]));
+  D.bi = Object.fromEntries(D.bones.map((n, i) => [n, i])); D.bi.grip_l = D.bones.length; D.bi.grip_r = D.bones.length + 1; // two more frames without skin: what a fist holds
   const tex = (im, o = {}) => { const t = new THREE.Texture(im); t.flipY = true; t.anisotropy = 8; if (o.srgb) t.colorSpace = THREE.SRGBColorSpace; if (o.rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; return t; };
   D.texA = tex(a); D.texB = tex(b); D.texC = tex(sc, { srgb: 1 }); D.texD = tex(sd, { srgb: 1 }); D.texN = tex(sn); D.texF = tex(fn); D.texP = tex(pn, { rep: 1 }); D.texE = tex(ey, { srgb: 1 });
   const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0, 512, 512); const px = g.getImageData(0, 0, 512, 512).data;
