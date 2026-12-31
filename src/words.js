@@ -1,602 +1,604 @@
 // Everything two men say to each other across the sand. One entry for every man you can meet. A line that starts with > is yours.
 // o: the first time you meet. x: the same, if you killed his friend. r: you beat him and let him live. b: he has beaten you. c: you win with almost nothing left. s: you spare him. k: you do not. l: he wins.
-// The story in story.js happens the night before; nothing here may give away more of it than the man himself would say in front of a crowd.
+// The rule for all of it: say what he wants to do to you, or what he is afraid of. Short. Nobody is clever with a sword in front of his face. Every answer answers. The last line of o has to stand on its own.
 const men = `
 = Sabinus
-o Forty-one steps from the gate to here. I counted. | > Remember the number. You will want it on the way back. | I was going to say something. It was good, too. Now I have lost it.
-r You were lucky. I have told everyone. | > Did they believe you? | The cook did not.
-b I still have the sword I beat you with. I sleep next to it. | > Then you will not mind if I take it.
-c Look at you. You can hardly stand. We are the same, you and I.
-s I will tell them it was close. Let me have that.
-k Blue hands. You cannot miss him.
-l That was the third exercise! Did you see? That was the third exercise!
+o I have trained for this every morning for a year. | > Then you know how to die in good order. | I know nine ways to kill you. Pick one.
+r You should have finished me. | > I can still do it. | Then do it. I am done being ashamed.
+b You bled out of your mouth last time. I still see it. | > Look closely. This time it is yours.
+c You are nearly dead. One more cut. One more, and I had you.
+s I thought I would be braver than this. Thank you.
+k Do it fast. Please. Do it fast.
+l I did it. I killed a man. Oh, gods, I did it.
 = Philoktetes
-o Stand still a moment. No? Good. I hate men who stand still. | > What happened to your foot? | Nothing. Nothing happened to it. Who told you about my foot?
-r You told them about the foot. | > I told nobody. | Then why does everyone look at it?
-b You were too slow for a man with one good leg. Think about that. | > I have. I know where you land now.
-c Both of us limping. Now you know how it is.
-s I shall walk out. Slowly. Do not watch.
-k Let me stand for it. On the good one.
-l And I did it hopping!
+o They cut the slow ones up for the lions. I am never slow. | > You limp. | And every man who laughed at it is in the ground.
+r I still have your scar. I press on it at night to stay angry. | > I will give you another. | Come and catch me, then.
+b I opened you from hip to rib last time. | > And I am standing here. | This time I will go deeper.
+c Your legs are shaking. So are mine. I was so close.
+s Do not help me up. I can walk. I can walk.
+k Not on my knees. Let me stand up. Let me stand up!
+l One good leg. ONE! And look at him!
 = Atticus
-o CAPUA! Look at him! He wants the river! And who does he find? | > You are very loud. | It is for them. Quietly, now: go home. He will drown you.
-r You again. I told you. I told you what he was, and you still want to go down there. | > I am not afraid of water. | Neither were they.
-b I sent you home once. That was a kindness, boy. | > It was a bad one. I came back. | They always come back. That is what is so tiring.
-c Nine years I have stood on this spot. You nearly made it ten.
-s Go on, then. Go and see him. I tried.
-k Tell Oceanus I held the door. As long as I could.
-l THIS TOWN HAS A DOOR! AND I AM THE DOOR!
+o Four men stood where you are standing. I buried all four. | > I am not here to be buried. | Nobody ever is. Dig in, boy. I am going to break you.
+r You put me on my knees in front of my own town. | > You got up again. | I got up to kill you.
+b I beat you half to death. What did you come back for? | > The other half. | Then you will get it.
+c Look at you. Held together with blood. And still you put me down.
+s My town just watched me beg. You should have killed me.
+k Nine years on this sand. Put it in deep. Do not saw at me.
+l CAPUA! THIS IS WHAT COMES OF CHALLENGING ME!
 = Oceanus
-o I slept here last night. The sand is still warm. | > Then lie down again. | No. When I lie down I hear them.
-r You know my name. Say it, before we start. | > Diocles. | Good. Now the other one may fight you.
-b You went under. I watched you go. | > I came up again. | So did I. It is not the good part, believe me.
-c You are standing. There is nothing in you, and you are standing. Then you do know how it is done.
-s I had made up my mind to stay down. Give me a moment. I have to think of something else.
-k No water. That is something. No water.
-l Lie still. It stops, if you lie still.
+o I have drowned men in water this deep. It only takes a hand on the neck. | > There is no water here. | There will be blood. It works just as well.
+r You held me down, and then you let go. Nobody lets go. | > I did. | It was a mistake. I never do.
+b I felt your ribs go last time. All on one side. | > They healed. | Good. I like the sound they make.
+c You should be dead. I hit you with everything that I had.
+s I was ready. Now I have to live with it.
+k At last. At last it is quiet.
+l Stay down. Stay down, and it stops hurting.
 = Crescens
-o Third row, the blue dress. Do not look. She is here for me. | > She is waving at me. | She waves at everyone. That is what I love about her.
-r You owe me a net, a tooth and one blue dress. | > She sends her regards. | That is a terrible thing to say to a man before work.
-b Back for more? She laughed for a week. | > At which of us?
-c A little lower and it would have been you on your knees. She likes knees.
-s Eleven inns in this town, and I shall be thrown out of every one tonight. Come along.
-k Four ribbons on that net. Give them back. They all think it was only one.
-l Ladies! He was very brave, and I was very handsome.
+o I am going to net you like a pig and stick you like one. | > You talk to pigs a lot? | Only while they squeal. You will.
+r I lay in my own blood for you, in front of every woman in this town. | > They have seen worse. | They are about to.
+b I had three points in your gut, and I twisted. You remember? | > Every night. | Then you know what is coming.
+c You are leaking from everywhere. How are you still up? How?
+s Alive. I am alive! I am never going to do this again.
+k Not the face. Please. Not the face.
+l Did you hear him? Like a pig. I TOLD you. Like a pig!
 = Hilarus
-o A boy on his first day out took my sword once. They painted it on a wall. | > I have seen the wall. | Everyone has. It is a good likeness. My knees are too young.
-r I had them leave a space on that wall. Under the other one. | > For my name? | For yours, or for mine. I have paid for the paint already.
-b You dropped your shoulder last time. I nearly told you. | > Tell me now. | No, no. I have to earn a living.
-c At your age I would have fallen over by now. At my age I have.
-s Forty-five years old, and I am still finding out how to lose. Thank you. Help me with this knee.
-k Fourteen fights. No. Fifteen. Write fifteen.
-l Do you see? I am not only a painting.
+o I have done this for twenty-five years. Do you know what that means? | > That you are old. | That everyone else who started with me is dead.
+r A young man would have quit after what you did to me. | > You should have. | I have nothing else. So come here and earn it.
+b You made one mistake last time. It nearly cost you an arm. | > I will not make it again. | You will make a new one. They always do.
+c You took my best, and you are still breathing. I have no more to give.
+s Twenty-five years. And I still want to live. Would you believe that?
+k In behind the collarbone. Straight down. Do it properly, boy.
+l Learn it, all of you. That is what a mistake looks like.
 = L. Raecius Felix
-o I was born free. Nobody can make me stand here. | > Then why do you? | You are the third person to ask today. The first was my mother.
-r I could buy you, you know. I thought about it. | > And? | I would only have to fight you to find out if you were worth it.
-b My mother says you looked cold, lying there. She is knitting you something. | > Tell her red. It will not show the blood.
-c Every blow you gave me I gave you back. You have still got one left over. How?
-s Two shops, a house and a dog. And I have never been so pleased to have the dog.
-k I signed it myself. Nobody made me. Nobody ever
-l A free man, ladies and gentlemen. Free!
+o Nobody forced me to come here. I came because I like it. | > You like being cut? | I like cutting back.
+r I am rich. I could have stayed at home. I came back for you. | > Then you paid to die. | One of us did.
+b Hit me again. Go on. You remember what it cost you. | > I remember. I will hit harder. | So will I.
+c Every cut you gave me I gave you back. How are you standing?
+s I was free. I could have been at home. What was I doing?
+k I chose this. Nobody made me. I chose this.
+l Hit me, and I hit you. Look at him! Look what it did to him!
 = Celadus
-o You took my advice and washed. | > I came to fight you. | Then smile while you do it. They have walked in from the farms to see us.
-r Eleven girls asked after me. Two of them asked after you. | > I will take the two. | You can have them. They only want to know what I am really like.
-b You fell very well last time. Two of them fainted. | > It hurt. | It is supposed to. They can always tell.
-c Look at the pair of us! Blood everywhere. They will be writing on the walls until morning.
-s Help me up slowly. On this side. It is the better one.
-k The jug. Give it to some boy. Tell him to fill it right to the top.
-l Did you see that, my darlings? Somebody bring him some water. I mean it. Bring him water.
+o They want something to scream about tonight. I will open you up slowly. | > You will scream first. | Then make me, if you can.
+r You spoiled my face. | > It is an improvement. | I am going to peel yours off.
+b You fell so beautifully. All that blood on the white sand. | > I am going to paint with yours.
+c Look at us. Ruined. The pair of us. They have never loved me more.
+s They are still shouting my name. Even now. Do you hear it?
+k Turn me towards them. Let them see me go.
+l Again! Shout it again! WHO KILLED HIM?
 = Pardus
-o There was a wolf in the hills above here. Four years I looked for her. | > Did you get her? | She got old. It is not the same thing.
-r I followed you for three days on the road. You never knew. | > The second night you sneezed. | That was a different man.
-b You smell of the same fear as last time. | > It is not mine. It is still on your hands.
-c You bite, for something so nearly dead. Good. Most of them stop.
-s I will go up the hill now. You will not hear me go.
-k High up. Put me somewhere high up.
-l Quiet. He is still warm. Quiet, all of you.
+o You are breathing too fast. I could hear you from the tunnel. | > Come and stop me, then. | I will. You will not hear that part.
+r I had teeth marks in my own arm, so as not to scream when they stitched me. | > You should have screamed. | You will.
+b I had you by the throat. I felt it beat. | > It is still beating. | Not for long.
+c Cut to pieces, and you still bite. You are an animal. Good.
+s Do not touch me. Do not touch me. I am going.
+k The throat. Quick. The way I would have done it.
+l Still warm. They always look surprised.
 = Aiax
-o Turn a little to the left. There. That is where the line runs. | > I am not a stone. | Everybody has one. Yours goes in by the collarbone.
-r I looked at you for a long time after that. I had the line wrong. | > And now? | Now I have it.
-b One blow. I told you it was only one. | > You will not get to look at me as long today.
-c I hit you where it should have split. It did not split. I would have liked to work you.
-s Eleven years I broke things that could not get up again. This is better.
-k Who will feed the cats?
-l There. You see? It was there all the time.
+o Your collarbone. Left side. One blow, down to the lung. | > You will need more than one. | I have never needed two.
+r I missed you by a finger. I have thought of nothing else. | > You will miss again. | I do not miss the same man twice.
+b I heard you crack last time. | > I mended. | Broken things break again. In the same place.
+c I hit you hard enough to split stone. Why are you not split?
+s My hands are shaking. They have never done that before.
+k Put it where I showed you. Left side. All the way down.
+l There. Right down the middle.
 = Glaucus
-o One, two, three. You blink on three. | > And what comes after six? | Nobody has ever stood there long enough to ask.
-r I have been practising. Seven. I have got to seven. | > What about eight? | I thought we might find that one together.
-b Six was enough for you. | > I counted. You hold your breath on five.
-c Seven. That was seven. And you were still there!
-s Wait. If you stop there, then what number is it?
-k Seven. There is a seven
-l One, two, three, four, five, six. And he falls down on six! They all do.
+o Six cuts. That is how long you have. | > I will stop you after one. | Two of them are for your hands. So you cannot hold it all in.
+r I counted what you did to me. Eleven stitches. | > I can add to it. | I am going to give you twenty.
+b You were still crawling after the sixth. | > I am not crawling now. | Give it a moment.
+c I cut you, and cut you, and cut you. Why do you not fall?
+s I am all right. I am all right. Is that all mine? All that blood?
+k How many is this? How many did you need for me?
+l Six! And he comes apart like meat!
 = Invictus
-o That is close enough. | > I have to come closer than that. | I know. I have been trying to think of another way.
-r You left a mark on my arm. I have been looking at it. | > Does it hurt? | It did. I was sorry when it stopped.
-b You came nearer than the others. I did not enjoy putting you down. | > Then do not. | Step back, please.
-c You are leaning on me. No. Stay there. It is all right.
-s Your hand is warm. I had forgotten that they are.
-k Come here. Closer. I do not want to be on my own for this.
-l Please do not touch him. I will do it. Nobody touch him.
+o Nobody has touched me in ten years. | > I will put my whole hand in you. | Then come close. That is where they all die.
+r You put a hole in me. The first one. | > There is room for more. | I am going to feel this one. So are you.
+b You got nearer than the others. You died nearer, too. | > I did not die. | I can see that. I will take more care.
+c You are full of holes. And you still walked up to me.
+s Ten years. So this is what it feels like. It hurts. It hurts so much.
+k Hold on to me while you do it. Nobody ever has.
+l Pull it out of him. I need it for the next one.
 = Vercatus
-o I used to take people over the river. A copper to go. A copper to come back. | > What if they had no money? | Then they saw a lot of the river.
-r I owe you a crossing. | > I never paid you. | No. But you brought me back.
-b Same current. Same boat. Same man in the water. | > This time I brought a pole.
-c All that way across, and we are both sinking.
-s I never took anybody over who gave me back the fare. Thank you.
-k It is wide, this one. I cannot see the other side.
-l Mind the step, sir. Mind the step.
+o I am going to run you into that wall and keep pushing. | > I will still be there when you stop. | On the wall. Yes.
+r You left me lying in my own teeth. | > You still have some. | I am going to take all of yours.
+b I went right over you last time. I felt you under my feet. | > I felt you slip. | It was your blood I slipped in.
+c You are standing in a puddle of yourself. Fall down! Fall DOWN!
+s I cannot feel my hand. Did I let go? I let go.
+k Hit me from the front. I never turned my back on anyone.
+l Broken. All the way through. Can you hear it? He is still trying to breathe.
 = Tigris
-o I did a wedding yesterday. They gave me cake. I have kept you some. | > Why? | In case I forget that I liked you.
-r They told me I lost. Is it true? I only remember the cake. | > It is true. | Oh, good. I was afraid I had hurt somebody.
-b I am so sorry about last time. I do not know what I did. | > You did it very well. | Please do not cut me first. That is all it is. Do not cut me first.
-c Was I dreadful? You look as if I was dreadful.
-s Is it finished? Did I win? No? That is quite all right.
-k There was a big yellow river, and we all
-l What did I do? Is he asleep? Somebody tell me what I did.
+o Please do not cut me. I do bad things when I am cut. | > I have to cut you. | Then I am sorry for what is going to happen to you.
+r They told me what I did to the last man. I was sick. | > You did nothing to me. | I know. I am afraid you will make me try again.
+b They had to pull me off you. Four of them. | > I remember your face. | I do not. That is what frightens me.
+c Is that my work? All of that? Oh, no. Oh, no.
+s It is over? I can stop? Thank you. Thank you.
+k Yes. Before I come back. Do it now.
+l MORE! GIVE ME MORE OF HIM!
 = Danaus
-o "I came to fight you." That is what you say, is it not? With the chin. | > I came to | "...to fight you." Yes. You do it a little lower than I do.
-r I have been doing you all winter. People pay. You are my best one. | > Do me losing. | I would have to have seen it.
-b I did you falling over, in Vienna. They made me do it twice. | > Do this one next.
-c Wait, hold that. The breath, and the shaking hand. I can use that.
-s Do you know what I sound like? My own voice? Neither do I. I shall have to go and find out.
-k Do not let me go as you. Let me think. There was one that was mine
-l "I came to fight you!" Thank you. Thank you. You are too kind.
+o I watched you kill. I can do it better. | > Show me. | You will die of your own best cut.
+r I have practised you for a month. The way you walk. The way you bleed. | > Do me winning. | I would rather do you begging.
+b You made a noise last time. Shall I do it for them? | > Do it. They will need it to remember you by.
+c You had one that I never saw. Half dead, and you had one left.
+s I have no joke for this. I have nothing.
+k This one is my own. Nobody else's. This is what I sound like.
+l Listen. This is him. This is the noise he made!
 = Epona's Son
-o She has her ears back. She does not like the look of you. | > There is nobody there. | No. She said that you would say that.
-r You did not kill me. She has been cross with you ever since. | > And you? | I have been riding. It rained. It was very fine.
-b I rode over you. I am sorry. She tried to miss. | > She will have to try harder. I am not getting out of the way.
-c You have the hoof marks, and you are still on your feet. Vinda, look at this one.
-s Then I must walk home. It is a long way without a horse.
-k There. There she is. Good girl. Good girl.
-l Do not look, Vinda. Come away. It is done.
+o I was put on a horse before I could walk. I have ridden over better men than you. | > Where is your horse now? | I do not need it for you. I only need the ground to run on.
+r You broke two of my ribs. I ride with them broken. | > Then two more will not matter. | Run. It is better when they run.
+b I felt you go under. It was like riding over a sack. | > The sack is standing up.
+c Trampled flat, and you get up. What are you made of?
+s I will go home now. I will go home, and I will never tell them.
+k Face me to the east. Then do it.
+l TARANIS! HE IS YOURS! TAKE HIM!
 = Cunobarrus
-o Give me your hand. | > Why? | I only want the one. I will have the rest out after it, like an eel.
-r You got out of the mud. Not many do. | > I left some skin in it. | I know. I kept it.
-b You were soft in the middle. Eels are, too. | > Try the outside. It has got harder.
-c Slippery to the end, you. I had you twice.
-s Let go of me, then. That is new. It is always me who lets go.
-k My mother was dark. I never told anybody. She was dark as the marsh.
-l Got him. Got him! I told you, you just do not let go.
+o I am going to put my hands on you. That is all. That is enough. | > You will lose them. | I only need one for a neck.
+r You cut me to get away. You had to cut me to the bone. | > I will do it again. | I still did not let go. Remember that?
+b I felt something give in your back. | > It still hurts. | Come here. I will finish it.
+c I had you round the neck. I had you. You should be dead.
+s Nobody ever got out before. Nobody.
+k I am not going to close my eyes. Look at me.
+l You see? You only have to hold on until they stop.
 = Verica
-o You may kneel, if you wish. Most people do it later. | > To whom? | My great-grandfather was a king. He asked Rome to help him. Never do that.
-r I was told that you spoke of me with respect. | > I said you hit like a tax collector. | Then I was misinformed.
-b You had your chance to kneel. | > I did kneel. I was looking for my teeth.
-c Two paces of ash wood, and you walked through all of it. My people would have made you something.
-s I am in your debt. We are very bad at debts. Ask the Romans.
-k On my feet. I will have it on my feet.
-l Rise, somebody, and carry him out properly.
+o My family ruled here before Rome could spell it. | > And now you fight for bread. | I fight to see one of you bleed on my land.
+r I knelt to you. My grandfather died so that he would not have to. | > You are alive. | That is what I cannot forgive you.
+b You died like a slave. | > I am still here. | Then I will do it again, and you can do it like a man.
+c Bleeding like that, and you still do not kneel. I would have followed you.
+s A king spared by a slave. Do not tell anyone. Please.
+k I do not kneel for this. You will have to reach up.
+l This is still MY LAND!
 = Lupus
-o You are tired already. | > I have not moved. | You will. Then you will stop. I only have to be there when you stop.
-r Two hundred miles since then. You were in front of me the whole way. | > I never saw you. | No. The deer never does.
-b That look you had, at the end. I have seen it on stags. | > This stag has turned round.
-c You ran at me. Nothing has ever run at me before.
-s Go on, then. Run. I will give you until morning. No? I am only being polite.
-k Do not stop. If you stop you get cold.
-l There. That is the look. Now you can rest.
+o Run, if you want. I do not mind. | > I am not going to run. | Good. You will only die tired.
+r I followed your blood on the road. For days. | > You found me. | I always do.
+b You ran out before I did. Everything does. | > I have more in me now. | Then it will take longer. That is all.
+c You are empty. I can hear it. There is nothing in you, and you did not stop.
+s So that is what the deer sees.
+k I am not going to run. Do it.
+l It is over. Stop kicking. It is over.
 = Mordax
-o Did you bring me an ending? | > A Greek, a Gaul and a gladiator walk into a river. | Yes. And?
-r I have a new one. A man comes back to life in a muddy field. | > And? | That is all of it. It is the best one I know.
-b You came all this way through the mud, and you still have no ending. | > I have one. You are standing on it.
-c Ha. You are deader than I am. Ha! That is nearly it. That is nearly it.
-s No, wait. I think I have it. He says to the ferryman. Oh. No. It has gone.
-k A Greek, a Gaul and a
-l Nobody laughed. Did you hear that? Nobody ever laughs.
+o Meat. | > Come and carve it. | Slowly.
+r You left me one eye. | > It was the good one. | I only need one to find your throat.
+b I have a piece of you at home. | > I have come to get it back. | Bring more.
+c Cut to ribbons. And still on the hook. Why will you not die?
+s Do not look at me. Get away from me.
+k Good. Now cut.
+l Hang him up. Let him drip.
 = Cassius
-o Your left strap is twisted. | > Is it? | No. But you looked. The Tenth would have had you digging ditches for that.
-r You broke my line. | > It was only you. | That is what was wrong with it.
-b Twenty years a soldier, and I still tidied up after you. | > You left the gate open, old man.
-c You held. By every god, you held. There was a place for you in my century.
-s Permission to fall out. You have to say it. Somebody has to say it.
-k Tell them to keep walking up and down. I cannot sleep if they stop.
-l Fold his cloak for him. Properly. Edges together.
+o Twenty years in the Tenth. Do you know how many of you I have stepped over? | > You have not stepped over me. | You are in the way. That is all that you are.
+r I have been cut by better men than you. None of them left me alive. | > I can correct that. | Shield up, then. I am coming straight through you.
+b You broke. Everybody breaks. It takes less than they think. | > I am whole now. | Let us see for how long.
+c I would have put you in my own line. Half dead, and you held.
+s The legion never leaves a man alive behind it. Learn that.
+k Under the jaw, and up. That is how we did it for our own.
+l Finished. Next man.
 = Baeticus
-o Have you seen the scar? You must see the scar. That was a bull. | > What did you do to him? | I jumped over him, for money. He only wanted to be left alone. Now it is my turn to be the bull.
-r I went round to tell the bull about you. | > What did he say? | He agreed with me.
-b Did I leave a scar? Show me. Oh, that is a poor one. | > I will leave you a better one.
-c You did not step aside. A bull remembers a man like that.
-s Look at that! That will go right across the other one. Thank you!
-k Do not let them eat him. The old one. He is in the far field.
-l OUT OF THE GATE! STRAIGHT THROUGH THE FENCE!
+o A bull opened me from here to here. I got up. What have you got? | > A sword. | It had two.
+r You went through me like a horn. I was sick with it for a month. | > And you came back. | Of course I came back! What else is there?
+b I hit you so hard that your sandals came off. | > I have tied them on. | It will not help.
+c You are gored. You are gored, and you are STANDING. Beautiful!
+s Ha. Ha! I lived through the bull, and I lived through you.
+k Between the shoulders. Like the bull. Do it right.
+l Right through him! Did you feel the ground shake?
 = Mansuetus
-o After you. | > No. After you. | Please. I promised a goddess I would live to thirty. That was two years ago, and I have been careful ever since.
-r I asked Venus about you. She does not answer, but she did not say no. | > You could simply hit me. | I could. You first.
-b You were in a hurry last time. | > I was. I have all day.
-c We ought to have sat down and talked. Look at the state of us.
-s I did wonder what she wanted. I think it may have been this.
-k I did promise. Tell her I did wait to be asked.
-l I am so sorry. You would keep coming towards me.
+o I will not start this. | > I will. | Then your blood is your own fault. All of it.
+r I asked the goddess why you let me live. She did not answer. | > Ask me. | No. I will find out with the sword.
+b You came at me angry. You died angry. | > I am not angry today. | Then I shall be sorry about it.
+c I waited for you to fall down by yourself. You did not. I waited too long.
+s She kept her promise. Go away now. Please.
+k I had two more years than I asked for. Go on.
+l You could have stood still. You could just have stood still.
 = Ferox
-o ... | > Nothing to say? | Listen. She is awake.
-r You. | > Me. | She let the keeper brush her. After you left. I do not know why I am telling you.
-b You went down with your eyes open. Good. She likes that. | > I was watching you.
-c Hurt. Both. Good.
-s You sat down next to me. Like she did.
-k Leave the cage open.
-l Do not come down here. Any of you. He is not for you.
+o They have not fed her for three days. The loser goes in. | > Then she will like the taste of you. | She knows me. She does not know you.
+r You had my blood in your mouth. I saw you spit it out. | > It tasted like fear. | Come and taste it again.
+b You cried when I got my teeth in. | > You will not get that close. | I am already close.
+c Hurt. All over. Like me. Now you know.
+s NO! Not alive! Do not leave me alive!
+k Give me to her afterwards. She must be hungry.
+l OPEN THE CAGE! HE IS READY!
 = Barcas
-o Do you know how you kill a tuna? You get in with it. | > And if it does not want to be killed? | It never does. That is why you have to get in.
-r You are the one that got away. I have told people you were bigger. | > How big? | I ran out of arms.
-b I had you in the net like a sack of lemons. | > The net is dry today. | It is NOT dry. Who told you it was dry?
-c Out of the net and into the boat, and still kicking.
-s Back you go, then. When they look at you like that you put them back.
-k Wet rope. I can smell it. That is home.
-l That is a fish! THAT is a fish!
+o You put the net over them, and you hit them until they stop. It is the same with men. | > Fish do not hit back. | You have never met a big one.
+r You cut yourself out and took a piece of me with you. | > It was not much of a piece. | I want it back.
+b You drowned on dry land. I have never seen that before. | > I learned to breathe. | Not with a spear in your lung.
+c Three holes in you, and you pull ME in. What a catch.
+s Cut the rope. Cut it. I am tangled in my own rope.
+k Hit me on the head. You always hit them on the head first.
+l Got him! Look at him flap!
 = Garamas
-o You drank before you came out. I saw you. Two cups. | > It is hot. | This? This is the evening.
-r I walked eleven days to tell my grandmother about you. | > What did she say? | She said, did you offer him water.
-b You left a very deep mark in the sand. My people would say you wanted to stay. | > I am only passing through.
-c Your lips have split. That is nothing. When they stop hurting, then you may worry.
-s I painted my feet this morning, so that it would know who came. Now it knows both of us.
-k It is quite flat, and you can see all the way.
-l Give him water. One does. Even now.
+o My people leave the dead out. The birds do the rest. | > There are birds here as well. | Yes. I have been looking at them. They have been looking at you.
+r You showed me the inside of my own arm. | > There is more in there. | You talk. The desert waits.
+b I walked round you while you bled. You could not even turn your head. | > I can turn it now. | Watch me, then. It will not help.
+c Dry. You are dry. There is no blood left in you. How do you walk?
+s I am going to drink something. And then I am going to weep.
+k Do not bury me. Leave me where the sun is.
+l Leave him there. Leave him for the birds.
 = Masinissa
-o Tum. Ta-tum. Tum. Do you hear what your sandals are doing? | > Walking. | They are following me. They have been since the gate.
-r You came in on the wrong beat last time, and it worked. I have thought of nothing else. | > I cannot count. | That must be it.
-b You danced beautifully, right up to the end. | > I have brought my own drum.
-c Listen. Yours and mine. They are both going like that. Tum tum tum tum.
-s Leave it there, on the up. Let it hang. Yes. That is how you finish.
-k Slower. A little slower. There...
-l And ONE. You always wait for the one.
+o I can hear your heart. It is too fast. | > It is ready. | It is going to stop. I will tell you when.
+r You broke my time. Nobody had ever broken it. | > I broke your nose as well. | I am going to beat on you until you sound right.
+b You hit the ground, and I heard nothing after that. Nothing at all. | > Listen now. | I am listening. You are afraid.
+c It is hardly beating. I can hear it from here. And it beat me.
+s It is still going. My heart. Listen to it. Listen!
+k On the beat. Now. No. Now.
+l Listen. There. It has stopped.
 = Mavortius
-o My brother says that you look tired. | > Tell him I slept well. | He says you should have had the other bed. He was not using it.
-r I lay one plate now. | > How is it? | Quiet. He has stopped finishing my sentences. I keep leaving room.
-b He said you would come back. I said no. Now I owe him my supper. | > Then I will help you pay it.
-c You hung on. He was the one who hung on. I did not know there was another.
-s Put your hand here, on the rope. Now pull. There. That is what I wanted. Somebody at the other end.
-k Move over, Gemellus.
-l He is asking if you are cold.
+o They killed my brother here. On this spot. It took all day. | > I did not do it. | No. But you are the one who is here.
+r You did not even move me. You cut me down where I stood. | > It took a while. | It will take longer this time. For you.
+b You broke your sword on me. Then I broke you. | > I brought another sword. | I will break that one, too.
+c Go on. Hit me. You have no strength left, and it was still enough.
+s Why should I live? He did not. Tell me why I should live!
+k Here. Here, where he fell. Good.
+l That is for him. THAT IS FOR HIM!
 = Serapion
-o Do you know what this is called? No, do not look down. Here. The little hollow over the collarbone. | > What does it matter? | One likes to know where one is going.
-r You have healed badly. Who sewed that? | > A friend. | Then she was fond of you. It is too tight.
-b I had such a clear view last time. You are very well arranged inside. | > You will have to manage from the outside.
-c By my count you ran out some time ago. That is most interesting. What are you using?
-s A mercy. Well. That is not one I ever found when I looked in there.
-k Ah. The big one, under the arm. That is quick. That is good work. I would have
-l Somebody hold a lamp. No? Then I must remember it.
+o The big vein in the thigh. You will have two minutes. | > You will have less. | I have seen inside a lot of brave men. It all looks the same.
+r You missed the liver by the width of a finger. I looked. | > I will aim better. | I will not have to. I know where everything is.
+b You ought to have died of that. I put it exactly where I meant to. | > Then you are not very good. | Hold still, and I will show you.
+c You have lost too much. You should be cold by now. What is keeping you up?
+s Press on it. Harder. Hard. I want to live. Press on it!
+k Left of the breastbone. Third rib. It is quick there. Please.
+l A minute and a half. He was stronger than he looked.
 = Ammonius
-o Put a coin on yourself. Ten to one. | > You have no money. | That is why it is such a good price.
-r I bet on you, you know. Last time. | > You were fighting me. | I have never made a better bet in my life, and he will not pay me.
-b You watched my shoulder. They all watch the shoulder. | > Today I am watching your feet. | Oh. Oh, that is not fair.
-c Double or nothing? I am joking. I am not joking.
-s Honestly? I am grateful. You see, it sounds wrong. Nobody ever believes that one.
-k No, really. This time it really does
-l I told you! Ten to one! Who took it? Do not go. Who took it?
+o I have money on you dying before the crowd sits down. | > You will lose it. | I never bet on something that I do not mean to do myself.
+r You cost me a year's money and two fingers. | > You have eight left. | I only need one good hand for this.
+b You believed my shoulder. It is the last thing that they all believe. | > I will watch the blade. | Which one?
+c You had nothing left. Nothing! And you did not bluff.
+s You are not joking? I can go? I can really go?
+k No trick. I swear it. There is no trick this time. Wait
+l PAY ME! He is dead! All of you, PAY ME!
 = Urbicus
-o "Whoever you defeat, kill him." That is on the stone. Good advice. | > Whose stone? | Mine. I mean, the other Urbicus. He was twenty-two. I am twenty-six. I have been thinking about that.
-r I told Lauricia about you. She wants you to come to dinner. | > Are you allowed to say the poem? | Not at dinner.
-b The rent is paid until autumn. That was you. She says thank you. | > Tell her it is due again.
-c Thirteen fights, he had. I counted yours while we were at it. You ought to be dead.
-s I spared one once. I always wondered how he felt. He felt like this. He must have been so angry.
-k She is five months old. She has just learned to
-l Whoever you defeat. Whoever you defeat... No. Let the crowd say it.
+o When you beat a man, kill him. It is on the tomb of the man I am named after. | > He is dead. | Because he did not do it. I will.
+r You let me live. My name says that is a mistake. | > Then prove it. | That is why I am here.
+b I should have cut your head off while you were lying there. | > You should have. | I will not wait to be asked this time.
+c Finish it! You beat me. Do not stand there and bleed. Finish it!
+s You fool. You poor fool. I would never have done it for you.
+k Good. That is right. That is how it should be done.
+l Kill whoever you defeat! IT IS CARVED IN STONE!
 = Ptolemaeus
-o Citizens! This is the very spear with which I | > Not that one. | ...No. You are quite right. It is only a spear. It is a good one, though.
-r They ask for the crocodile and I tell them about the market instead. | > And do they stay? | Some of them pull out a chair.
-b In the version I tell, you were nine feet tall. | > And in the version that happened? | You were very hard to beat, and I was sick afterwards.
-c Look at the blood! Nobody will believe this one. And this one is true!
-s He was called Horus. The man you beat. If anybody asks. He carried fish.
-k It is not like I told it. It is much quieter.
-l And that, my friends, is exactly how it happened. For once. Exactly.
+o My grandfather had men like you fed to crocodiles. For fun, at dinner. | > Then where is his kingdom? | Dead. Like everyone who has walked onto this spear.
+r I have told them all that you died. Do not make me a liar. | > You lied. | Then I had better make it true.
+b I put it in at the navel, and it came out between your shoulders. | > You missed. | I never miss. I only take longer over some of them.
+c No lies. You should be dead. I put it right through you.
+s I will say that I let you win. Let me say that. It is all I have.
+k No stories. I am just a frightened man. Do it quickly.
+l And THAT is a true story!
 = Palumbus
-o Is this your first time? You hold your breath like a first time. | > I am not dancing with you. | Of course you are. We have started.
-r You trod on me. I have not been able to turn left since. | > You could stand still. | I could also be a tree.
-b You were very good, up to where I tripped you. | > There was no music. | There is always music.
-c Heavens. You are holding me up. Or I am holding you.
-s You let the phrase finish. That is so rare. Most people simply stop.
-k Do not let me fall flat. On the side. The arm goes here
-l And round, and round, and he sits down. Bow. Bow, you oxen. He was good.
+o They say it is like a dance when I do it. | > And when they die? | That is the only part where they do not keep up.
+r You cut my leg. My leg! Do you know what that is to me? | > You are standing on it. | It hurts at every step. I am going to give that to you.
+b I took you to pieces, and you never even turned round. | > I am facing you now. | For a moment.
+c Half your blood is on the ground, and you still caught me. I was never caught before.
+s I cannot feel my foot. Tell me that it is still there.
+k Not the legs. Anywhere else. Not the legs.
+l Look at my feet. Not a drop on them. Not one drop!
 = Nikostratos
-o That nose. Whoever did that to you was dropping his elbow. | > Yours is very straight. | Yes. My brothers all hate it.
-r My father saw our fight. He said, "Now you look like one of the family." | > What did your mother say? | She cried. She had liked the nose.
-b You threw me eleven good blows and I gave you all of them back. | > I have brought a twelfth.
-c You hit like my uncle. Please do not come to the house.
-s Is it broken? Feel it. Is it? Oh, they will be so happy.
-k Straight, though? Is it still straight?
-l Not a mark on me. Look. Look at that.
+o My brothers beat me every day until I learned not to be there. | > I hit harder than your brothers. | They thought so, too.
+r You broke my nose. | > It suits you. | I am going to push yours out through the back of your head.
+b You swung at the air until you could not lift your arm. Then I took it off you. | > I still have it. | Swing it, then.
+c I got out of the way of everything. Everything but that. How could you still do that?
+s Straight. Tell me that my nose is still straight.
+k I will not dodge it. Go on. I am too tired.
+l All that muscle. And he only ever hit the wind.
 = Dexiphanes
-o I shall come at you from the right. | > You are lying. | I am telling you the truth, so that you will think so.
-r I wrote you a verse. It is about patience. | > Read it. | It is not finished. That is rather the point of it.
-b You believed the first one. | > I will not believe any of them today. | That was the second one.
-c The blow behind the blow behind the blow. And there was one of yours behind that. How lovely.
-s I threw it all away in the first line. A bad habit. Good poets save something.
-k Oh, I see. You meant that one.
-l "He fell for what he saw. The rest was art." Eleven syllables. More or less.
+o You will block the first one. Then you will look down, and there will be a sword in you. | > I will be looking at you. | You will be looking at the wrong hand.
+r I have a hole under my arm that whistles when I breathe. | > I put it there. | I am going to make you whistle.
+b You stopped one. I had two. | > I can count now. | So can I. One. Two. Dead.
+c You took the second one, and you walked in along the blade. Who does that?
+s I have no words. I had thousands of them. I only want to go home.
+k One blow. No tricks. That is all I ask.
+l You see? There were two. There were always two.
 = Euxenius
-o You look better from up there. Down here one sees the paint. | > It is not paint. | No. That is what I tell them, too.
-r An actor should never come back after the last act. | > And yet here you are. | They clapped, dear boy. What was I to do?
-b You died very well last time. A little quick at the end. | > I was not dying. | That is why it was so good. One should never know.
-c Look at your hands! Nobody could play that. Up there they think you are pretending.
-s I have died four hundred times, and nobody ever forgot his line before. Yours was "Die". Never mind. This is better.
-k No, no speech. After four hundred of them. Look at that. They have gone quiet for me.
-l Hold it. Hold it. Let them come to you. And now the curtain.
+o I have died four hundred times on a stage. Tonight is your turn, and it is real. | > You will not get up from this one. | Nor will you. But they will clap for mine.
+r They wept for me when you cut me down. Real tears. It was the best night of my life. | > I will give you another. | No. Tonight they weep for you.
+b You died badly. No feeling. All that crawling. | > I will die better. | Tonight, yes.
+c That is real blood. That is all real. And you are still on your feet.
+s Stop clapping. Please. It hurts. It really hurts.
+k It is not like the plays. It is not like the plays at all.
+l DEAD! And this one is not getting up to bow!
 = Carpus
-o There were seven of us in one room. You learn to fight close. | > What did you fight about? | The blanket.
-r You threw me halfway to Ostia. | > You are very light. | I have been eating. Feel that. That is barley, that is.
-b I was in under your arm for an hour. It is nice in there. | > You are not coming in again. | I am in already.
-c You are leaning on me. Go on. I have had four brothers asleep on me.
-s My mother is up there. Fourth level, no cushion. She will have her eyes shut. Wave to her.
-k Do not let her look. Fourth level. Do not
-l MAMA! MAMA, LOOK! Not at him! At me!
+o You cannot see me down here, can you? You will feel me. | > I will step on you. | Then lift up your foot. There is a big vein in there.
+r You threw me across the ring. I had sand in the bone. | > You are small. It is easy. | Small things get in. That is how they kill you.
+b I was in under your ribs before you looked down. | > I am looking down now. | Look harder. I am already in.
+c You are cut to the bone, and you are still so HEAVY.
+s My mother is up there. Do not let her see me cry.
+k My mother is up there. Turn me round. Turn me round first!
+l I got him! The big one! MOTHER, I GOT HIM!
 = Triumphus
-o Is it now? I thought it was tomorrow. | > It is now. | Wake me when you have done something.
-r Forty wins. And then I had to say forty and one loss. It spoils the sound of it. | > I could make it two. | I got up early for you. I want you to know that.
-b Forty-one. You were number forty-one. I sent the figure to be painted. | > Tell them to wait before it dries.
-c There, now I am awake. Now I am awake! And you want to stop?
-s I was born in this building. Under it, anyway. It would be stupid to die in it on a Tuesday.
-k My mother sold cushions here. She would say, "Sit up straight. They are looking."
-l Forty-one! Now I am going back to bed.
+o Forty men. I was not even angry with any of them. | > And with me? | Hurt me, and we will find out.
+r You woke me up. It has been years since anybody woke me up. | > You bled on me. | I am wide awake now. You will not like it.
+b Forty-one. I do not remember your face. I remember that you begged. | > I never begged. | Then you will tonight.
+c Now. NOW I feel it. And I have nothing left. Damn you.
+s I was born under these seats. I thought that I would die here. Not yet, then.
+k Forty wins. It only takes one. Go on.
+l Forty-one. Somebody drag him out. I am going back to sleep.
 = Priscus
-o You slept badly. | > How do you know? | Everyone does, the night before me. Eat something next time.
-r You did not finish me. Verus was unbearable. He made soup. | > Was it good? | No. Lift your shield. Higher.
-b You came off the wall well. Not many come back to a wall. | > I found the door. | There is no door.
-c We were both leaning on the same shield. Did you notice that? Verus will not believe it.
-s Good. Help me get up before he sees. He worries.
-k He will shout. Let him. He never could sit still.
-l That is how it is held. Up. Like that. Somebody help him up.
+o Nobody has ever got through this shield. | > I will go through you. | You are welcome to break yourself on it.
+r You got through. Verus said that it could not be done. | > He was wrong. | It will not happen twice.
+b You beat on me until your hands bled. Then I hit you once. | > Hit me again. | I will.
+c You have nothing left. No blood. No breath. And I could not hold you off.
+s Do not tell Verus that I shook.
+k He will come for you. He will not stop. I am sorry for you.
+l Stay behind the shield, I said. Nobody listens.
 = Verus
-o That is Titus. That is the box. And that is fifty thousand people, eating nuts. | > Priscus sends his regards? | He said, "Keep it up." He meant the shield. I have not got a shield.
-x I have moved to the middle of the bench. It is a very long bench. | > He held well. | Do not. Not you. Do not tell me how he held.
-r Twenty years on the same bench, and I have to come all this way to find somebody new to talk to. | > You talk. I will hit you. | That is what he always says.
-b I said your name for you, you know. When you were lying there. Just to try it. | > How did it sound? | A bit early.
-c Look at us! He and I once went until noon. You would have been good company.
-s Well, get me up. We have some names to say, and I cannot say them lying down.
-k Tell him that I swam. He will know what for.
-l I promised I would say it. So I shall. All of you, be quiet. This was his name.
+o Fifty thousand people came here to watch one of us die. | > They came for you. | No. They came for whoever is left. That will be me.
+x You killed Priscus. Twenty years I stood next to that man. | > He held to the end. | I am going to cut you until I cannot lift my arm any more.
+r You had me beaten, and you stepped back. I lie awake with it. | > I can still end it. | One of us will. Tonight. No more stepping back.
+b I put you down so hard that the box stood up. | > I got up again. | Then I did not hit you hard enough.
+c Look at you. Look what I did to you. And I am the one on his knees.
+s They want to see me die, and you will not give it to them. Listen to them howl.
+k I am ready. Look at me when you do it. Right at me.
+l ROME! HE GAVE YOU EVERYTHING! NOW SHOUT FOR HIM!
 = attilius
-o This is my third fight. Is it yours? | > No. | Then you go first. I am told the new man always wins.
-r They scratched me on a tomb, you know. With my knees bent, like that. | > It is a good drawing. | I was twenty. I look as if I knew what I was doing.
-b Another veteran! Where do they all come from? | > You had luck. | Everybody says that. Three of you now.
-c I thought it would be harder. No. I thought it would be easier. I do not know what I thought.
-s Is that it? Does one just get up? Nobody has shown me this part.
-k I signed for four years. It is still the first
-l I won again! I WON AGAIN! Is somebody drawing this?
+o My first fight was against a man with twelve wins. I took his helmet off his head and made him ask for his life. | > I do not ask. | They all say that. He had said it, too.
+r Everybody told me that I was lucky. Then you came. | > You were lucky. | Then let us see how much of it is left.
+b You were better than me. I still put you in the dirt. | > Once. | It only has to happen once.
+c You are half dead, and I still could not do it. I could not do it.
+s Get me up. Let me walk. I want to walk out of here.
+k I signed up for this. I wanted this. Oh, I do not want this.
+l THAT IS HOW YOU DO IT! WHO ELSE THINKS THAT I WAS LUCKY?
 = ostorius
-o You lead with the left foot. | > You have only just seen me. | I have seen you fifty-one times. The faces are different.
-r Fifty-one, and one that I do not talk about. | > You could talk about it to me. | You were there. What would be the use?
-b You did the clever thing. They all do the clever thing about here. | > Today I will be stupid. | Now that worries me.
-c I never saw that one before. In fifty-two fights. Would you do it again, slowly?
-s Free men can stop whenever they want to. I have been meaning to try it.
-k Fifty-one. Put fifty-one. It is a better number.
-l Fifty-two. My wife will want to know what kept me.
+o Fifty-one. I can tell from your feet how you will die. | > How? | Backwards. With your shield too low.
+r You did something I had never seen. I have thought about it ever since. | > I have more. | You had one chance to surprise me.
+b I killed you with your own habit. You still have it. | > Which one? | You will see it at the end.
+c Fifty-one men, and not one of them would have got up from that.
+s I am too old to be this grateful. Go.
+k No surprises. I always knew that it would look like this.
+l Fifty-two. Low shield. They never learn.
 = petraites
-o You have drunk out of me. | > I have what? | The green cup, with the two fighters. The one who is winning is me.
-r They are making a new cup, and they asked who should be on it. | > What did you say? | I said make the other one better looking this time.
-b They sold four hundred of you, lying down. In glass. | > They will have to melt them.
-c Everybody up there is holding one of my cups. Not one of them has drunk. Listen to that!
-s Then I must be the one lying down on the new one. Tell them to do the hair properly.
-k Glass, you know, lasts longer than anything. As long as nobody drops it.
-l One more? DO YOU WANT ONE MORE?
+o They put me on cups. Do you know what is under my foot on every one of them? | > A dead man. | They have left a space for your face.
+r There is a crack in me since you. Glass does not mend. | > Then I will break you. | You will cut your hands to the bone doing it.
+b They sell you now. Lying on your back. | > They will need a new cup. | They will need a new you.
+c You are painted red from head to foot. And they are shouting for YOU.
+s They saw me beg. Every one of them. Break the cups.
+k Make it look good. They will be drinking out of it for a hundred years.
+l LOOK AT ME! That is how you will remember it!
 = columbus
-o Smell the point of my sword. | > What is it? | They named it after me. That is all I got for winning.
-r Still here. Still burning. You did not put it out. | > I tried. | Many people have tried. Try harder tonight.
-b I died of a scratch once. You did not even get the scratch. | > I got it. Look. | Oh, my friend. Then we had better be quick.
-c You see how it is? The wound is nothing. It is what they rub in it afterwards.
-s Look at the cut. Clean. Nobody put anything in it. You have no idea how kind that is.
-k That one was only iron. Good. Only iron.
-l I won! Keep that man away from my arm. KEEP HIM AWAY FROM ME!
+o I won. And the emperor had poison rubbed into the cut. | > I am not the emperor. | No. You are what he left me to be angry with.
+r It burned for days, what you gave me. I have had worse. | > You will have worse. | Not from a man. Never from a man.
+b You died clean. Do you know how much I envied you? | > I am still alive. | Then it is my turn to be kind again.
+c You are dying of ten cuts. I died of one. And you are still in front of me.
+s You put nothing in it? Swear it. Swear that you put nothing in it!
+k Only iron. Only iron. Good.
+l KEEP THE DOCTORS AWAY FROM ME! I WON!
 = spiculus
-o He gave me two palaces. I never found all the rooms. | > Who did? | You are too young. He sang.
-r He sent a boy to find me, on the last night. I was at home. I told the boy to say I was not. | > Why? | Because I knew what he wanted me to do. And I would have done it so gently.
-b You do not call for help. I noticed that. | > Whom would I call? | That is what he said.
-c You are still alive, and there is nobody at the door for you. There is only you. I see.
-s Go, then. When somebody sends for you, go to them. Whatever they have done.
-k Say that I was not at home.
-l Salute him. He came by himself, and I had an army.
+o Nero wanted me to kill him. At the end. He was crying for me. | > Did you go? | No. But I have never said no to anybody since.
+r You let me live. He never let anybody live. It was easier. | > For whom? | For the man with the sword. As you are about to find out.
+b I put it in, and I held you while you went. I do that for the good ones. | > Hold somebody else. | There is only you.
+c Bleed any more, and there will be nothing left of you. I have killed men for less than you have lost.
+s I did not deserve that. I never went when he called.
+k This is what he wanted from me. Now I see. It is not so much to ask.
+l He did not cry out. I respected that. I killed him anyway.
 = carpophorus
-o A bear breathes out before she charges. A lion looks away. You did both. | > And which am I? | I do not know yet. That is why I am enjoying myself.
-r I have hunted everything there is, and I still have one hole in me, and it is yours. | > Show it to the bears. | I did. They were very impressed.
-b Twenty animals in one day. You make twenty-one. | > I am not in the mood to be stuffed.
-c A wounded one is always worse. I say so to everybody. And then I walked right up to you.
-s You look away before the last blow. So does she. I ought to have known.
-k It was the one from the north. It was always going to be the one from the north.
-l Do not cheer. When it is a good one you ought to be quiet for a moment.
+o Twenty animals in one day. Every one of them wanted to live more than you do. | > None of them had a sword. | They had more than that. And I put my hand down their throats.
+r You are the only thing that ever hurt me and walked away. | > I did not walk far. | No. I have been following you.
+b I looked in your eyes when you went down. Bears are braver. | > Look again. | I will. From very close.
+c Wounded. That is when they kill you. I knew it. I KNEW it!
+s You do not let a hurt animal live. It comes back. It always comes back.
+k Behind the ear. In and up. That is how you do it kindly.
+l SKIN HIM!
 = asteropaeus
-o A hundred and seven. | > Good evening to you, too. | I find it saves time.
-r A hundred and seven. And then there was you, so I began again. | > What are you up to? | One. You are standing in front of two.
-b A hundred and eight. I scratched it on the wall next to the oven. | > Leave some room beside it.
-c You counted too! I saw your lips. What was I?
-s Do they count if you are alive afterwards? They do? Then I must go back through all of them.
-k What was the number? Somebody say the number.
-l A hundred and eight! Write it bigger than the others.
+o A hundred and seven. I remember how every one of them sounded. | > You will not hear me. | A hundred and seven of them said that.
+r You ruined the number. A hundred and seven, and one that I lost. | > Say it aloud. | I am going to cut it out of you.
+b You were an easy one. I did you before the meat was cooked. | > I am harder now. | Everybody is. For a while.
+c A hundred and seven dead men, and you will not be one more of them. WHY?
+s Do not put that in the count. Please. Do not put it in.
+k So this is what I did to them. A hundred and seven times.
+l A HUNDRED AND EIGHT!
 = hermes
-o Hermes, delight of the age. Hermes, master of every weapon. Hermes... | > How long is it? | Fifteen lines, and every one begins with me. You will not hear the end of it.
-r Martial asked me who you were. I said nobody. | > Thank you. | Then I sat up all night trying to do that thing with your wrist.
-b I beat you with three weapons. Two of them were for my own pleasure. | > Bring a fourth. | I have only got two hands. It is my one weakness.
-c You had an answer to all three of me! Then I must become somebody else. How exciting.
-s Hermes, who was beaten. It does not scan. He will have to change the whole line.
-k Hermes, all of them at once, and only one. That was the last line. I never understood it.
-l Hermes, need I say it, wins.
+o I will kill you with the spear. If that bores me, I will use the net, and then the sword. | > And when you run out? | Nobody has lasted long enough to see it.
+r You beat all three of me. I have not slept since. | > There is one of you left. | He is the worst of them.
+b The third weapon was only for the pleasure of it. You were already dead. | > You should have checked. | Tonight I will check.
+c Spear, net and sword. You took all of them in the body. You are still COMING.
+s Hermes does not beg. That was somebody else. You did not hear it.
+k Hermes. Say it when you do it. Say my name.
+l HERMES! HERMES! HERMES! SAY IT!
 = pacideianus
-o I hate you. I want to say so first, so that there is no confusion. | > You do not know me. | I do not need to. I shall take one in the face, and then I shall put this in your lungs.
-r I have thought about you every day, and I have hated every one of those days. | > You look well on it. | Thank you. It keeps me warm.
-b You remember the plan. | > In the face, and then the lungs. | It is a good plan. I see no reason to change it.
-c You took one in the face! So that you could reach me! That is MY plan!
-s I will never forgive you for this. Good. Now I have something to get up for.
-k I hated you more than any of them. I want you to know that. It was an honour.
-l In the lungs. As I said. I did say it. Everybody heard me.
+o I hate you. I am going to let you hit me in the face, and then I am going to put this in your gut. | > You will not live to do it. | I will be dead ten breaths after you. That is enough for me.
+r I have hated you every day. It is the only thing that kept me alive. | > Then I will let you rest. | You first. In the gut. All the way up.
+b I told you what I was going to do. And then I did it. | > You are telling me again. | Yes. In the face, and then the gut.
+c In the face! You took it in the FACE to get to me! You hate me as well!
+s I will kill you for this. I swear it. I will find you, and I will kill you.
+k Good. Hate me when you do it. Do not you dare feel sorry.
+l IN THE GUT! I TOLD HIM! I TOLD HIM TO HIS FACE!
 = verus
-o They told us that we could bring a friend. | > I brought one, too. | Good. Ours is the only fight anybody ever wrote down, and it ended with two men walking out.
-p They told us that we could bring a friend. | > I brought one, too. | < Good. He will need somebody to lean on. | Ours is the only fight anybody ever wrote down, and it ended with two men walking out.
-r Two palms and two wooden swords. We have to share a shelf. | > And you came back? | He snores. I needed the air.
-b We were going to let you up. But then he looked so pleased with himself. | > He is about to stop.
-c You two were watching each other. All the time! That is how it is done. It took us twenty years.
-s He gave up at the same moment that I did. He always does it. It is so annoying.
-k Is he up? Look over there. Is he up?
-l Priscus! Lift your finger! No, the other man's. He has won enough.
+o Priscus and I beat on each other for a whole day. Neither would fall. | > One of you will today. | You will have to kill us both. We do not know how to stop.
+p Priscus and I beat on each other for a whole day. Neither would fall. | > One of you will today. | < Then you had better be able to kill us both. | We do not know how to stop.
+r You beat us both. In twenty years nobody has done that. | > I can do it again. | Not without bleeding for it.
+b We carried you out ourselves. You weighed nothing. There was so little left in you. | > Carry him this time.
+c You held each other up. Both dying, and you held each other up. That was us.
+s We are both still breathing? Both of us? Then you can have your win.
+k Kill me first. Do not let him have to watch.
+l Priscus! Are you hurt? Is that your blood? Is that YOUR blood?
 = priscus
-o You brought somebody. Good. | > So did you. | Twenty years ago. I have not been able to get rid of him.
-r He has talked of nothing else since. | > And you? | I thought it was well held.
-b Stand closer to your friend. | > Why are you telling me? | Because last time it was over so quickly.
-c You both went down on one knee, and you both got up. I saw that.
-s Both of us at the same time. Again. I expect he will want to write to somebody.
-k Do not let him do anything stupid.
-l That is enough. Put it down, Verus. That is enough.
+o There are two of us. | > I can count. | Good. Then you know which way this goes.
+r You went through my shield last time. My arm never healed. | > Use the other one. | I am going to.
+b Stay close to your friend. Dying alone is worse. | > Nobody is dying alone. | No. We will see to that.
+c On your knees, both of you, and both of you got up. I could not have done it.
+s Him, too? You are letting him live, too? Then I thank you.
+k Is he dead? Tell me that he went first. He was afraid to go last.
+l Put it down, Verus. They are dead. You can put it down.
 = crixus
-o Do you still ask before you leave the kitchen? | > Nobody chains us. | No. They told us that, too. Then we counted the knives.
-r You are still in here. The gate was open. | > It is a very well-made gate. | We took it off its hinges. They were on the outside.
-b Come out of there! You fight for the man who feeds you. | > I fight for the man beside me. | Then where is he?
-c You went THROUGH me. That is how you do it. Straight through. Now do it to them.
-s Three hundred of them had to fight on my grave. Romans. He made them do it for me. What would you like?
-k Thirty thousand of us on that hill. It took them all day.
-l Get up. GET UP! They want you on the floor. Do not give it to them!
+o Three hundred Romans had to kill each other on my grave. How many will they kill for you? | > I am not in it yet. | YOU WILL BE!
+r You are still in chains! You beat me, and you are still in chains! | > I am not finished yet. | THEN BREAK THEM! Or I will break you!
+b I went through you like a door! | > I am still standing in it. | THEN I WILL TAKE THE WALL AS WELL!
+c You came straight at me with your guts hanging out! YES! That is how you fight Rome!
+s Up. Get me up. A man like me does not lie down for them.
+k Come on! From the front! LOOK AT ME!
+l GET UP! DO NOT DIE FOR THEM! GET UP!
 = flamma
-o Four times they gave me the wooden sword. | > Why did you give it back? | Have you ever held one? It weighs nothing at all.
-r You are the fourth man to beat me. I liked the other three as well. | > Take the wooden sword. | You first.
-b You could be at home. | > So could you. | This is where I keep my things.
-c Do you feel that? In your chest? You will not get that growing beans.
-s Four times now. Delicatus will have to add a line. He pays by the letter, poor man.
-k Tell Delicatus to put "Syrian". They always forget to put it.
-l AGAIN! Who is next? Do not close the gate. Who is next?
+o Four times they gave me my freedom. Four times I threw it back at them. | > Why? | Because out there I never got to do this.
+r You beat me, and I felt alive for a month. Do it again. | > You will not live through it. | Then it will be the best one of all.
+b You could have been free by now. You are lying here instead. | > I am not lying down. | Give me a little time.
+c Do you feel that? Nearly dead, and you have never been so awake. That is why I stay.
+s Alive again. Damn it. Give me that sword. I am not done.
+k No wooden sword. The iron one. Yes. That is how I want it.
+l AGAIN! SEND ME ANOTHER ONE! AGAIN!
 = commodus
-o You may surrender now. The others all find it convenient. | > And if I hit you? | Nobody has asked me that before. Guards, what happens if he hits me?
-r I had your name taken off the list. There was never any fight. | > You have a scar on your chin. | Hercules had one just like it.
-b Seven hundred and thirty-six. I shall send you a bill. A million a day. | > Send it to your wrestler. | What wrestler?
-c You are bleeding on an emperor! You are bleeding, and you will not lie down! Why will nobody lie down?
-s You will tell them that I allowed it. You will tell them! Come back here!
-k Nobody ever hit me. All those years. I thought I was good.
-l Hercules! HERCULES! Louder! I can hear who is not shouting!
+o You are allowed to hit me. Nobody has ever done it twice. | > I only need once. | I have had men skinned for less than that. Kneel.
+r You touched me. I had your guards killed for letting it happen. | > Guards will not help you. | I AM HERCULES! I DO NOT NEED HELP!
+b I cut the heads off birds for fun. You were less trouble. | > I had a wooden sword. | You always will have.
+c You are bleeding on ME! LIE DOWN! WHY DO YOU NOT LIE DOWN?
+s You cannot spare ME! I spare YOU! I SPARE YOU!
+k You cannot. I am a god. You cannot. I am a
+l KNEEL! ALL OF YOU! KNEEL!
 = bato
-o You are the third today. | > I can wait until tomorrow. | He cannot. That is him, up there. The one who is leaning forward.
-r They gave me a splendid funeral, you know. He wept. | > Was he sorry? | He was sorry that it was over.
-b The third one always comes in clean. You looked so rested. | > You were lucky it was only three.
-c Now you know what it is to be the second. Shall I find you a third? No. I am only tired.
-s Only two of you, then, and home. Do you know how long it is since I went home?
-k Good. Tell him that it was only the once. He cannot have it again.
-l And who is the fourth? Come on. Ask him! Ask him who is the fourth!
+o He made me fight three in one day. The first two are over there, under the cloth. | > I am sorry. | Do not be. You are the third.
+r You put me down, and he was angry. He wanted to see me die slowly. | > I can be quick. | So can I. I am so tired. Let us be quick.
+b You were fresh. I had two men's blood on me. And you still died. | > You were better. | I was more afraid.
+c You kept getting up. That is what they made me do. Get up. Get up. Get up.
+s He will only send for another one. You should have let me rest.
+k Yes. Now. Before he thinks of something else.
+l THREE! IS THAT ENOUGH FOR YOU? IS THAT ENOUGH?
 = spartacus
-o You came in through the gate. | > There is only one. | There is a kitchen. There is always a kitchen.
-r You beat me, and they put you back in your cell, and they locked it. Did you notice? | > I noticed. | Good. That is how it starts.
-b Get up. It was never you that I was fighting. | > It felt like me. | It always does. That is how they manage it.
-c On one knee, with the shield in front of you, and still coming. Who told you about that?
-s Now look up there. Look how few of them there are. Count them, some time.
-k They will look for me among the dead. They will not find me. Tell them that.
-l Do not cheer. That was one of ours.
+o They bought you. They branded you. And you kill for them? | > I kill to live. | So did I. Then I started to kill THEM.
+r You beat me, and they locked you up again that same night. | > I know. | Then why am I the one that you are fighting?
+b I did not want to kill you. You would not stop. | > I still will not. | Good. Then there is hope for you.
+c Half dead, and still coming. Give me a hundred like you, and I will burn Rome down.
+s Look up at them. Look how few they are. Remember it.
+k They will never find my body. Go on. Free me.
+l Do not cheer! HE WAS ONE OF US!
 `;
 // what he thinks of the way you are armed: his class, then yours
 const ARMS = `
-murmillo murmillo|Two doors, facing each other. Somebody will have to knock.
-murmillo thraex|That little crooked thing. What do you do with it, prune?
-murmillo hoplomachus|A long stick. When I am past the point, what is the rest of it for?
-murmillo secutor|An egg with two holes in it. Can you even see me?
-murmillo retiarius|Somebody left the fish market open.
-murmillo dimachaerus|Two swords, and nothing to stand behind. I give you until the first cloud.
-murmillo provocator|A nice breastplate. It is a pity about the rest of you.
-murmillo scissor|What happened to your arm? Did you lose it in a drain?
-thraex murmillo|You brought your own wall. I brought something that bends.
-thraex thraex|Another crooked sword. One of us is going to be embarrassed.
-thraex hoplomachus|All that spear, and a plate to eat off.
-thraex secutor|No crest, no feathers. You look like something that was boiled.
-thraex retiarius|No helmet? It is brave to show them the face. It is a brave face.
-thraex dimachaerus|Two straight ones do not make a crooked one, friend.
-thraex provocator|A soldier's coat. Where are the other five thousand?
-thraex scissor|Now that is a hook. Mine is only a hint.
-hoplomachus murmillo|Take your time. It is a long walk to me from over there.
-hoplomachus thraex|You would have to stand on a box.
-hoplomachus hoplomachus|Two spears. This could take until supper.
-hoplomachus secutor|Two little eyeholes. I have a point that fits them exactly.
-hoplomachus retiarius|Three points? I always thought that was a lack of confidence.
-hoplomachus dimachaerus|Short arms and short swords. I am so sorry.
-hoplomachus provocator|A square of iron on the chest. That is kind. It gives me something to aim round.
-hoplomachus scissor|That thing is for scraping boats.
-secutor murmillo|You have fins on your hat. I was trained to chase fish.
-secutor thraex|That griffin on your head will make a good handle.
-secutor hoplomachus|Poke away. It all slides off.
-secutor secutor|It is like looking into a spoon.
-secutor retiarius|There you are. I have been running after you people all my life.
-secutor dimachaerus|Swing them both. There is nothing on this head to catch.
-secutor provocator|You are dressed for a parade. I am dressed for this.
-secutor scissor|They built you to catch net men. So was I. Shall we see who was built better?
-retiarius murmillo|A fish on your helmet! They do make it easy for me.
-retiarius thraex|You have a bird on your head, and I have a net.
-retiarius hoplomachus|You have one point. I have three, and I throw things.
-retiarius secutor|Oh, no. It is one of you.
-retiarius retiarius|We are going to get into the most dreadful knot.
-retiarius dimachaerus|Two swords. That is two things that catch.
-retiarius provocator|You will be hot in all that when you have run round me twice.
-retiarius scissor|You are the ones who cut nets. Do you know how long these take to mend?
-dimachaerus murmillo|You brought a wall. I brought two ways round it.
-dimachaerus thraex|One bent sword. Were they out of straight ones?
-dimachaerus hoplomachus|You will get one poke. Make it a good one.
-dimachaerus secutor|I shall play a tune on that helmet.
-dimachaerus retiarius|You will throw it, and then what will you do?
-dimachaerus dimachaerus|Four swords, and not a shield between us. Somebody up there is very happy.
-dimachaerus provocator|You are covered in front. I never stay in front.
-dimachaerus scissor|Is that a cup on your arm? Shall I fill it for you?
-provocator murmillo|Heavy, is it not, by the end? They never tell you about the end.
-provocator thraex|Come round the shield, then. I have been waiting for that since Judaea.
-provocator hoplomachus|I have stood in front of more spears than you have had breakfasts.
-provocator secutor|You cannot breathe in that thing. I can hear it from here.
-provocator retiarius|Take your time, fisherman. I am not going to chase you.
-provocator dimachaerus|Two swords. So it is nothing but mistakes, and only the one lesson.
-provocator provocator|Same kit, same drill. It comes down to who stood there longer.
-provocator scissor|What a lot of tricks to have on one arm.
-scissor murmillo|That is a good big shield. I collect them.
-scissor thraex|You have a hook that cuts. I have one that keeps.
-scissor hoplomachus|Hold it out a little further. I will take it by the shaft.
-scissor secutor|They told you I was only for net men, did they?
-scissor retiarius|I have been cutting your sort out of their own rope for years.
-scissor dimachaerus|Give me one of them. You will not miss it.
-scissor provocator|The straps on that plate are at the side. I always start at the side.
-scissor scissor|Two hooks. We are going to have to cut each other loose.
+murmillo murmillo|Two big shields. I will just have to hit yours until your arm breaks.
+murmillo thraex|You will have to come close with that little hook. I will be waiting.
+murmillo hoplomachus|Once I am past the point of that spear, you are dead.
+murmillo secutor|I am going to beat on that egg until your ears bleed.
+murmillo retiarius|No helmet. No shield. I only have to hit you once.
+murmillo dimachaerus|Two swords, and nothing to hide behind. I will cut you in half.
+murmillo provocator|That little plate covers your heart. I will take the rest.
+murmillo scissor|I will take that iron arm off you and feed it to you.
+thraex murmillo|You cannot hide behind that. My sword bends. Your back does not.
+thraex thraex|The same sword. One of us is going to feel what it does.
+thraex hoplomachus|I will be inside that spear before you have finished blinking.
+thraex secutor|Those two little eyeholes. This fits right in.
+thraex retiarius|Throw it. Throw it and miss. Then you are mine.
+thraex dimachaerus|I will take your left hand first. Then we are even.
+thraex provocator|There is no armour on your back. I looked.
+thraex scissor|I will open you up before you can hook anything.
+hoplomachus murmillo|You will have a hole in your foot before you take three steps.
+hoplomachus thraex|You need to touch me. I do not need to be near you.
+hoplomachus hoplomachus|Whoever blinks gets it through the neck.
+hoplomachus secutor|You cannot see much in there. You will not see this.
+hoplomachus retiarius|Throw your net. I will put this through your belly while you do it.
+hoplomachus dimachaerus|Two short swords. You will die at the end of my spear with both of them clean.
+hoplomachus provocator|Iron on your chest. So I will take the throat.
+hoplomachus scissor|Reach for me with that. I dare you.
+secutor murmillo|You are carrying half a house. I will wait until you are tired, and then I will gut you.
+secutor thraex|Hook all you want. There is nothing on me to hold on to.
+secutor hoplomachus|Your point slides off. My sword will not slide off you.
+secutor secutor|Two of us. In the dark. Whoever runs out of air dies.
+secutor retiarius|I was made to kill you. There is no other reason for this helmet.
+secutor dimachaerus|Hit the helmet. Go on. I will be busy with your guts.
+secutor provocator|I am going to walk you down until you have no ground left.
+secutor scissor|You were made to kill net men. I was made to kill everybody.
+retiarius murmillo|You will be so heavy when you are lying down in my net.
+retiarius thraex|You will be tied up and bleeding before you reach me.
+retiarius hoplomachus|One point. I have three. All of them go in.
+retiarius secutor|They made you to hunt me. Come and see how the last one died.
+retiarius retiarius|You know what it feels like when it goes in and will not come out.
+retiarius dimachaerus|I will wrap up both of your swords, and then I will take my time.
+retiarius provocator|You will be on your back in my net with your chest open.
+retiarius scissor|Cut the net. I will be sticking you while you do.
+dimachaerus murmillo|You can stop one of them. Which one?
+dimachaerus thraex|I will cut you twice for every time that you try.
+dimachaerus hoplomachus|You get one thrust. After that I am inside your ribs.
+dimachaerus secutor|I will peel you out of that helmet.
+dimachaerus retiarius|Throw it. Then I will cut off the hand that threw it.
+dimachaerus dimachaerus|Four blades and no shields. There will not be much left of either of us.
+dimachaerus provocator|Your front is covered. I will be behind you.
+dimachaerus scissor|You have one good arm. I am going to take it.
+provocator murmillo|I have stood in the line against bigger men than you. They are dead.
+provocator thraex|Come round my shield. Everyone does. They all die on the same spot.
+provocator hoplomachus|I have walked through spears before. It hurts. Then you die.
+provocator secutor|You will need air soon. I will not let you have any.
+provocator retiarius|I will not chase you. I will stand here until you have to come to me.
+provocator dimachaerus|Two swords, no armour. I only need to be right once.
+provocator provocator|The same armour. So it comes down to who wants it more. I want it more.
+provocator scissor|You will hook my shield. And I will be waiting behind it.
+scissor murmillo|I will pull that shield off you, and your arm with it.
+scissor thraex|Your hook cuts. Mine holds on.
+scissor hoplomachus|I will pull you in by your own spear.
+scissor secutor|I will open that helmet like a mussel.
+scissor retiarius|I have cut nine nets off dead men. Yours is the tenth.
+scissor dimachaerus|I will hold one sword and break the arm behind it.
+scissor provocator|I will cut the straps, and then I will cut you.
+scissor scissor|We will both be holding on. Only one of us will let go.
 `;
-// what he has heard about somebody you met before him. k: you killed that man. s: you let him live
+// what he has heard about somebody you met before him. k: you killed that man. s: you let him live. You answer, and then he says what he is going to do about it
 const LINKS = `
-Atticus|Sabinus|s|Sabinus has bought me a drink every night, to tell me how lucky you were.
-Atticus|Sabinus|k|The boy was nineteen. He practised before breakfast.
-Oceanus|Atticus|s|Atticus told me not to hurt you. He has never said that before.
-Oceanus|Atticus|k|Atticus stood in front of me for nine years. I never knew what for. Now there is a draught.
-Hilarus|Crescens|k|Crescens owed me nineteen coins. I find I miss being owed.
-L. Raecius Felix|Hilarus|s|Hilarus says you helped him with his knee. Nobody helped me with anything when I lost to that boy.
-L. Raecius Felix|Hilarus|k|You killed Hilarus. That old man taught half this town to hold a sword.
-Celadus|Crescens|s|Crescens says you are prettier than he is. I have come to look into it.
-Celadus|Crescens|k|Do you know how many of them are crying over Crescens? I had no idea. I am rather jealous.
-Celadus|L. Raecius Felix|k|There is a dog sitting outside the house of Felix. It will not come in. That was you.
-Glaucus|Aiax|k|I have been feeding the cats for Aiax. There are nine of them. I can only count to six.
-Invictus|Glaucus|s|Glaucus shouted "seven" all night. I live next door.
-Invictus|Glaucus|k|It has been very quiet through the wall, since Glaucus.
-Danaus|Tigris|s|"I am so sorry, did I win?" That is Tigris. He does weddings with me now.
-Danaus|Tigris|k|I used to do Tigris. Nobody laughs at that one any more.
-Epona's Son|Danaus|s|Danaus did you for us in the tavern. The horse liked it.
-Epona's Son|Danaus|k|You killed the mimic. Now there is only one of everybody.
-Lupus|Cunobarrus|s|Cunobarrus has a grip mark on his own arm from you. He is proud of it.
-Lupus|Cunobarrus|k|I followed you from the marshes. There was nobody else left to follow.
-Lupus|Verica|k|They burned Verica on a big fire. He would have said it was too small.
-Mordax|Lupus|s|A man told a wolf to run home. Lupus has been telling everyone. It is a good one.
-Mordax|Lupus|k|The wolf man is dead. That leaves you and me and the mud.
-Mansuetus|Cassius|s|Cassius says you hold a line. He does not say that about his sons.
-Mansuetus|Cassius|k|I water the olives of Cassius now. Somebody has to.
-Ferox|Mansuetus|s|The quiet one came down to see her. He sat outside. He said you were all right.
-Ferox|Mansuetus|k|The quiet one used to bring her meat.
-Masinissa|Barcas|s|Barcas says that you were as big as a boat. Turn round. No. Not quite.
-Masinissa|Barcas|k|They rolled Barcas up in his own net. It was still wet.
-Mavortius|Garamas|s|Garamas offered us water when he came through. He offered my brother some, too.
-Mavortius|Garamas|k|The boy from the desert is dead. My brother is showing him where to sit.
-Mavortius|Masinissa|k|It has been very quiet here without the drummer. We both noticed it.
-Ammonius|Serapion|s|Serapion wants to buy your liver. I said I would ask.
-Urbicus|Ammonius|s|Ammonius owes me for that bet he made on you. You could lean on him for me.
-Urbicus|Ammonius|k|You killed Ammonius. He owed everybody in this port. There were four hundred people at the funeral.
-Ptolemaeus|Urbicus|s|Urbicus told me his poem and I told him my crocodile. We both cried.
-Ptolemaeus|Urbicus|k|Lauricia came to see me. She wanted a story about him. I could not think of one. That has never happened to me.
-Dexiphanes|Nikostratos|s|Nikostratos goes round showing people his new nose. He is unbearable.
-Dexiphanes|Palumbus|k|I had to write four lines for the tomb of Palumbus. Nothing stands still in any of them.
-Euxenius|Dexiphanes|s|Dexiphanes read me the verse about you. It is not as good as he thinks, but you are in it.
-Euxenius|Dexiphanes|k|You have killed our only poet. I have had to write my own notices.
-Euxenius|Palumbus|k|You let the dancer fall. I would have caught him.
-Triumphus|Carpus|s|Little Carpus sleeps on my feet now. He says that you are warmer.
-Triumphus|Carpus|k|His mother still comes. Fourth level. She sits there with her eyes shut.
-Priscus|Triumphus|s|Triumphus was up before noon today. I do not know what you did to him.
-Priscus|Triumphus|k|Triumphus never could get up in the morning. I went to wake him all the same.
-Verus|Triumphus|k|Forty wins, and you stopped the old sleeper. Priscus went to wake him, next day. He forgot.
-Verus|Priscus|s|He ate some soup. He complained about it. So I shall only hurt you a little.
-ostorius|attilius|s|You met the boy, then. Third fight. I remember my third.
-petraites|attilius|s|They only scratched Attilius on a wall. I am on glass.
-columbus|petraites|s|Petraites gave me one of his cups. I do not drink from cups that people give me.
-spiculus|columbus|s|Columbus will not take my hand. He asks what is on it.
-hermes|asteropaeus|s|Asteropaeus told me his number. I told him mine is one. There is only one of me.
-pacideianus|hermes|s|I hate Hermes as well. I wanted you to know that you are not special.
-flamma|bato|s|Bato says that three in a day is too many. I said, only three?
-commodus|flamma|s|I offered Flamma a wooden sword. He gave it back to ME.
-bato|commodus|s|You hit an emperor. In the face. I heard about it even where I was.
-spartacus|crixus|s|You met Crixus. Did he shout? He always shouts. I miss it very much.
-crixus|spartacus|s|He sent you, did he not? He always sent somebody. I ought to have waited for him.
-priscus|verus|s|He told you that I snore.
+Atticus|Sabinus|s|You let Sabinus live. He thinks that you are soft.
+Atticus|Sabinus|k|You killed Sabinus. He was nineteen.
+Oceanus|Atticus|s|Atticus told me not to be too hard on you.
+Oceanus|Atticus|k|Atticus kept men away from me for nine years. You killed him.
+Hilarus|Crescens|k|Crescens was a fool. He was also my friend.
+L. Raecius Felix|Hilarus|s|Hilarus says that you had him, and you let him go.
+L. Raecius Felix|Hilarus|k|You killed Hilarus. He taught half this town to hold a sword.
+Celadus|Crescens|s|Crescens still cries when somebody says your name.
+Celadus|Crescens|k|You killed Crescens. The whole town heard him go.
+Celadus|L. Raecius Felix|k|Felix is dead. His dog is still sitting outside his door.
+Glaucus|Aiax|k|Aiax is dead. He never hurt anything that he was not paid to hurt.
+Invictus|Glaucus|s|Glaucus wakes up screaming. I can hear him through the wall.
+Invictus|Glaucus|k|It is quiet on the other side of my wall now. You did that.
+Danaus|Tigris|s|You had Tigris on his knees, and you stopped.
+Danaus|Tigris|k|You killed Tigris. He used to say sorry to the horses.
+Epona's Son|Danaus|s|Danaus still shakes. He cannot hold a cup.
+Epona's Son|Danaus|k|You killed the mimic. They say that he did not make a joke of it.
+Lupus|Cunobarrus|s|Cunobarrus says that you got out of his hands. Nobody gets out.
+Lupus|Cunobarrus|k|You killed Cunobarrus. I found your trail the same night.
+Lupus|Verica|k|You killed Verica. He was the last of them.
+Mordax|Lupus|s|The wolf man ran from you.
+Mordax|Lupus|k|You killed the wolf man. I heard him howl.
+Mansuetus|Cassius|s|Cassius says that you do not break.
+Mansuetus|Cassius|k|You killed Cassius. Twenty years of war, and then you.
+Ferox|Mansuetus|s|You did not kill the quiet one. Why not?
+Ferox|Mansuetus|k|The quiet one brought her meat. You killed him.
+Masinissa|Barcas|s|Barcas is still coughing up what you did to him.
+Masinissa|Barcas|k|They buried Barcas in his own net.
+Mavortius|Garamas|s|You let the boy live. Nobody let my brother live.
+Mavortius|Garamas|k|You killed the boy from the desert. He was twenty-one.
+Mavortius|Masinissa|k|You killed the drummer. It is too quiet here now.
+Ammonius|Serapion|s|Serapion says that you should have died of what he gave you.
+Urbicus|Ammonius|s|You let Ammonius go. He has told everyone that you are weak.
+Urbicus|Ammonius|k|Ammonius is dead. He owed me money.
+Ptolemaeus|Urbicus|s|You spared Urbicus. He is ashamed to go home.
+Ptolemaeus|Urbicus|k|Urbicus had a daughter. Five months old. You did not know that.
+Dexiphanes|Nikostratos|s|I saw what you did to the boxer's face.
+Dexiphanes|Palumbus|k|You killed the dancer. You cut him down in the middle of a step.
+Euxenius|Dexiphanes|s|The poet cannot write any more. You took his hand.
+Euxenius|Dexiphanes|k|You killed the poet. He was still talking when he hit the ground.
+Euxenius|Palumbus|k|I watched the dancer die. You took your time over it.
+Triumphus|Carpus|s|You spared little Carpus. He has nightmares about you.
+Triumphus|Carpus|k|You killed little Carpus. In front of his mother.
+Priscus|Triumphus|s|You left Triumphus alive. He says that he can feel it when it rains.
+Priscus|Triumphus|k|Forty wins, and you left Triumphus face down in the sand.
+Verus|Triumphus|k|Triumphus died on this spot. You are standing in it.
+Verus|Priscus|s|You had Priscus under your sword, and you let him up.
+ostorius|attilius|s|You let the boy live. He will be back for you.
+petraites|attilius|s|You beat Attilius. So does everybody, in the end.
+columbus|petraites|s|Petraites cannot look at himself any more. You did that.
+spiculus|columbus|s|Columbus asked me to put something on my sword for you.
+hermes|asteropaeus|s|Asteropaeus had a hundred and seven. You made him cry.
+pacideianus|hermes|s|You beat Hermes. I wanted to do that.
+flamma|bato|s|You left Bato alive. He asked you not to.
+commodus|flamma|s|Flamma knelt to you. Nobody kneels to anyone but ME.
+bato|commodus|s|You hit an emperor in the face. I would have given my life to see it.
+spartacus|crixus|s|You beat Crixus, and you gave him your hand.
+crixus|spartacus|s|Spartacus says that you should be one of us.
+priscus|verus|s|You had Verus on his knees.
 `;
+// your answer to that. k: you killed that man. s: you did not
+export const REPLY = { k: ['He came at me with a sword.', 'He died on his feet. You may not.', 'One of us had to die.', 'He knew what this was. So do you.', 'I remember. I remember all of them.'], s: ['Ask him what it was like.', 'He lives because I let him.', 'I was kind to him. I am not always kind.', 'He had fought well enough. Have you?'] };
 // when the same man comes round again and you have both said your piece
 export const AGAIN = {
-  lost: ['Still here?', 'You know where the ground is. You have been there.', 'Shall we do the same again?', 'I hoped that it would be you.', 'They have put more sand down since last time. For you.', 'You get up well. I will say that for you.'],
-  won: ['I have not forgotten.', 'I have learned something since then.', 'This time I ate first.', 'Let us see it again, then.', 'I asked for you. By name.', 'I have been looking forward to this, and dreading it.'],
-  back: ['> I have had time to think.', '> Not today.', '> Come on, then.', '> Once was enough.', '> I remember all of it.', '> Same sand. Different day.'],
+  lost: ['You should have stayed down.', 'I have beaten you before. I know where you break.', 'You are bleeding already. I can smell it.', 'They will not let you walk away twice.', 'Last time I was in a good mood.', 'You get up well. I am going to cure you of it.'],
+  won: ['I have had your sword in me. I am not afraid of it any more.', 'I still have your scar. Come here, and I will give it back.', 'One of us is not walking out this time.', 'I have dreamed about killing you.', 'I asked for you. By name.', 'You should have finished it.'],
+  back: ['> Come and try, then.', '> Not today.', '> Then stop talking.', '> Finish it, if you can.', '> I will bury you here.', '> You will die on your knees.'],
 };
 const cut = s => s.split('|').map(x => x.trim()).filter(Boolean).map(x => x[0] === '>' ? { me: 1, t: x.slice(1).trim() } : x[0] === '<' ? { me: 2, t: x.slice(1).trim() } : { me: 0, t: x });
 export const SAY = {}, ARM = {}, LINK = {};
 { let m = null; for (const l of men.trim().split('\n')) { if (l[0] === '=') m = SAY[l.slice(2).trim()] = {}; else m[l[0]] = cut(l.slice(2)); } }
 for (const l of ARMS.trim().split('\n')) { const i = l.indexOf('|'); ARM[l.slice(0, i)] = l.slice(i + 1); }
 for (const l of LINKS.trim().split('\n')) { const [a, b, k, t] = l.split('|'); (LINK[a] ||= []).push({ b, k, t }); }
-// a man you buried once, met again (the legends do not mind)
-export const GHOST = ['You buried me. I want to say that it was quite well done.', 'I remember you. You were the last thing I saw.', 'Nobody told you? We do not stay down. It is in the poems.', 'You closed my eyes for me. That was decent of you.', 'It did not take. As you see.'];
+// a man you buried once, met again (the legends do not mind). [him, you]
+export const GHOST = [['You killed me. I felt all of it.', '> Then you know how it ends.'], ['You were the last thing that I saw.', '> I will be again.'], ['It was cold where you sent me.', '> Go back there.'], ['You put me in the ground. I got out.', '> I will dig deeper.']];
 // the man they send when the one you killed cannot come. {n} is the dead man
-export const HEIR = ['They gave me the bed of {n}. It is still warm. | > Then keep it warm. | I mean to sleep in it tonight.', '{n} taught me everything I know. | > It was not enough for him. | He did not know about you. I do.', 'You know who used to stand here. | > {n}. | He owed me money. Now you owe it.', 'I drew the short straw. {n} drew it last time. | > You could draw again. | They only had the one straw.', 'I am wearing the greaves of {n}. | > They did not help him. | No. But nobody has looked at my knees all day.', '{n} had a joke about you. | > Tell it. | I do not think he had finished it.'];
-export const HEIRS = { s: ['He told me that you would not. He was dead, so I did not believe him.', 'I shall give that bed back.'], k: ['Somebody else will want the bed, then.', 'Tell the next one to bring his own greaves.'], c: ['You are nearly done. Whoever comes after me will have you.', 'So that is how he felt. Close.'], l: ['That was for {n}. No. It was for me.', 'They can stop asking about {n} now!'] };
+export const HEIR = ['You killed {n}. I carried him out. | > You can lie next to him. | I am going to do to you what you did to him.', '{n} was my friend. | > He fought like one. | I am going to cut your heart out for him.', 'They gave me the sword of {n}. It still has your blood on it. | > It has more of his. | Not after today.', '{n} had a wife. I had to tell her. | > Who will tell yours? | Nobody. I am walking out of here.', 'I watched {n} die. I know everything that you do. | > You did not watch closely enough. | Closely enough to kill you.'];
+export const HEIRS = { s: ['I came here to kill you. And you give me my life.', 'Tell {n} that I tried.'], k: ['{n}. I am coming.', 'He said that it hurt. He was right.'], c: ['You are nearly done. {n} nearly had you. So did I.', 'One more cut. I needed one more cut.'], l: ['THAT WAS FOR {n}!', 'You can rest now, {n}. He is dead.'] };
 // he saw you last time with something else in your hands
-export const CHANGED = ['You were a {o} last time. Can you not make up your mind?', 'A {n} now? I had only just got used to the other one.', 'New kit. Same man inside it, though.', 'Last time you came as a {o}. Did they want it back?', 'Dressed as a {n}. I have fought better ones this week.'];
+export const CHANGED = ['You were a {o} last time. It will not save you.', 'A {n} now. You will bleed just the same.', 'New weapons. The same frightened man.', 'It does not matter what you carry. I know how you move.'];

@@ -2,11 +2,12 @@
 import { CLASSES } from './data.js';
 import { MOVES } from './moves.js';
 import { idOf } from './fighters.js';
+import { CHAINS, SIGS } from './chains.js';
 // J quick, K heavy, I class skill, D dodge, R at a run, P just after a parry, G just after a blow taken on the guard, '.' a short wait, '!' the key before it goes in just as the blow before lands
 // what the last blow does to him, in words
 export const FX = { cut: 'He goes on bleeding.', wind: 'It knocks the breath out of him: he is slow and tired for a while.', turn: 'It spins him round, wide open for whatever comes next.', guard: 'No guard stops it.', push: 'It sends him flying. Mind what is behind him.', down: 'It puts him on his back.', up: 'It throws him off his feet, high.', rip: 'It tears the shield off his arm. If he has none, it cuts deep.', net: 'The net goes over him.', hard: 'It hits harder than either hand alone.' };
-const L = (cls, s) => s.trim().split('\n').map((r, i) => { const [n, p, m, fx, d] = r.trim().split('|'); return { id: cls + i, n, p: p.split(' ').join('').replace(/!/g, ''), show: p.split(' '), beat: p.trim().endsWith('!'), m: m.replace('*', cls), fx, d, lv: i < 4 ? 0 : i < 6 ? 1 : 2 }; });
-export const COMBOS = {
+const L = (cls, s) => s.trim().split('\n').map((r, i) => { const [n, p, m, fx, d] = r.trim().split('|'); return { id: cls + i, o: i, n, p: p.split(' ').join('').replace(/!/g, ''), show: p.split(' '), beat: p.trim().endsWith('!'), m: m.replace('*', cls), fx, d, lv: i < 4 ? 0 : i < 6 ? 1 : 2 }; });
+const ALL = {
   murmillo: L('murmillo', `
     Shield and steel|J J K|bashStab|hard|The shield knocks his arm away and the sword goes in behind it.
     Boot and blade|J K J|c2_*|cut|Your heel drives him back. You go after him.
@@ -58,7 +59,7 @@ export const COMBOS = {
     The spiral|D K|slip_*|cut|Two full turns straight out of the dodge.
     Falling blades|R K|run_*|down|Both swords come down with you behind them.
     Both sides of him|J J D J|c6_*|turn|Round him on one side and out on the other.
-    The windmill|J J J ! K|c5_*|push|Two blades going round, and then both of them stop in him.
+    The windmill|J J J ! J !|c5_*|push|Two blades going round, and then both of them stop in him.
     Scissors and wheel|J J J ! J ! J !|flo_*|push|Both blades cross, spin, and fall.
     The five gates|J K J K !|c8_*|down|Right, left, and then the sky.`),
   provocator: L('provocator', `
@@ -80,11 +81,20 @@ export const COMBOS = {
     Threshing|J J J ! J !|flo_*|cut|Hook, sword, hook, sword.
     Takes the shield|J J K K !|c8_*|rip|The hook closes on the rim and does not come back empty.`),
 };
+// what a man without a list of his own borrows from his class
+export const lentTo = cls => (ALL[cls] || []).filter(c => /^[JK]/.test(c.p) && !/[DI]/.test(c.p)).slice(0, 4);
+// yours: three long chains, one from each set of three, and five short ones that never change
+export const COMBOS = {}, SHORT = {}; for (const k in ALL) { SHORT[k] = [2, 3, 4, 5, 7].map(i => ALL[k][i]); COMBOS[k] = [...CHAINS[k].map(g => g[0]), ...SHORT[k]]; }
+export { CHAINS };
+let picks = () => null; export const choose = f => { picks = f; };
+export const pickOf = cls => { const p = picks(cls); return [0, 1, 2].map(i => Math.min(2, Math.max(0, Math.floor(+p?.[i] || 0)))); };
+export const equipped = cls => { const p = pickOf(cls); return CHAINS[cls] ? CHAINS[cls].map((g, i) => g[p[i]]) : []; };
+export const listOf = cls => [...equipped(cls), ...(SHORT[cls] || [])];
 export const combo = m => { for (const k in COMBOS) { const c = COMBOS[k].find(x => x.m === m); if (c) return c; } return null; };
 // what he has just done, written as keys. Finds the longest combo that these keys finish.
 export function match(cls, seq, beat, from) {
   if (!from?.p) from = null;
-  let best = null; for (const c of COMBOS[cls] || []) { if (c.beat && !beat) continue; if (from ? !(c.p.length > from.p.length && c.p.startsWith(from.p) && seq === c.p) : !seq.endsWith(c.p)) continue; if (c.p[0] === 'R' && seq !== c.p) continue; if (!best || c.p.length > best.p.length) best = c; } return best;
+  let best = null; for (const c of SHORT[cls] || []) { if (c.beat && !beat) continue; if (from ? !(c.p.length > from.p.length && c.p.startsWith(from.p) && seq === c.p) : !seq.endsWith(c.p)) continue; if (c.p[0] === 'R' && seq !== c.p) continue; if (!best || c.p.length > best.p.length) best = c; } return best;
 }
 // ---- the other men. name | how it starts, in the letters of fighters.js | the blow it ends in
 const M = s => s.trim().split('\n').map((r, i) => { const [n, s, m] = r.trim().split('|'); return { i, n, s, m }; });
@@ -320,15 +330,21 @@ export const THEIRS = {
     From one knee|LL|hamstring
     Rain|LBL|b_five`),
 };
+for (const id in SIGS) THEIRS[id] = [...(THEIRS[id] || []), ...SIGS[id]].map((c, i) => ({ ...c, i }));
 export const theirs = o => THEIRS[idOf(o)] || [];
 const N = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+const W2 = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const starts = s => { const say = [];
+  for (let i = 0; i < s.length;) { const x = s[i]; let n = 1; while (s[i + n] === x) n++; i += n; say.push({ L: n > 1 ? `${N[n].toLowerCase()} quick cuts` : 'a quick cut', H: 'a heavy swing', h: 'a heavy swing held back', S: 'a shove', J: 'a leap', R: 'a step to your side', B: 'a step back', C: 'he covers up', F: 'a swing he never finishes', T: 'a wave to the crowd', G: 'a grab', '.': 'a pause' }[x]); }
+  return say.join(', ').replace(/^./, x => x.toUpperCase()); };
 // how to see it coming and what to do about it, read off the combo itself so that it is always true
 export function answer(c) {
-  const s = c.s, last = MOVES[c.m].hit, red = !!MOVES[c.m].red, net = !last.length, more = last.length, say = [];
-  for (let i = 0; i < s.length;) { const x = s[i]; let n = 1; while (s[i + n] === x) n++; i += n; say.push({ L: n > 1 ? `${N[n].toLowerCase()} quick cuts` : 'a quick cut', H: 'a heavy swing', h: 'a heavy swing held back', S: 'a shove', J: 'a leap', R: 'a step to your side', B: 'a step back', C: 'he covers up', F: 'a swing he never finishes', T: 'a wave to the crowd', G: 'a grab', '.': 'a pause' }[x]); }
-  const tell = say.join(', ').replace(/^./, x => x.toUpperCase());
+  if (c.ms) return `${starts(c.s)}, then ${W2[c.ms.length]} blows of his own, each with its ring. ${c.tip}`;
+  const s = c.s, last = MOVES[c.m].hit, red = !!MOVES[c.m].red, net = !last.length, more = last.length;
+  const tell = starts(s);
   const end = net ? 'and then the net comes. Dodge it.' : red ? `and the last blow is red. Dodge ${more > 1 ? 'before it lands' : 'it'}.` : more > 2 ? `then ${N[Math.min(6, more)].toLowerCase()} blows in a row. Hold your guard to the end, then hit back.` : more > 1 ? 'then two blows, the second one heavy. Guard both, or dodge out between them.' : 'then one heavy blow. Parry it, or guard and hit back.';
   return `${tell}, ${end}`;
 }
 // can this man do this at all? No shield blow without a shield, no left-hand cut with an empty left hand
+export const fitsAll = (cls, c) => (c.ms || [c.m]).every(m => fits(cls, m));
 export const fits = (cls, m) => { const c = CLASSES[cls]; return !!MOVES[m] && !MOVES[m].hit.some(h => (h[2] === 'shield' && !c.shield) || (h[2] === 'l' && !c.off)) && !(m.endsWith('_retiarius') && !c.net && m === 'c5_retiarius'); };
