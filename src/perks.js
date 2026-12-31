@@ -25,8 +25,8 @@ export const sure = me => { const T = me.tp; if (!me.player || !T) return false;
 export const reaped = (me, foe, opt) => !!(me.player && me.tp?.reap && opt.heavy && alive(me) && !foe.immortal && !me.w.bout && !me.w.spar && foe.hp < foe.maxHp * me.tp.reap && !(foe.least?.() > 0));
 // a blow of his has landed
 export function hit(me, foe, m, opt, crit) {
-  const T = me.tp, n = me.run?.hits || 0; if (!me.player || !alive(me)) return;
-  if (T.fifth && n && n % 5 === 0) me.st = Math.min(me.maxSt, me.st + T.fifth);
+  const T = me.tp, n = (me.run?.hits || 0) + 1; if (!me.player || !alive(me)) return;
+  if (T.fifth && n % 5 === 0) me.st = Math.min(me.maxSt, me.st + T.fifth);
   if (T.critFav && crit) me.gain(T.critFav);
   if (T.slipB && me.sureT > 0) foe.bleed = Math.max(foe.bleed || 0, T.slipB);
   if (T.berserk && n === T.berserk && !(me.bersT > 0)) { me.bersT = 6; me.st = me.maxSt; me.w.sfx('roar', me.pos, 1, me); say(me, 'berserk'); }
