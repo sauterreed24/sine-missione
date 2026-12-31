@@ -42,7 +42,7 @@ It needs WebGL 2, which current Chrome, Edge, Firefox and Safari all have. The f
 
 **Your gladiator**
 
-- An upgrade tree with eight branches, forging, painted armour, and named weapons to win.
+- An upgrade tree drawn as a legion's standard: eight branches, and at every disc a choice between two upgrades that change how you fight. Kill a beaten man with one heavy blow, slow time with a late dodge, go berserk after twelve hits in a row. Plus forging, painted armour, and named weapons to win.
 - His stance, his walk, his celebration, and which cuts make up his combo.
 - Four difficulty levels, and a replay of the best moments after a fight.
 
@@ -88,6 +88,8 @@ Find the rhythm: tap once, just as your cut lands, and the next one comes faster
 Watch the ring beside your opponent. Gold: guard as it closes. Red: dodge, it goes through a guard. Green: hit back now.
 
 Every class has four long combo slots, and three combos to choose from for each: pick them on the Combos page (school, pause and practice). Every key is a blow of its own, up to a finisher that throws him, floors him or knocks his guard away. The same one again and again hurts less, so mix them. Straight after a parry, a dodge or at a run, J K K is an answer of its own. There are short ones too, such as Space K. The page also lists his, as you see them, and in practice you can pick one and the keys light up as you play them.
+
+**Link your combos.** Press on as the last blow lands and he stays on his feet for your next combo. Each one you link ends harder than the one before, and the screen counts every hit, from Brutal at 6 to God of the sand at 28. Stop pressing and he goes down for it.
 
 Dodge or parry in the middle of a long combo and you can go straight on where you stopped, harder than before. Land three different combos without being hit and your class power is ready at once.
 
@@ -141,6 +143,8 @@ python3 -m http.server 8000 -d sine-missione
 | `src/tree.js` | The upgrade tree: every node, choice and effect |
 | `src/entry.js` | How each champion comes on to the sand, and what he says in the fight |
 | `src/own.js` | The brutal strike each class has to itself |
+| `src/perks.js` | What the upgrades do in the middle of a fight |
+| `src/spree.js` | Counts a run of hits and links one combo to the next |
 | `src/combos.js`, `src/combopage.js` | Every combo list, and the page that shows them |
 | `src/banter.js`, `src/words.js` | What the men say before and after a fight, for every matchup |
 | `src/kill.js` | Executions: the blade is led through the body, and nothing bleeds until it touches |
