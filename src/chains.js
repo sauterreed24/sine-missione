@@ -1,4 +1,4 @@
-// The long chains. Each class has three of them, each on keys of its own, and three ways to finish every one: nine to choose from, three in your hands.
+// The long chains. Each class has four of them, each on keys of its own, and three ways to finish every one: twelve to choose from, four in your hands. And three short answers, one each for a parry, a dodge and a run.
 // Every key past the first two or three is a blow made for that chain, set down here as short codes and put together from the cuts in moves.js.
 import { MOVES, PARTS as B, FORGE as Q } from './moves.js';
 const { low, mir, sh, cut, lng, fly, T, armOut, cutRL, cutLR, stab, spearT, triT, triSweep, shieldOut, wheel, chopL, E } = Q;
@@ -52,8 +52,8 @@ export function forge(name, code, o = {}) {
   });
   MOVES[name] = { name, k, hit, root, dur: +(Math.max(end + (last ? .40 : .26), k.at(-1)[0] + .14)).toFixed(3), next: +(end + (last ? .26 : .07)).toFixed(3), cost: last ? 14 : 7, chain: 1, fl, ...(sp ? { spun: sp } : {}), ...(orb.length ? { orb } : {}), ...(o.x || {}) }; return MOVES[name];
 }
-// ---- yours. Three chains on three sets of keys, the same for every class. name | the blows after the first ones | what it is
-export const KEYS3 = ['JJKJKK', 'JKJJKJK', 'JJJKJJKK'], FROM = [2, 2, 3];
+// ---- yours. Four chains on four sets of keys, the same for every class. name | the blows after the first ones | what it is
+export const KEYS3 = ['JJKJKK', 'JKJJKJK', 'JJJKJJKK', 'KJJKJK'], FROM = [2, 2, 3, 2];
 const D = {
   murmillo: `
     The falling gate|so+st sw su js:dg|Shield, shield, shield. Then you drop on him.
@@ -66,7 +66,11 @@ const D = {
     =
     Eight bells|so+st sw rl+lr wr js:dg|Eight strokes. Nobody has ever counted them all.
     Drowning him|kn pm sk wu jw:db|Knee, hilt, heel. He goes under and you keep him there.
-    The whole shield wall|su up+pm bs:o sd bk+so:P|You fight like twenty men, and hit like them too.`,
+    The whole shield wall|su up+pm bs:o sd bk+so:P|You fight like twenty men, and hit like them too.
+    =
+    The gravedigger|gp+st fs so+ru js:dg|Palm, heel, rim. Then you bury him.
+    Iron tide|so lu+hl kn+pm bk:P|You lean on him until the wall stops you both.
+    Last man in the line|st+st sw:o ru+lr jw:db|Everyone beside you is dead. You are still swinging.`,
   thraex: `
     The dog's tooth|ll+hk lu wl:o jh:db|Low, high, round behind him, and down.
     Scythe dance|wr ru wl jw:db|Four turns of the blade, each one lower or higher than he guessed.
@@ -78,7 +82,11 @@ const D = {
     =
     The last free man|wr hk+lr wl:o sk jh:db|All of the hills you came from, in eight strokes.
     Rain of hooks|hk+hk ll+lu wr hr+hl hh:ub|The curved blade comes from every side at once.
-    Blood on snow|kn el+pm bs:o wu jw:db|The dirtiest eight strokes in Thrace.`,
+    Blood on snow|kn el+pm bs:o wu jw:db|The dirtiest eight strokes in Thrace.
+    =
+    Goat path|hk fs+ll lu+hr jh:db|Up one side of him and down the other.
+    The widow's sickle|rl+hk wr:o el wu:P|You go round him like wheat and leave him cut.
+    Cold mountain|ll+lr sk hk+hk hh:tb|High, low, and a hook where he forgot to look.`,
   hoplomachus: `
     The bronze door|sb+sp sh ds jp:dP|Shaft, point, point, and all your weight behind the last.
     Whirling ash|hw sl li hx:t|The spear goes round your head once. It is the last thing he sees clearly.
@@ -90,7 +98,11 @@ const D = {
     =
     Three hundred|sp+sl so sh+sp hw jp:dP|One man standing where a whole line should be.
     Storm on the pass|hw sk sp+sh wl li:u|Wood and iron from every side, then the sky.
-    The long road down|jk sb+sl ds:o hw jp:d|You kick him down the mountain and follow him all the way.`,
+    The long road down|jk sb+sl ds:o hw jp:d|You kick him down the mountain and follow him all the way.
+    =
+    Hold the gate|sp sb+sl so+sh jp:dP|Nobody comes through. Least of all him.
+    The mill wheel|hw kn sl+sh hx:t|Wood, knee, point, and round again.
+    Skewer|sh+sp+sl sk ds jp:d|Three quick holes, a heel, and one that goes right through.`,
   secutor: `
     No way out|hb+up so el so+st:P|Helmet, shield, elbow, sword. He cannot get an arm free.
     The hammer room|kn hb pm sd+ch:d|Everything on you is a weapon, and he meets all of it.
@@ -102,7 +114,11 @@ const D = {
     =
     The hunt is over|so+hb st+up sw el jw:d|You ran him down. Now he pays for making you run.
     One breath|st+hi+st hb rl+lr sd su+up:u|Eleven blows and you never breathe out.
-    Buried standing|kn+el pm bs:o sd+sd ch:dg|You drive him into the sand like a fence post.`,
+    Buried standing|kn+el pm bs:o sd+sd ch:dg|You drive him into the sand like a fence post.
+    =
+    Hammer and nail|up fs+hb st+up ch:dg|He is the nail.
+    The long corridor|hb so+el st+st bk:P|He walks backwards the whole way. You do not stop.
+    Teeth on the sand|el+pm hb:o up hb+su:u|Elbow, hilt, helmet. He will be eating soup.`,
   retiarius: `
     Dragged under|tl+tt tw tr vk:P|You hook his legs, turn, and go over your own trident into him.
     Low tide, high tide|tt+tl lt tl jt:d|Down, up, down, and then all the way up.
@@ -114,7 +130,11 @@ const D = {
     =
     Neptune's anger|tl+tt tr tt+tt vk jt:d|Eight strokes, and the sea comes in with the last.
     Shoal|tt+tt+tt sk tr:o tl lt:u|Too many points to count, all of them wet.
-    Fisherman's debt|kn tl+tw tr lt+tt jt:db|You were poor, he is rich, and this is how you even it out.`,
+    Fisherman's debt|kn tl+tw tr lt+tt jt:db|You were poor, he is rich, and this is how you even it out.
+    =
+    Riptide|tt tw+tl tr jt:d|It pulls one way, then it takes you the other.
+    The gaff|kn+tl tt:o lt+tl dt:Pb|Hook him, lift him, run him through.
+    Storm surge|tt+tt sk tw+tt vk:P|It keeps coming after you think it is over.`,
   dimachaerus: `
     Two storms|x wz xo jd:db|Closed, round, open, and both blades out of the sky.
     Red ribbons|rl+db ru+xo wx:o xu:u|He opens up in long thin lines.
@@ -126,7 +146,11 @@ const D = {
     =
     A thousand cuts|rl+db+rl+db x wh:o xu+xo jd:db|It only feels like a thousand.
     Heaven and earth|wx xu wz xt jv:d|Low as grass, high as birds, eight strokes long.
-    Both hands red|kn rl+db+x xt:o wh xu:u|Nobody walks away from this one with his own blood in him.`,
+    Both hands red|kn rl+db+x xt:o wh xu:u|Nobody walks away from this one with his own blood in him.
+    =
+    The loom|rl+db x+xo wx xt:P|Left thread, right thread, and he comes apart.
+    Hornets|d4 wz:o rl+db+rl jd:db|You hear them before you feel them.
+    Crossed out|x xu+xo sk jv:d|One line, another line, finished.`,
   provocator: `
     The drill field|su+st sw hi+rl bk:P|Shield up, shield across, sword, and get out of my way.
     Legion's answer|so+so ch jw sd+st:d|Two for the shield, two for the sword, one for Rome.
@@ -138,7 +162,11 @@ const D = {
     =
     The whole cohort|so+st sw+rl bk hi+st js:dg|Six hundred men taught you this, one bruise at a time.
     Siege|sd+sd su wr so+so bk+ch:P|A wall comes down the same way every time.
-    Champion's challenge|sk el+st wr:o su+up jw:d|You called him out by name. This is why.`,
+    Champion's challenge|sk el+st wr:o su+up jw:d|You called him out by name. This is why.
+    =
+    Order of march|hi+st so su+lr bk:P|Left, right, shield, and he is out of the way.
+    The centurion's stick|ch el+pm wr:o jw:d|It broke on your back once. Now you hold it.
+    Under the standard|sw+st sd rl+hi su:u|You fight as if the eagle were watching.`,
   scissor: `
     Skinned|hq+hd hq lw:o rl+hq:b|You take him apart from the outside in.
     Meat hook|hp:m el hd+st hd:r|Hook him, drag him, and keep what comes off.
@@ -150,7 +178,46 @@ const D = {
     =
     Slaughter day|hd+rl lw:o hq+rl+hq hp:m jw:db|Eight strokes, one for each cut the butcher sells.
     Unpicking the seams|hq+st hd+hq bs:o lw hd:r|You find every strap he is wearing.
-    Nothing left|hp:m el+kn rl+hq+rl sl2 ch:db|They sweep the sand twice after this.`,
+    Nothing left|hp:m el+kn rl+hq+rl sl2 ch:db|They sweep the sand twice after this.
+    =
+    Loose thread|hq hp:m rl+hd jw:db|Pull one end and he comes undone.
+    Butcher's hour|hd+hq kn lw:o st+hd:r|Hook, knee, hook. The shield goes with the last.
+    Red scissors|rl+hq sl2 hq+st ch:db|It closes on his arm, his leg, and his neck.`,
+};
+// ---- the answers. The same three keys for everybody, but only straight after a parry (P), out of a dodge (D) or at a run (R)
+export const DOORS = {}, GATES = ['P', 'D', 'R']; const A3 = {
+  murmillo: `
+    Answer in iron|so+st su:u|You catch his blow and give it back under his chin.
+    Round the wall|sw+lr js:dg|You step past his sword and drop the shield on him.
+    Through the line|kn+so bk:P|You hit him at a run and keep running.`,
+  thraex: `
+    Blood price|hk+ll hh:tb|He swung. This is what it costs.
+    Side door|lr+hk wu:P|He looks where you were. The hook comes from where you are.
+    Wolf's leap|sk+hk jh:db|You land with the blade already turning.`,
+  hoplomachus: `
+    Thank you, my turn|sb+sh jp:dP|His sword goes wide. Your spear goes in.
+    Two steps left|sl+sh hx:t|One step for him to miss, one for you to swing.
+    Cavalry|sp+sk ds:P|You have no horse. He will not notice.`,
+  secutor: `
+    Shut up|hb+el ch:dg|You take his blow and close his mouth with your helmet.
+    Behind you|up+up bk:P|He turns round. Too late.
+    Bull at the gate|so+hb jw:d|Head down. You find out what he is made of.`,
+  retiarius: `
+    The hook sets|tw+tt lt:u|He took the bait. Now you lift.
+    Slack water|tl+tt vk:P|You drift aside and come back over the top.
+    Flying fish|tt+tl jt:d|You are in the air before he has made up his mind.`,
+  dimachaerus: `
+    Paid with interest|x+xo xu:u|One blow caught. Four given back.
+    Shadow of two|rl+db wz:P|You slide past and both of your swords stay behind.
+    Out of the sun|xo+x jd:db|A run, a cross, and you come down with both.`,
+  provocator: `
+    Lesson one|so+hi ch:dg|Never lead with the sword. You show him why.
+    Lesson two|el+st bk:P|Never lose sight of your man.
+    Lesson three|sd+st jw:d|Never stand still.`,
+  scissor: `
+    Snip|hd+rl hp:mb|You catch his arm between two blades.
+    Hem and cut|hq+st lw:t|You go under his swing and open the side of him.
+    The shearing|hp:m st+hd:r|You run him down and take what he hides behind.`,
 };
 export const CHAINS = {};
 for (const cls in D) CHAINS[cls] = D[cls].split('=').map((g, a) => g.trim().split('\n').map((r, b) => {
@@ -158,6 +225,10 @@ for (const cls in D) CHAINS[cls] = D[cls].split('=').map((g, a) => g.trim().spli
   if (W.length !== KEYS3[a].length - FROM[a]) throw Error('chain length ' + n);
   return { id, cls, slot: a, opt: b, n, p: KEYS3[a], show: [...KEYS3[a]], from: FROM[a], ms, m: ms.at(-1), codes: W, fx: FXK[[...end.fl].reverse().find(c => FXK[c])] || 'push', d, lv: a };
 })); for (const k in CHAINS) for (const g of CHAINS[k]) for (const c of g) c.steps = c.ms.map((m, i) => ({ chain: c, n: c.n, p: c.p, m, i, k: c.from + i + 1, of: c.p.length, mid: i < c.ms.length - 1 }));
+for (const cls in A3) DOORS[cls] = A3[cls].trim().split('\n').map((r, b) => {
+  const [n, w, d] = r.trim().split('|'), W = w.split(' '), id = `${cls}_a${b}`, p = GATES[b] + 'JKK', ms = W.map((x, i) => { const nm = `x_${id}_${i}`; forge(nm, x, { last: i === W.length - 1 }); return nm; }), end = MOVES[ms.at(-1)];
+  const c = { id, cls, door: GATES[b], slot: 4, opt: b, n, p, show: [...p], from: 2, ms, m: ms.at(-1), codes: W, fx: FXK[[...end.fl].reverse().find(c => FXK[c])] || 'push', d, lv: 1 }; c.steps = ms.map((m, i) => ({ chain: c, n, p, m, i, k: 3 + i, of: 4, mid: i < ms.length - 1 })); return c;
+});
 // ---- theirs. Every mini boss, champion and legend has cuts of his own, a heavy blow of his own, and long chains nobody else has.
 // first line: his three quick blows | his heavy one. After that: name | how it starts | the blows
 const M = {

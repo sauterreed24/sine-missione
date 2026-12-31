@@ -1,6 +1,6 @@
 // The combo lists as you read them, what you have landed and seen so far, and the practice panel that lights up the keys.
 import { CLASSES } from './data.js';
-import { CHAINS, SHORT, listOf, pickOf, choose, FX, theirs, answer } from './combos.js';
+import { CHAINS, DOORS, SHORT, listOf, pickOf, choose, FX, theirs, answer } from './combos.js';
 import { idOf } from './fighters.js';
 import { opt, save } from './save.js';
 import { key } from './hud.js';
@@ -21,11 +21,11 @@ export function land(c, cls) { if (c.ms) { const b = book(); if (!b.c || typeof 
 export const met = (o, i) => !!((book().h[idOf(o)] || 0) >> i & 1);
 export function meet(o, i) { const h = book().h, id = idOf(o), was = h[id] || 0; if (i < 0 || !id || was >> i & 1) return false; h[id] = was | 1 << i; return true; }
 const count = n => n ? ` <em>Landed ${n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`}.</em>` : '';
-const RUNG = ['Quick to reach', 'The middle road', 'The long one'];
-// the three long chains: one row for each string of keys, three to pick from in each
+const RUNG = ['Quick to reach', 'The middle road', 'The long one', 'Heavy first'], DOOR = { P: 'After a parry', D: 'Out of a dodge', R: 'At a run' };
+// the four long chains: one row for each string of keys, three to pick from in each
 export const chooser = (cls, L) => { const p = pickOf(cls); return `<div class="sets">${CHAINS[cls].map((g, s) => { const c = g[p[s]]; return `<div class="set"><div class="sh"><span>${RUNG[s]}</span>${strokes(c, L)}</div><div class="so">${g.map((x, i) => `<button data-a="trio" data-v="${cls}|${s}|${i}" aria-pressed="${i === p[s]}"><b>${x.n}</b><small>${x.ms.length} blows. ${FX[x.fx]}</small></button>`).join('')}</div><p>${c.d}${count(landed(cls, c))}</p></div>`; }).join('')}</div>`; };
 // your short ones. show: each one is a button that plays the move in the yard
-export const mine = (cls, L, show) => `<h4>Long combos: pick one in each row</h4><p class="note">Every row has its own keys and three ways to spend them. After the first few, <b>each key is a blow of its own</b>, so keep pressing: one blow for one key, right to the last.</p>${chooser(cls, L)}<h4>Short ones, always with you</h4><div class="cbs">${SHORT[cls].map(c => { const t = `${strokes(c, L)}<span class="tx"><b>${c.n}</b><small>${c.d} ${FX[c.fx]}${count(landed(cls, c))}</small></span>`; return show ? `<button data-a="demo" data-v="${c.m}">${t}</button>` : `<div>${t}</div>`; }).join('')}</div>`;
+export const mine = (cls, L, show) => `<h4>Long combos: pick one in each row</h4><p class="note">Every row has its own keys and three ways to spend them. After the first few, <b>each key is a blow of its own</b>, so keep pressing: one blow for one key, right to the last. Dodge or parry in the middle of one and you can go straight on where you stopped. Land <b>three different combos</b> without being hit and your class power is ready at once.</p>${chooser(cls, L)}<h4>Answers, always with you</h4><p class="note">Three keys, but only straight after a parry, a dodge or a run.</p><div class="cbs">${DOORS[cls].map(c => { const t = `${strokes(c, L)}<span class="tx"><b>${c.n}</b><small>${DOOR[c.door]}. ${c.d} ${FX[c.fx]}${count(landed(cls, c))}</small></span>`; return show ? `<button data-a="demo" data-v="${c.m}">${t}</button>` : `<div>${t}</div>`; }).join('')}</div><h4>Short ones, always with you</h4><div class="cbs">${SHORT[cls].map(c => { const t = `${strokes(c, L)}<span class="tx"><b>${c.n}</b><small>${c.d} ${FX[c.fx]}${count(landed(cls, c))}</small></span>`; return show ? `<button data-a="demo" data-v="${c.m}">${t}</button>` : `<div>${t}</div>`; }).join('')}</div>`;
 // his. Only what you have already seen him do; practice shows them all
 export function his(o, all) {
   const C = theirs(o); if (!C.length) return ''; const n = C.filter((c, i) => all || met(o, i)).length;

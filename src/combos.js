@@ -2,7 +2,7 @@
 import { CLASSES } from './data.js';
 import { MOVES } from './moves.js';
 import { idOf } from './fighters.js';
-import { CHAINS, SIGS } from './chains.js';
+import { CHAINS, DOORS, SIGS } from './chains.js';
 // J quick, K heavy, I class skill, D dodge, R at a run, P just after a parry, G just after a blow taken on the guard, '.' a short wait, '!' the key before it goes in just as the blow before lands
 // what the last blow does to him, in words
 export const FX = { cut: 'He goes on bleeding.', wind: 'It knocks the breath out of him: he is slow and tired for a while.', turn: 'It spins him round, wide open for whatever comes next.', guard: 'No guard stops it.', push: 'It sends him flying. Mind what is behind him.', down: 'It puts him on his back.', up: 'It throws him off his feet, high.', rip: 'It tears the shield off his arm. If he has none, it cuts deep.', net: 'The net goes over him.', hard: 'It hits harder than either hand alone.' };
@@ -16,7 +16,7 @@ const ALL = {
     Slam the gate|J J I|c5_*|guard|Shield, and shield again before he has his feet.
     Answer in iron|P J K|c6_*|up|You catch his blow and give it back under his chin.
     Rim and blade|J J J ! J !|flo_*|push|The rim under his jaw, then the sword on his head.
-    The falling gate|J J K K !|c8_*|down|He is still reeling when you come down on him from above.`),
+    Down on him|J J K K !|c8_*|down|He is still reeling when you come down on him from above.`),
   thraex: L('thraex', `
     Hamstring|J J K|hamstring|cut|One low, behind the knee. One high, while he looks down.
     Round the shield|J K J|c2_*|cut|The kick moves the shield and the hook goes round it.
@@ -83,13 +83,14 @@ const ALL = {
 };
 // what a man without a list of his own borrows from his class
 export const lentTo = cls => (ALL[cls] || []).filter(c => /^[JK]/.test(c.p) && !/[DI]/.test(c.p)).slice(0, 4);
-// yours: three long chains, one from each set of three, and five short ones that never change
-export const COMBOS = {}, SHORT = {}; for (const k in ALL) { SHORT[k] = [2, 3, 4, 5, 7].map(i => ALL[k][i]); COMBOS[k] = [...CHAINS[k].map(g => g[0]), ...SHORT[k]]; }
-export { CHAINS };
+// yours: four long chains, one from each set of three, three answers, and the short ones that never change. A short one whose keys now lead into an answer makes way for it
+export const COMBOS = {}, SHORT = {}; for (const k in ALL) { SHORT[k] = [2, 3, 4, 5, 7].map(i => ALL[k][i]).filter(c => !/^[PDR]JK$/.test(c.p)); COMBOS[k] = [...CHAINS[k].map(g => g[0]), ...DOORS[k], ...SHORT[k]]; }
+export { CHAINS, DOORS };
 let picks = () => null; export const choose = f => { picks = f; };
-export const pickOf = cls => { const p = picks(cls); return [0, 1, 2].map(i => Math.min(2, Math.max(0, Math.floor(+p?.[i] || 0)))); };
+export const pickOf = cls => { const p = picks(cls); return [0, 1, 2, 3].map(i => Math.min(2, Math.max(0, Math.floor(+p?.[i] || 0)))); };
 export const equipped = cls => { const p = pickOf(cls); return CHAINS[cls] ? CHAINS[cls].map((g, i) => g[p[i]]) : []; };
-export const listOf = cls => [...equipped(cls), ...(SHORT[cls] || [])];
+export const strings = cls => [...equipped(cls), ...(DOORS[cls] || [])];
+export const listOf = cls => [...strings(cls), ...(SHORT[cls] || [])];
 export const combo = m => { for (const k in COMBOS) { const c = COMBOS[k].find(x => x.m === m); if (c) return c; } return null; };
 // what he has just done, written as keys. Finds the longest combo that these keys finish.
 export function match(cls, seq, beat, from) {
