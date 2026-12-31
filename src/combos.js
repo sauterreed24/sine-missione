@@ -16,7 +16,7 @@ const ALL = {
     Slam the gate|J J I|c5_*|guard|Shield, and shield again before he has his feet.
     Answer in iron|P J K|c6_*|up|You catch his blow and give it back under his chin.
     Rim and blade|J J J ! J !|flo_*|push|The rim under his jaw, then the sword on his head.
-    The falling gate|J J K K !|c8_*|down|He is still reeling when you come down on him from above.`),
+    Down on him|J J K K !|c8_*|down|He is still reeling when you come down on him from above.`),
   thraex: L('thraex', `
     Hamstring|J J K|hamstring|cut|One low, behind the knee. One high, while he looks down.
     Round the shield|J K J|c2_*|cut|The kick moves the shield and the hook goes round it.
