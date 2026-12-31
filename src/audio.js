@@ -102,5 +102,20 @@ export const audio = {
     if (c > .12 && (this.hk = (this.hk ?? 2) - dt * (.5 + c)) < 0) { this.hk = rand(1.2, 4); this.play('men', ['yell1', 'yell3', 'yell4', 'roar4'][Math.floor(Math.random() * 4)], .1 + c * .1, rand(-.8, .8), rand(1, 1.2), crowdG, .16 * vol.crowd, 5200); }
   },
 };
+// ---- spoken words: one file for each man, every line in it a small recording of its own that is opened when he says it
+const SAYS = {}; 
+Object.assign(audio, {
+  keep(L) { for (const n in SAYS) if (!L.includes(n)) delete SAYS[n]; for (const n of L) this.learn(n); },
+  learn(n) { return SAYS[n] ||= Promise.all([fetch(DIR + 'say/' + n + '.json').then(r => r.ok ? r.json() : Promise.reject(r.status)), fetch(DIR + 'say/' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))]).then(([t, b]) => SAYS[n] = { t, b, d: {} }).catch(() => { setTimeout(() => { if (SAYS[n]?.then) delete SAYS[n]; }, 4000); }); },
+  line(n, key) { const f = SAYS[n], l = f?.t?.[key]; if (!l || !C || C.state !== 'running') return null; if (!f.d[key]) { const K = Object.keys(f.d); if (K.length > 23) delete f.d[K[0]]; } // two dozen open at a time
+    if (!f.d[key]) { const q = f.d[key] = new Promise((y, x) => C.decodeAudioData(f.b.slice(l[0], l[0] + l[1]), y, x)?.catch?.(x)).then(b => q.b = b).catch(quiet); } return { d: l[2], m: l[3], p: f.d[key] }; }, // null: nothing recorded, or it has not arrived
+  // {t0 when it starts, d how long, m how the mouth moves, stop()}
+  say(n, key, o = {}) {
+    const l = this.line(n, key); if (!l || !this.ok) return null; const S = { d: l.d / (o.rate || 1), m: l.m, rate: o.rate || 1, t0: 0, off: 0, stop(k = .05) { if (S.off) return; S.off = 1; if (S.s) { to(S.g.gain, 0, k); try { S.s.stop(C.currentTime + k * 6); } catch { } } } };
+    const go = b => { if (S.off) return; if (!b || C.state !== 'running') { S.off = 1; return; } const s = S.s = C.createBufferSource(), g = S.g = G((o.v ?? 1) * 1.15), t = C.currentTime + .01; s.buffer = b; s.playbackRate.value = S.rate; let q = g; s.connect(g); if (o.pan && C.createStereoPanner) { const p = C.createStereoPanner(); p.pan.value = clamp(o.pan, -.7, .7); g.connect(p); q = p; } q.connect(sfxG); q.connect(G((o.close ? .10 : .30) * vol.sfx, verb)); s.start(t); S.t0 = t; s.onended = () => { S.off = 1; }; const D = side.gain; to(D, o.close ? .55 : .72, .03); D.setTargetAtTime(1, t + S.d, .25); this.sideT = t + S.d; };
+    l.p.b ? go(l.p.b) : l.p.then(go); this.log?.push([C.currentTime, 'say:' + n, o.v ?? 1, key]); return S;
+  },
+  at(S) { return S.t0 && C ? C.currentTime - S.t0 : 0; },
+});
 export const audioReady = () => audio.ok; export const organ = () => audio.sting('libertas');
 for (const n of ['hits', 'crowd', 'murmur', 'roarbed', 'sine']) bytes(n).catch(quiet);

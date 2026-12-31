@@ -1,5 +1,6 @@
 // A posable human: numeric pose in, analytic IK, foot planting, additive springs, skin matrices out.
 import * as THREE from 'three';
+import { face, crease, gaze, FX } from './faces.js';
 import { V, clamp, lerp, damp, smooth, aimQuat, wrapPi, TAU, DEG } from './util.js';
 import { bodyData, buildShape, skinGeometry, skinMaterial, eyeMaterial, feetU } from './body.js';
 import { hairCards, faceHair, hairMat } from './hair.js';
@@ -26,7 +27,7 @@ export class Figure {
     const D = bodyData(); this.D = D; this.id = uid++; this.opt = opt; this.group = new THREE.Group(); this.group.matrixAutoUpdate = false; const n = this.nb = D.bones.length;
     this.wp = Array.from({ length: n }, () => V()); this.wq = Array.from({ length: n }, () => new THREE.Quaternion());
     const bones = Array.from({ length: n }, () => new THREE.Bone()); const sk = this.skeleton = new THREE.Skeleton(bones, bones.map(() => new THREE.Matrix4())); sk.update = () => { if (sk.boneTexture) sk.boneTexture.needsUpdate = true; };
-    this.pos = V(); this.yaw = 0; this.vel = V(); this.pose = new Float32Array(NF); this.feet = [0, 1].map(() => ({ p: V(), y: 0, from: V(), fy: 0, to: V(), ty: 0, t: 1, d: .2, lift: 0, h: .06, roll: 0 })); this.phase = 0; this.bob = 0; this.lookAt = null; this.headQ = new THREE.Quaternion(); this.fl = { a: V(), v: V(), p: V(), pv: V() }; this.breath = Math.random() * 9; this.fatigue = 0; this.expr = [0, 0, 0]; this.blink = 1 + Math.random() * 3; this.att = []; this.ragdoll = null; this.elev = 0;
+    this.pos = V(); this.yaw = 0; this.vel = V(); this.pose = new Float32Array(NF); this.feet = [0, 1].map(() => ({ p: V(), y: 0, from: V(), fy: 0, to: V(), ty: 0, t: 1, d: .2, lift: 0, h: .06, roll: 0 })); this.phase = 0; this.bob = 0; this.lookAt = null; this.headQ = new THREE.Quaternion(); this.fl = { a: V(), v: V(), p: V(), pv: V() }; this.breath = Math.random() * 9; this.fatigue = 0; this.expr = [0]; this.blink = 1 + Math.random() * 3; this.att = []; this.ragdoll = null; this.elev = 0;
     this.gripR = V(); this.gripL = V(); this.weaponDir = V(); this.handQ = [new THREE.Quaternion(), new THREE.Quaternion()];
     this.setLook(look);
   }
@@ -160,9 +161,9 @@ export class Figure {
     if (this.lost) { const c = this.wrist(t1); for (const h of this.lost.set) { const o = h * 16, b = J[h]; for (let i = 0; i < 3; i++) for (let k = 0; k < 3; k++) a[o + i * 4 + k] *= .02; for (let k = 0; k < 3; k++) a[o + 12 + k] = (k ? k > 1 ? c.z : c.y : c.x) - (a[o + k] * b.x + a[o + 4 + k] * b.y + a[o + 8 + k] * b.z); } }
     if (this.stain) this.stain.update(dt);
     for (const o of this.att) { M.fromArray(a, o.userData.bone * 16); o.matrix.multiplyMatrices(M, o.userData.local); o.matrixWorldNeedsUpdate = true; }
-    const p = this.pose, mi = this.skin.morphTargetInfluences; this.blink -= dt; if (this.blink < -.13) this.blink = 1.5 + Math.random() * 4; const bl = this.dead ? .85 : this.blink < 0 ? Math.sin(-this.blink / .13 * Math.PI) : 0; const pain = this.pain || 0; if (this.pain) this.pain = Math.max(0, this.pain - dt * 1.6);
-    this.expr[1] = damp(this.expr[1], clamp(p[F.snarl] + pain), 14, dt); this.expr[2] = damp(this.expr[2], clamp(p[F.shout] + pain * .5 + (this.jaw || 0)), 16, dt); if (mi) { mi[0] = clamp(bl); mi[1] = this.expr[1]; mi[2] = this.expr[2]; }
-    for (const h of this.hair) { if (h.isBeard) h.visible = !this.hideBeard; else if (h.isHair) h.visible = !this.hideHair; if (mi && h.morphTargetInfluences) for (let i = 0; i < 3; i++) h.morphTargetInfluences[i] = mi[i]; }
+    const p = this.pose, mi = this.skin.morphTargetInfluences; this.blink -= dt; if (this.blink < -.13) this.blink = 1.5 + Math.random() * 4; const bl = this.dead ? .85 : this.blink < 0 ? Math.sin(-this.blink / .13 * Math.PI) : 0; if (this.pain) this.pain = Math.max(0, this.pain - dt * 1.6);
+    if (mi) { face(this, mi, dt, p[F.snarl], p[F.shout] + (this.jaw || 0), bl); const u = this.uSkin; if (u?.uEx) crease(u.uEx.value, mi, this.look.age); const e = this.skin.material[1]?.userData.u?.uLook; if (e) gaze(this, e.value, dt); }
+    for (const h of this.hair) { if (h.isBeard) h.visible = !this.hideBeard; else if (h.isHair) h.visible = !this.hideHair; if (mi && h.morphTargetInfluences) for (let i = 0; i < mi.length; i++) h.morphTargetInfluences[i] = mi[i]; }
   }
   // what he holds is solid: a rim or a point that meets the sand turns the wrist, and his own knee or chest pushes the shield out in front of it
   keepClear(dt) {
@@ -184,8 +185,8 @@ export class Figure {
     if (this.cut) return null; const bi = this.D.bi, H = bi.head, N = bi.neck_01, J = this.J, at = J[N].clone().lerp(J[H], .55), c = this.shape.j.crown.clone().add(J[H]).multiplyScalar(.5), n = this.nb, bones = Array.from({ length: n }, () => new THREE.Bone()), sk = new THREE.Skeleton(bones, bones.map(() => new THREE.Matrix4())); sk.update = () => { if (sk.boneTexture) sk.boneTexture.needsUpdate = true; };
     const cut2 = J[N].clone().lerp(J[H], 1.02), m = new THREE.Matrix4(); for (let i = 0; i < n; i++) { if (i === H) m.makeTranslation(-c.x, -c.y, -c.z); else m.makeScale(.02, .02, .02).setPosition(cut2.x - c.x - J[i].x * .02, cut2.y - c.y - J[i].y * .02, cut2.z - c.z - J[i].z * .02); m.toArray(sk.boneMatrices, i * 16); }
     const g = new THREE.Group(), src = this.skin, mats = src.material.slice(), u0 = this.uSkin; mats[0] = skinMaterial(this.look); mats[0].color.copy(src.material[0].color); Object.assign(mats[0].userData.u, u0, { uCut: { value: new THREE.Vector2(-1, 0) } });
-    const put = (ge, mt) => { const s = new THREE.SkinnedMesh(ge, mt); s.bindMode = 'detached'; s.bind(sk, new THREE.Matrix4()); s.castShadow = s.receiveShadow = true; g.add(s); return s; }; const s = put(src.geometry, mats); s.morphTargetInfluences = src.morphTargetInfluences.slice(); s.morphTargetInfluences[0] = .55; s.morphTargetInfluences[2] = .45;
-    for (const h of this.hair) { if (h.isSkinnedMesh) { this.group.remove(h); h.bind(sk, new THREE.Matrix4()); if (h.morphTargetInfluences) { h.morphTargetInfluences[0] = .55; h.morphTargetInfluences[2] = .45; } g.add(h); } } const T = new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z); const hats = this.att.filter(x => x.userData.bone === H); for (const o of hats) { this.detach(o); m.multiplyMatrices(T, o.userData.local); m.decompose(o.position, o.quaternion, o.scale); o.matrixAutoUpdate = true; g.add(o); } this.hair = [];
+    const put = (ge, mt) => { const s = new THREE.SkinnedMesh(ge, mt); s.bindMode = 'detached'; s.bind(sk, new THREE.Matrix4()); s.castShadow = s.receiveShadow = true; g.add(s); return s; }; const s = put(src.geometry, mats); s.morphTargetInfluences = src.morphTargetInfluences.slice(); const slack = t => { t.fill(0); t[0] = .55; t[FX.jaw] = .38; t[FX.sad] = .3; t[FX.pain] = .2; }; slack(s.morphTargetInfluences);
+    for (const h of this.hair) { if (h.isSkinnedMesh) { this.group.remove(h); h.bind(sk, new THREE.Matrix4()); if (h.morphTargetInfluences) slack(h.morphTargetInfluences); g.add(h); } } const T = new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z); const hats = this.att.filter(x => x.userData.bone === H); for (const o of hats) { this.detach(o); m.multiplyMatrices(T, o.userData.local); m.decompose(o.position, o.quaternion, o.scale); o.matrixAutoUpdate = true; g.add(o); } this.hair = [];
     const y0 = this.refOf(this.pointOn('neck_01', V().subVectors(at, J[N]))).y; u0.uCut.value.set(1, y0); mats[0].userData.u.uCut.value.set(-1, y0 + .008); this.cut = { at, hats }; const M0 = new THREE.Matrix4().compose(this.pointOn('head', V().subVectors(c, J[H])), this.wq[H], V(1, 1, 1)); return { obj: g, matrix: M0, skeleton: sk };
   }
   // a hand comes off at the wrist: the same trick as the head, the loose one keeps the shape it had
