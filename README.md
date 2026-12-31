@@ -32,6 +32,7 @@ It needs WebGL 2, which current Chrome, Edge, Firefox and Safari all have. The f
 
 - Eight historical classes you can switch between, each with a power only it has.
 - 40 opponents, each with his own body, gear, voice and habits you can learn and beat.
+- Every line is spoken aloud: the face-offs, the threats in the middle of a fight, the last words and the story. You pick your own man's voice and expression.
 - Eleven champions with their own music, scenes, tricks and a second fight when you break them, and a contender before each one.
 - 72 long combos, six to eight keys each: nine for every class, of which you carry three into the arena, plus five short ones that every class always has. Every contender, champion and famous name has cuts, a heavy blow and long chains that nobody else has. All on the Combos page.
 - A face-off before every fight and a last word after it. What they say depends on who he is, your class and what happened last time.
@@ -152,6 +153,8 @@ python3 -m http.server 8000 -d sine-missione
 | `src/arena.js`, `src/ludus.js`, `src/map.js` | Places |
 | `src/fighters.js` | The 40 opponents: body, face, gear, voice and fighting habit, one entry each |
 | `src/voices.js` | Whose voice each fighter has, and what each weapon sounds like in flesh, bronze, mail and wood |
+| `src/speech.js`, `assets/audio/say/` | Who says what in which voice, the shouts during a fight, one recording file for each man |
+| `src/faces.js` | What each face does: his temper, how the fight is going, what just happened, the lips and the eyes |
 | `src/boss.js` | Champions and contenders: entrance, music, voice, and their tricks, how each is announced and how it is beaten |
 | `src/spectacle.js` | The big ones: the ring of breaking ground, called lightning, the sandstorm, the thrown shield |
 | `src/rulers.js` | Who sits in the box in each city: name, office, tastes, sources |

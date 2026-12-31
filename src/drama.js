@@ -15,6 +15,10 @@ import { Civic } from './people.js';
 import { lookFor, kitFor } from './roster.js';
 import { CLASSES, TOUR } from './data.js';
 import { audio } from './audio.js';
+import { keyOf, sceneFile, temperOf } from './speech.js';
+import { feel, lips, mienOf } from './faces.js';
+import { voiceOf } from './voices.js';
+import { mood } from './banter.js';
 const C = c => new THREE.Color(c), UP = V(0, 1, 0), t1 = V(), t2 = V(), t3 = V();
 // ---- the people of the story
 const scar = n => Array.from({ length: n }, (_, i) => { const a = i * 2.1 + .4; return [Math.sin(i * 7.3) * .15, .2 + (i * .117 % .36), .14, Math.cos(a), Math.sin(a), .1, .034 + (i % 3) * .012, .0046]; });
@@ -71,6 +75,7 @@ class Actor {
     if (this.talkT > 0) { this.talkT -= dt; const q = Math.abs(Math.sin(t * 9.2)) * .55 + Math.abs(Math.sin(t * 5.3 + 1)) * .45, w = .5 + .5 * Math.sin(t * 1.9); T[F.shout] = Math.max(T[F.shout], .06 + .30 * q * (.55 + .45 * w)); T[F.nPitch] += Math.sin(t * 3.1) * .030; T[F.ry] += Math.sin(t * 2.3) * .035; T[F.cYaw] += Math.sin(t * 1.3) * .03; }
     if (this.to) { const g = this.to, dx = g.x - f.pos.x, dz = g.z - f.pos.z, d = Math.hypot(dx, dz), v = Math.min(g.sp, d * 2.4); if (d > .05) { f.vel.lerp(t1.set(dx / d * v, 0, dz / d * v), 1 - Math.exp(-6 * dt)); if (d > .3) f.yaw = dampAngle(f.yaw, Math.atan2(dx, dz), 6, dt); f.pos.addScaledVector(f.vel, dt); strideOver(f, this.base, T, t); } else { f.vel.set(0, 0, 0); this.yaw = g.yaw ?? null; this.to = null; } }
     else { f.vel.multiplyScalar(Math.exp(-9 * dt)); const want = this.yaw ?? (foe && this.pn !== 'sit' && this.pn !== 'floor' && !this.o.fix ? Math.atan2(foe.f.pos.x - f.pos.x, foe.f.pos.z - f.pos.z) : null); if (want !== null && want !== undefined) { const d = Math.abs(wrapPi(want - f.yaw)); if (d > .55) this.turn = 1; else if (d < .12) this.turn = 0; if (this.turn) f.yaw = dampAngle(f.yaw, want, 3.2, dt); } }
+    if (this.S) { if (this.S.off) { this.S = null; f.talk = null; } else if (f.talk) { lips(f.talk, this.S, audio.at(this.S)); T[F.nPitch] += f.talk.beat * .03; T[F.nYaw] += Math.sin(t * 2.1) * .02; } }
     const k = 1 - Math.exp(-7 * dt); for (let i = 0; i < NF; i++) f.pose[i] += (T[i] - f.pose[i]) * k;
     if (foe && foe !== this) { foe.head(t2); this.look.lerp(t2, 1 - Math.exp(-5 * dt)); } f.lookAt.copy(this.look); f.update(dt); capsules(f); this.flaps.forEach(x => x.update(dt));
   }
@@ -111,7 +116,7 @@ class Ring { // any arena of the tour, empty or full
 export class Drama { // sc {set, sky, cast:{id:{at,yaw,pose}}, lines:[[who,text,{cam,g,do,sfx}]], music}; ctx {me, name, root, onend, S}
   constructor(sc, ctx) {
     this.sc = sc; this.ctx = ctx; this.t = 0; this.i = -1; this.cam = new THREE.PerspectiveCamera(34, 1, .06, 900); this.cp = V(); this.cl = V(); this.sh = { t: 0 }; const [k, id] = sc.set.split(':'); this.P = k === 'cell' ? new Cell() : k === 'ring' ? new Ring(this, id, sc) : k === 'camp' ? new Camp(this, id, sc) : new Yard(this, { yard: 'ludus', dawn: 'dawn', night: 'ludusN' }[k] || 'ludus'); this.scene = this.P.scene; this.light = this.P.light; this.A = {}; this.L = [];
-    for (const [q, o] of Object.entries(sc.cast)) this.A[q] = this.make(q, o); this.lines = this.open(sc.lines); engine.setView(this.scene, this.cam); for (let i = 0; i < 30; i++) for (const a of Object.values(this.A)) a.update(1 / 30, this.other(a)); this.cutTo(this.sc.from || 'wide'); this.P.update(.016, 0);
+    for (const [q, o] of Object.entries(sc.cast)) { const a = this.A[q] = this.make(q, o), nm = o.foe ? a.n : null; a.file = sceneFile(q, nm, q === 'me' ? voiceOf({ name: ctx.name, look: ctx.look })[0] : 0); a.f.temper = q === 'me' ? mienOf(ctx.look, voiceOf({ name: ctx.name, look: ctx.look })[0]) : nm ? temperOf(nm) : { naso: 2, vitalis: 1, titus: 1, guard: 0 }[q] ?? 3; } audio.keep([...new Set(Object.values(this.A).map(a => a.file).filter(f => f !== 't-guard'))]); /* the guard never says a word */ this.lines = this.open(sc.lines); engine.setView(this.scene, this.cam); for (let i = 0; i < 30; i++) for (const a of Object.values(this.A)) a.update(1 / 30, this.other(a)); this.cutTo(this.sc.from || 'wide'); this.P.update(.016, 0);
   }
   make(id, o) {
     if (id === 'me') { const c = this.ctx, a = new Actor(this, 'me', { ...o, who: { n: c.name, look: c.look, kit: { ...c.kit, helm: 'none', weapon: o.arms ? c.kit.weapon : undefined, shield: o.arms ? c.kit.shield : undefined, off: o.arms ? c.kit.off : undefined, wooden: o.arms === 'wood' ? 1 : 0, ...(o.arms ? {} : { manica: '', greaves: {}, galerus: 0, body: 'none', pads: 0 }) } } }); return a; }
@@ -127,16 +132,17 @@ export class Drama { // sc {set, sky, cast:{id:{at,yaw,pose}}, lines:[[who,text,
   }
   set(o) { if (o.show) for (const q of [].concat(o.show)) this.vis(this.A[q], true); if (o.hide) for (const q of [].concat(o.hide)) this.vis(this.A[q], false); if (o.go) for (const [q, p] of Object.entries(o.go)) this.A[q]?.walk(...p); if (o.pose) for (const [q, p] of Object.entries(o.pose)) this.A[q]?.setBase(p); } // who is there, and where
   play(n) {
+    this.vo?.stop(.04); this.vo = null; this.pace = 0;
     this.now = n; const root = this.ctx.root; if (n.ask) { this.txt = ''; this.sn = 0; this.w = this.A.me || this.w; this.to = this.last; if (n.cam !== 0) this.cutTo(n.cam || 'me'); root.innerHTML = `<section class="talk ask"><b class="who">${esc(this.ctx.name)}</b><div class="acts">${n.ask.map((q, i) => `<button class="b q" data-a="say" data-v="${i}" ${i ? '' : 'data-f'}>${esc(this.say(q.t))}${q.w ? `<small>${esc(q.w)}</small>` : ''}</button>`).join('')}</div></section>`; return; }
     const [who, raw, o = {}] = n; const a = this.A[who]; if (o.sfx) for (const s of [].concat(o.sfx)) audio.sfx(...[].concat(s)); this.set(o); if (o.act) for (const [q, g] of Object.entries(o.act)) this.A[q]?.gesture(g); if (o.drop !== undefined) engine.grade.fade = o.drop; if (o.music) this.music = o.music; if (o.do) o.do(this);
-    if (a) { this.w = a; this.last = a.id; this.to = o.to; } if (o.g && a) a.gesture(o.g); const c = o.cam || (a ? this.auto(a) : null); if (c) this.cutTo(c, a); this.txt = this.say(raw || ''); this.sn = 0; if (!this.txt) { root.innerHTML = `<section class="talk none"><div class="acts">${this.nextBtn()}</div></section>`; this.hold = o.wait ?? 1.6; return; } this.hold = 0; if (a) a.talkT = this.txt.length / 42;
+    if (a) { this.w = a; this.last = a.id; this.to = o.to; } if (o.g && a) a.gesture(o.g); const c = o.cam || (a ? this.auto(a) : null); if (c) this.cutTo(c, a); this.txt = this.say(raw || ''); this.sn = 0; if (!this.txt) { root.innerHTML = `<section class="talk none"><div class="acts">${this.nextBtn()}</div></section>`; this.hold = o.wait ?? 1.6; return; } this.hold = 0; const q = a && audio.say(a.file, keyOf(raw), { v: 1, close: 1 }); this.vo = q; for (const x of Object.values(this.A)) x.f.talk = null; if (a) { a.S = q; a.talkT = q ? 0 : this.txt.length / 42; a.f.talk = q ? { o: 0, w: .5, shut: 1, beat: 0, loud: mood(raw) === 'loud' } : null; const md = mood(raw); feel(a.f, md === 'loud' ? 'hate' : md === 'ask' ? 'scorn' : 'cold', .45, 2.4); } this.pace = q ? Math.max(20, this.txt.length / q.d) : 0;
     root.innerHTML = `<section class="talk${a ? '' : ' tell'}">${a ? `<b class="who">${esc(o.as || a.n)}</b>` : ''}<p class="tx"><span></span><i></i></p><div class="acts">${this.nextBtn()}</div></section>`; this.el = root.querySelector('.tx'); this.type();
   }
   nextBtn() { return `<button class="b s" data-a="say" data-v="next" data-f>Next</button><button class="b q s" data-a="say" data-v="skip">Skip scene</button>`; }
   type() { if (!this.el) return; const n = Math.min(this.txt.length, Math.floor(this.sn)); if (n === this.tn && this.el._o === this.now) return; this.tn = n; this.el._o = this.now; this.el.children[0].textContent = this.txt.slice(0, n); this.el.children[1].textContent = this.txt.slice(n); if (n >= this.txt.length && this.w) this.w.talkT = 0; }
   choose(i) { const q = this.now?.ask?.[i]; if (!q) return; this.ctx.pick?.(q); const L = this.open(q.go || []); this.lines.splice(this.i + 1, 0, ...L); this.now = null; if (q.say !== 0) { this.w = this.A.me; } this.next(); }
   skip() { const n = this.lines.findIndex((l, i) => l.ask && i > this.i); if (this.now?.ask) return; if (n < 0) { this.end(); return; } for (const l of this.lines.slice(this.i + 1, n)) this.set(l[2] || {}); this.i = n - 1; this.now = null; this.next(); } // a choice is never skipped
-  end() { if (this.ended) return; this.ended = true; this.ctx.root.innerHTML = ''; this.ctx.onend?.(); }
+  end() { if (this.ended) return; this.ended = true; this.vo?.stop(.1); this.ctx.root.innerHTML = ''; this.ctx.onend?.(); }
   vis(a, v) { if (!a) return; a.f.group.visible = v; a.flaps.forEach(x => { if (x.c?.mesh) x.c.mesh.visible = v; if (x.mesh) x.mesh.visible = v; }); }
   // ---- the camera: over a shoulder, close, wide; always from the same side of the two people talking
   auto(a) { const p = this.lastShot; const n = this.sn2 = (this.sn2 || 0) + 1; if (p?.who === a.id && n % 2) return null; return n % 3 === 0 ? 'over' : n % 3 === 1 ? 'close' : 'mid'; }
@@ -156,8 +162,8 @@ export class Drama { // sc {set, sky, cast:{id:{at,yaw,pose}}, lines:[[who,text,
   }
   update(dt, rdt) {
     this.t += dt; const L = Object.values(this.A); for (const a of L) if (a.f.group.visible) a.update(dt, this.other(a)); this.P.update(dt, this.t);
-    if (this.now && !this.now.ask) { if (this.txt) { if (this.sn < this.txt.length) { this.sn += rdt * 46; this.type(); } } else if (this.hold > 0 && (this.hold -= rdt) <= 0) this.next(); }
+    if (this.now && !this.now.ask) { if (this.txt) { if (this.sn < this.txt.length) { this.sn += rdt * (this.pace || 46); this.type(); } } else if (this.hold > 0 && (this.hold -= rdt) <= 0) this.next(); }
     this.frame(rdt); const c = this.cam; c.position.copy(this.cp); c.fov = this.fov * (engine.w < engine.h ? 1.15 : 1); c.lookAt(this.cl); if (this.now) c.setViewOffset(engine.w, engine.h, 0, engine.h * .055, engine.w, engine.h); else c.clearViewOffset(); c.updateProjectionMatrix(); c.updateMatrixWorld(); const at = this.sh.who ? this.sh.who.f.pos : t3.set(this.cl.x, 0, this.cl.z); this.light.follow(this.P.c); this.light.kick(c, at); if (this.dim !== undefined || this.P.S?.stars) { this.light.rimL.intensity = .8; this.light.keyL.intensity = .35; } this.light.sky.position.copy(c.position); const g = engine.grade; g.focus = this.cp.distanceTo(this.cl); g.dof = ['close', 'over', 'mid'].includes(this.sh.k) ? .85 : .4; audio.update(rdt, { crowd: this.sc.noise || 0, wind: this.sc.wind ?? .05, music: this.music ?? this.sc.music ?? 'ludus' });
   }
-  dispose() { this.ended = true; for (const a of Object.values(this.A)) a.dispose(); this.P.dispose(); }
+  dispose() { this.ended = true; this.vo?.stop(.1); for (const a of Object.values(this.A)) a.dispose(); this.P.dispose(); }
 }

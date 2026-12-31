@@ -1,5 +1,8 @@
 // The gladiator school: a colonnaded yard, the post, the racks, and your man in the middle of it.
 import { stuff, grain } from './mats.js';
+import { feel, mienOf } from './faces.js';
+import { voiceOf } from './voices.js';
+export const WHO = { n: '' };
 import * as THREE from 'three';
 import { V, clamp, lerp, damp, dampAngle, rand, smooth, TAU, DEG, noiseTex, rng, pick } from './util.js';
 import { engine } from './engine.js';
@@ -42,8 +45,9 @@ export class Ludus {
     const f = this.sf = new Figure({ ...o.look, hair: 'bald', beard: o.look.beard === 'none' ? 'none' : 'stubble' }, { lo: 1 }); dress(f, { ...o.kit, helm: CLASSES[o.cls].helm }); const up = new THREE.Group(); up.position.y = 1.12; g.add(up); up.add(f.group); f.pose.set(pose(STANCES[CLASSES[o.cls].style], POSES.victory, { shout: 0 })); f.place(V(), 0); const fl = new Flap(f, { col: '#7a5a34', trim: '#7a5a34' }); f.update(.016); capsules(f); for (let i = 0; i < 50; i++) fl.update(1 / 60); f.update(0);
     const bz = new THREE.MeshStandardMaterial({ color: '#7d6a45', metalness: .82, roughness: .36, envMapIntensity: 1.5 }), bc = new THREE.MeshStandardMaterial({ color: '#5f5139', metalness: .55, roughness: .6, side: THREE.DoubleSide }), cast = x => x.userData.cloth ? bc : bz; g.traverse(m => { if (m.isMesh && m.material !== stone) { m.material = Array.isArray(m.material) ? m.material.map(cast) : cast(m.material); m.castShadow = true; m.receiveShadow = true; } }); this.sfl = fl; g.position.set(4.4, 0, -5.6); g.rotation.y = -.5; this.scene.add(g);
   }
-  set(look, kit, cls, way) { if (way) this.way = way; this.look = look; this.kit = kit; this.cls = cls; if (!this.fig) { this.fig = new Figure(look); this.scene.add(this.fig.group); this.fig.place(V(), 0); this.fig.yaw = .1; } else this.fig.setLook(look); this.redress(); }
-  setLook(look) { this.look = look; this.fig.setLook(look); this.redress(); }
+  set(look, kit, cls, way) { if (way) this.way = way; this.look = look; this.kit = kit; this.cls = cls; if (!this.fig) { this.fig = new Figure(look); this.scene.add(this.fig.group); this.fig.place(V(), 0); this.fig.yaw = .1; } else this.fig.setLook(look); this.mien(); this.redress(); }
+  mien() { const T = mienOf(this.look, voiceOf({ name: WHO.n, look: this.look })[0]); if (this.fig.temper !== undefined && this.fig.temper !== T) feel(this.fig, ['hate', 'cold', 'scorn', 'grief'][T], .9, 1.8); this.fig.temper = T; } // his face changes as you pick
+  setLook(look) { this.look = look; this.fig.setLook(look); this.mien(); this.redress(); }
   setKit(kit, cls) { this.kit = kit; if (cls) this.cls = cls; this.redress(); }
   redress() { const f = this.fig; f.setHair && 0; dress(f, this.bare ? { ...this.kit, helm: 'none' } : this.kit); (this.fl2 || []).forEach(x => x.dispose()); const cl = { col: this.kit.cloth, trim: '#d9b45a', pattern: this.kit.clothPat, cut: this.kit.cut }; this.fl2 = [new Flap(f, cl)]; { const s = CLASSES[this.cls].style, G = GUARDS[this.way?.st], W = WALKS[this.way?.wk] || {}, b = MANNER[this.cls], k = n => (b[n] ?? 1) * (W[n] ?? 1); this.st = CARRY[this.cls] ? pose(STANCES[s], CARRY[this.cls]) : STANCES[s]; if (G) this.st = pose(this.st, { ...G.body, ...(s === 'trident' || s === 'spear' ? {} : G.arm) }); f.mn = { ...b, cad: k('cad'), lift: k('lift'), sway: k('sway'), roll: k('roll'), twist: k('twist'), bob: k('bob'), hop: k('hop'), wv: k('wv'), limp: W.limp || b.limp || 0 }; } f.uSkin.uDirt.value = .1; if (!this.P.on) this.idle(true); }
   idle(snap) { this.mode = 'idle'; this.fig.vel.set(0, 0, 0); this.fig.walking = false; this.base = pose(calm(this.fig), this.fig.gear.weaponSpec?.low ? POSES.planted : POSES.idleA); if (this.kit.off) this.base = pose(this.base, { l: [.22, -.92, .12], ld: [-.1, -.72, .7], lk: [.5, 0, .5] }); if (snap) { this.fig.pose.set(this.base); this.fig.place(this.fig.pos.clone(), this.fig.yaw); this.fig.snap = true; this.fl2.forEach(x => x.reset()); } }
