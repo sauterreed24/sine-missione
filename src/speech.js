@@ -35,7 +35,7 @@ export function script() {
 export const plain = t => t.replace(/,? ?\{name\}/g, ''); // a name nobody could record beforehand is left out of the spoken line
 /** The story scenes: who says what. Your own lines go to all eight voices. */
 export function scenes(SCENES, NAMES) {
-  const out = {}, tm = { naso: 2, ursio: 3, vitalis: 1, melitta: 3, guard: 0, titus: 1 }, put = (f, t, m) => { if (t && !/\{(?!name)/.test(t)) (out[f] ||= { tm: m, L: {} }).L[keyOf(t)] = plain(t); };
+  const out = {}, tm = { naso: 2, ursio: 3, vitalis: 1, melitta: 3, guard: 0, titus: 1 }, put = (f, t, m) => { if (t && !/\{(?!name)/.test(t) && /\p{L}/u.test(plain(t)) /* only a name: nothing to record */) (out[f] ||= { tm: m, L: {} }).L[keyOf(t)] = plain(t); };
   const S = new Proxy({}, { get: (o, k) => k === Symbol.toPrimitive ? () => 1 : k === 'cls' ? 'murmillo' : k === 'name' ? 'Aulus' : k in o ? o[k] : S0 }), S0 = {};
   for (const id in SCENES) { const sc = SCENES[id], cast = sc.cast || {}, go = l => { if (typeof l === 'function') { try { go(l(S)); } catch { } } else if (Array.isArray(l)) { if (typeof l[0] === 'string' && typeof l[1] === 'string') { const w = l[0], c = cast[w]; if (!w) return; if (w === 'me') { for (let b = 0; b < 8; b++) put('v' + b, l[1], temperOf('', b)); } else { const n = c?.foe ? NAMES(c.foe) : null; put(n ? slug(n) : 't-' + w, l[1], n ? temperOf(n) : tm[w] ?? 3); } } else l.forEach(go); } else if (l && typeof l === 'object') { go(l.then || []); go(l.else || []); for (const q of l.ask || []) go(q.go || []); } }; go(sc.lines || []); }
   return out;
