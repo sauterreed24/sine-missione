@@ -139,9 +139,9 @@ def main():
                     x=trim(x)
                     if len(x)<.25*SR: continue
                     h=heard(ear(x),t); f,sd=tune(x); r=f/base; m=mark(x); sec=len(x)/SR; cps=len(plain(t))/sec
-                    s=3*min(h,.95)+.5*min(m,3.9)+.35*min(sd/want,1.15)-2.2*max(0,lo-r,r-hi)-2*max(0,f/top-1)-.12*max(0,sd-8)-(.5 if cps>25 or cps<4.5 and sec>1.6 else 0)-3.2
+                    s=3*min(h,.95)+.5*min(m,3.9)+.35*min(sd/want,1.15)-2.2*max(0,lo-r,r-hi)-2*max(0,f/top-1)-.12*max(0,sd-8)-(3 if sec>2.2+.125*len(t) else 0)-(.5 if cps>25 or cps<4.5 and sec>1.6 else 0)-3.2
                     if best is None or s>best[0]: best=(s,x,dict(q=q,h=round(h,2),f=round(f),r=round(r,2),sd=round(sd,1),m=round(m,2),sec=round(sec,2),k=k))
-                    if h>.88 and lo*.95<=r<=hi*1.05 and f<top and sd>want*.55 and m>3: break
+                    if h>.88 and sec<=2.2+.125*len(t) and lo*.95<=r<=hi*1.05 and f<top and sd>want*.55 and m>3: break
                 s,x,B=best; g=want/max(B['sd'],.8)
                 if g>1.1 and len(x)>.5*SR: x=act(x,up=0,wide=min(1.65,g),force=0,rasp=0,stretch=1,fall=0,top=top*1.3); B['sd2']=round(tune(x)[1],1)        # still too flat: the same words, the same breath, a wider tune
                 B['s']=round(s,2); np.save(cache+'.npy',x.astype(np.float16)); json.dump(B,open(cache+'.json','w'))
