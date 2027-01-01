@@ -34,7 +34,7 @@ const ALL = {
     Not one step closer|D J K|c5_*|push|Two thrusts that put him back where he belongs.
     Shield and shaft|K K I|c6_*|turn|The shield hides the spear. He finds it with his thigh.
     Needlework|J J J ! J !|flo_*|wind|High, low, high: three thrusts before he can move his shield.
-    Lifted off the sand|K . K|c8_*|up|One slow push, a breath, and then the whole of your back behind it.`),
+    Lifted off the sand|J J J . K|c8_*|up|Three thrusts, a breath, and then the whole of your back behind it.`),
   secutor: L('secutor', `
     Helmet and gut|J J K|buttGut|hard|The smooth helmet in his face, the sword under his ribs.
     Brow to brow|J K J|c2_*|wind|You kick him off, then meet him with your head.
