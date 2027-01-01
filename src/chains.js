@@ -52,8 +52,14 @@ export function forge(name, code, o = {}) {
   });
   MOVES[name] = { name, k, hit, root, dur: +(Math.max(end + (last ? .40 : .26), k.at(-1)[0] + .14)).toFixed(3), next: +(end + (last ? .26 : .07)).toFixed(3), cost: last ? 14 : 7, chain: 1, fl, ...(sp ? { spun: sp } : {}), ...(orb.length ? { orb } : {}), ...(o.x || {}) }; return MOVES[name];
 }
-// ---- yours. Four chains on four sets of keys, the same for every class. name | the blows after the first ones | what it is
-export const KEYS3 = ['JJKJKK', 'JKJJKJK', 'JJJKJJKK', 'KJJKJK'], FROM = [2, 2, 3, 2];
+// ---- yours. Four chains on four sets of keys, and no two classes share one: the shield men put the skill key in, the quick men hammer the light one, the spear counts its thrusts.
+// name | the blows after the first ones | what it is
+export const KEYS = {
+  murmillo: ['JJIJIK', 'JKIIJKK', 'JJJKIJIK', 'KJIKIK'], thraex: ['JJKKJK', 'JKJKJJK', 'JJJJKJKK', 'KJJJKK'], hoplomachus: ['JJKJJK', 'JKKJIJK', 'JJJIJKKK', 'KJKIJK'], secutor: ['JJJKJK', 'JKJIKJK', 'JJKJKKJK', 'KKJJKK'],
+  retiarius: ['JJJKIK', 'JKIJJKK', 'JJKJIJKK', 'KJJKIK'], dimachaerus: ['JJKJKJ', 'JKJJJKK', 'JJJKJJJK', 'KJKJJK'], provocator: ['JJIKIK', 'JKJKIJK', 'JJJKKIJK', 'KJIJKK'], scissor: ['JJKIKK', 'JKKJKIK', 'JJJIJIKK', 'KJJKKK'],
+}, FROM = [2, 2, 3, 2];
+// the last keys of his three answers
+const TAIL = ['JKK', 'JIK', 'JJK', 'JKI', 'JJI', 'JKJ', 'JIJ', 'JJJ'], ORDER = Object.keys(KEYS), TURN = [[0, 2, 1, 5, 4, 7, 6, 3], [6, 5, 0, 2, 3, 1, 4, 7], [1, 7, 2, 0, 6, 5, 3, 4]], tail = (cls, b) => TAIL[TURN[b][ORDER.indexOf(cls)]];
 const D = {
   murmillo: `
     The falling gate|so+st sw su js:dg|Shield, shield, shield. Then you drop on him.
@@ -184,7 +190,7 @@ const D = {
     Butcher's hour|hd+hq kn lw:o st+hd:r|Hook, knee, hook. The shield goes with the last.
     Red scissors|rl+hq sl2 hq+st ch:db|It closes on his arm, his leg, and his neck.`,
 };
-// ---- the answers. The same three keys for everybody, but only straight after a parry (P), out of a dodge (D) or at a run (R)
+// ---- the answers. Three keys each, and only straight after a parry (P), out of a dodge (D) or at a run (R)
 export const DOORS = {}, GATES = ['P', 'D', 'R']; const A3 = {
   murmillo: `
     Answer in iron|so+st su:u|You catch his blow and give it back under his chin.
@@ -222,11 +228,11 @@ export const DOORS = {}, GATES = ['P', 'D', 'R']; const A3 = {
 export const CHAINS = {};
 for (const cls in D) CHAINS[cls] = D[cls].split('=').map((g, a) => g.trim().split('\n').map((r, b) => {
   const [n, w, d] = r.trim().split('|'), W = w.split(' '), id = `${cls}_${a}${b}`, ms = W.map((x, i) => { const nm = `x_${id}_${i}`; forge(nm, x, { last: i === W.length - 1 }); return nm; }), end = MOVES[ms.at(-1)];
-  if (W.length !== KEYS3[a].length - FROM[a]) throw Error('chain length ' + n);
-  return { id, cls, slot: a, opt: b, n, p: KEYS3[a], show: [...KEYS3[a]], from: FROM[a], ms, m: ms.at(-1), codes: W, fx: FXK[[...end.fl].reverse().find(c => FXK[c])] || 'push', d, lv: a };
+  const p = KEYS[cls][a]; if (W.length !== p.length - FROM[a]) throw Error('chain length ' + n);
+  return { id, cls, slot: a, opt: b, n, p, show: [...p], from: FROM[a], ms, m: ms.at(-1), codes: W, fx: FXK[[...end.fl].reverse().find(c => FXK[c])] || 'push', d, lv: a };
 })); for (const k in CHAINS) for (const g of CHAINS[k]) for (const c of g) c.steps = c.ms.map((m, i) => ({ chain: c, n: c.n, p: c.p, m, i, k: c.from + i + 1, of: c.p.length, mid: i < c.ms.length - 1 }));
 for (const cls in A3) DOORS[cls] = A3[cls].trim().split('\n').map((r, b) => {
-  const [n, w, d] = r.trim().split('|'), W = w.split(' '), id = `${cls}_a${b}`, p = GATES[b] + 'JKK', ms = W.map((x, i) => { const nm = `x_${id}_${i}`; forge(nm, x, { last: i === W.length - 1 }); return nm; }), end = MOVES[ms.at(-1)];
+  const [n, w, d] = r.trim().split('|'), W = w.split(' '), id = `${cls}_a${b}`, p = GATES[b] + tail(cls, b), ms = W.map((x, i) => { const nm = `x_${id}_${i}`; forge(nm, x, { last: i === W.length - 1 }); return nm; }), end = MOVES[ms.at(-1)];
   const c = { id, cls, door: GATES[b], slot: 4, opt: b, n, p, show: [...p], from: 2, ms, m: ms.at(-1), codes: W, fx: FXK[[...end.fl].reverse().find(c => FXK[c])] || 'push', d, lv: 1 }; c.steps = ms.map((m, i) => ({ chain: c, n, p, m, i, k: 3 + i, of: 4, mid: i < ms.length - 1 })); return c;
 });
 // ---- theirs. Every mini boss, champion and legend has cuts of his own, a heavy blow of his own, and long chains nobody else has.

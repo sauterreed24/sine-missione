@@ -1,4 +1,5 @@
 // Arms and armour, modelled in code. Weapons: grip at origin, +Y to the tip, +Z the cutting edge. Shields: grip at origin, +Z outward. Helmets: origin at eye level, centre of the skull.
+import { girth } from './grip.js';
 import { engine } from './engine.js';
 import * as THREE from 'three';
 import { V, clamp, lerp, smooth, TAU, noiseTex } from './util.js';
@@ -227,8 +228,8 @@ export function hold(fig, obj, s, isTube, isShield) { // rigid mount in the fist
   const b = fig.B[s], j = fig.shape.j, W = j['hand_' + s], g = new THREE.Group(); g.add(obj); const m = new THREE.Matrix4();
   if (isShield) { const Z = b.fd.clone(), X = b.g.clone().negate(), Y = V().crossVectors(Z, X); m.makeBasis(X, Y, Z); g.position.copy(W).add(b.G); }
   else if (isTube) { /* a sleeve of steel over the forearm and the fist: it goes where the forearm goes */ const Y = b.b.clone().normalize(), X = b.g.clone(); X.addScaledVector(Y, -X.dot(Y)).normalize(); const Z = V().crossVectors(X, Y); m.makeBasis(X, Y, Z); g.position.copy(W).addScaledVector(Y, b.G.length() * .9); }
-  else { const Y = b.g.clone(), Z = b.fd.clone(), X = V().crossVectors(Y, Z); m.makeBasis(X, Y, Z); g.position.copy(W).add(b.G); }
-  g.quaternion.setFromRotationMatrix(m); if (isTube) g.userData.tube = s; fig.attach(g, (isTube ? 'lowerarm_tw_' : 'grip_') + s); g.userData.obj = obj; g.userData.side = s;
+  else { const Y = b.g.clone(), Z = b.fd.clone(), X = V().crossVectors(Y, Z); m.makeBasis(X, Y, Z); g.position.copy(W).add(b.G).addScaledVector(Y, .013); /* the whole fist sits below the guard */ }
+  g.quaternion.setFromRotationMatrix(m); if (isTube) g.userData.tube = s; fig.attach(g, (isTube ? 'lowerarm_tw_' : 'grip_') + s); g.userData.obj = obj; g.userData.side = s; g.userData.R = isShield || isTube ? .0135 : girth(obj); fig.grasp();
   // its outermost points, seen from the wrist: enough to feel where it touches the ground
   const pts = [], v = V(); obj.updateMatrixWorld(true); obj.traverse(o => { const p = o.isMesh && o.geometry.attributes.position; if (p) for (let i = 0; i < p.count; i += p.count > 900 ? 3 : 1) pts.push(v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).clone()); }); const sup = new Set(); for (let x = -1; x < 2; x++) for (let y = -1; y < 2; y++) for (let z = -1; z < 2; z++) if (x || y || z) { let b = -1e9, q = null; for (const p of pts) { const d = p.x * x + p.y * y + p.z * z; if (d > b) { b = d; q = p; } } if (q) sup.add(q); } g.userData.sup = [...sup].map(p => p.clone().applyMatrix4(g.userData.local).sub(W)); return g;
 }
