@@ -32,9 +32,9 @@ It needs WebGL 2, which current Chrome, Edge, Firefox and Safari all have. The f
 
 - Eight historical classes you can switch between, each with a power only it has.
 - 40 opponents, each with his own body, gear, voice and habits you can learn and beat.
-- Every line is spoken aloud: the face-offs, the threats in the middle of a fight, the last words and the story. You pick your own man's voice and expression.
-- Eleven champions with their own music, scenes, tricks and a second fight when you break them, and a contender before each one.
-- 96 long combos, six to eight keys each: twelve for every class, of which you carry four into the arena. Three answers for each class, straight out of a parry, a dodge or a run, and a set of short ones that are always with you. Every contender, champion and famous name has cuts, a heavy blow and long chains that nobody else has. All on the Combos page.
+- Every line is spoken aloud, and the men growl, sneer, plead and roar: the face-offs, the threats in the middle of a fight, the last words and the story. You pick your own man's voice and expression.
+- Eleven champions with their own music, a dark brass-and-drums theme while the two of you talk, scenes, tricks and a second fight when you break them, and a contender before each one.
+- 96 long combos, six to eight keys each: twelve for every class, of which you carry four into the arena. No two classes share the same keys. Three answers for each class, straight out of a parry, a dodge or a run, and a set of short ones that are always with you. Every contender, champion and famous name has cuts, a heavy blow and long chains that nobody else has. All on the Combos page.
 - A face-off before every fight and a last word after it. What they say depends on who he is, your class and what happened last time.
 - Fifteen real men whose names came down to us, among them Spartacus, Flamma, Spiculus, Commodus, and Priscus and Verus as a pair. A card says what is known and what was made up.
 - Something to use or fear in every arena: fire bowls, spikes, a chained bear, lightning, mud, an earthquake.
@@ -87,7 +87,7 @@ Find the rhythm: tap once, just as your cut lands, and the next one comes faster
 
 Watch the ring beside your opponent. Gold: guard as it closes. Red: dodge, it goes through a guard. Green: hit back now.
 
-Every class has four long combo slots, and three combos to choose from for each: pick them on the Combos page (school, pause and practice). Every key is a blow of its own, up to a finisher that throws him, floors him or knocks his guard away. The same one again and again hurts less, so mix them. Straight after a parry, a dodge or at a run, J K K is an answer of its own. There are short ones too, such as Space K. The page also lists his, as you see them, and in practice you can pick one and the keys light up as you play them.
+Every class has four long combo slots, and three combos to choose from for each: pick them on the Combos page (school, pause and practice). Each class has keys of its own, and some use the skill key (I) in the middle. Type as fast as you like: the keys wait their turn. A scratch from him no longer breaks a combo once it runs, but a heavy blow you walk into still does. Every key is a blow of its own, up to a finisher that throws him, floors him or knocks his guard away. The same one again and again hurts less, so mix them. Straight after a parry, a dodge or at a run, J K K is an answer of its own. There are short ones too, such as Space K. The page also lists his, as you see them, and in practice you can pick one and the keys light up as you play them.
 
 **Link your combos.** Press on as the last blow lands and he stays on his feet for your next combo. Each one you link ends harder than the one before, and the screen counts every hit, from Brutal at 6 to God of the sand at 28. Stop pressing and he goes down for it.
 
@@ -144,6 +144,7 @@ python3 -m http.server 8000 -d sine-missione
 | `src/entry.js` | How each champion comes on to the sand, and what he says in the fight |
 | `src/own.js` | The brutal strike each class has to itself |
 | `src/perks.js` | What the upgrades do in the middle of a fight |
+| `src/grip.js` | Closes each finger round whatever the hand holds |
 | `src/spree.js` | Counts a run of hits and links one combo to the next |
 | `src/combos.js`, `src/combopage.js` | Every combo list, and the page that shows them |
 | `src/banter.js`, `src/words.js` | What the men say before and after a fight, for every matchup |
