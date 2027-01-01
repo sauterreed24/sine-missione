@@ -80,7 +80,7 @@ export class Brain {
   beastly(f, dt, D, k) { // men beside you mind the animal's rush
     if (f.state === 'attack' && f.foe === this.me && this.swing !== f.t0ref()) { const e = f.eta(); if (e < .5) { this.swing = f.t0ref(); if (Math.random() < lerp(.4, .85, k)) this.react = { a: f.mv.red || Math.random() < .5 ? 'evade' : 'block', t: Math.max(.02, e - .1), hold: .5 }; } } return 0; }
   // his turn: he is on his feet again, or you have run out, and he comes straight back with a combo of his own. Quick cuts will not stop him, so guard it, slip it or parry it
-  mine() { const m = this.me; if (!(m.hp > 0) || m.beast || m.w.gentle || !m.armed || this.due > 0 || Math.random() > lerp(.7, 1, this.sk)) return; this.due = 2.6; this.rest = this.coy = this.chain = this.easy = this.spent = 0; this.guard = 0; this.react = null; this.cbT = -9; this.next = rand(.04, .22); m.w.sfx?.('yell', m.pos, .6, m); }
+  mine() { const m = this.me; if (!(m.hp > 0) || m.beast || m.w.gentle || !m.armed || this.due > 0 || this.t - (this.mineT ?? -9) < 6 || Math.random() > lerp(.7, 1, this.sk)) return; this.mineT = this.t; this.due = 2.6; this.rest = this.coy = this.chain = this.easy = this.spent = 0; this.guard = 0; this.react = null; this.cbT = -9; this.next = rand(.04, .22); m.w.sfx?.('yell', m.pos, .6, m); }
   freed() { this.rest = 0; this.react = null; this.guard = 0; this.chain = 0; this.next = Math.random() < lerp(.45, 1, this.sk * 1.6) ? .05 : .5; if (this.next < .1) this.punish = .6; }
   answer() { this.rest = 0; this.react = null; this.guard = 0; this.chain = 0; if (Math.random() < lerp(.45, 1, Math.min(1, this.sk * 1.9))) { this.next = .02; this.punish = .7; } }
   strike(D, R, open, f, k, down, to, sd) {
