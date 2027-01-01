@@ -11,6 +11,6 @@ export class Spree {
   // the last blow of a combo has landed, and then he goes down for it
   combo(c) { this.links++; this.names.push(c.n); if (this.links > 1) this.m.w.ev('chained', this.m, this, c); }
   floored(all) { if (this.links > (all ? 0 : 1)) { this.cash = 1; this.m.w.ev('cash', this.m, this); } }
-  stop(hurt) { if (!this.hits) return; if (!hurt && this.hits >= 5) this.foe?.brain?.mine?.(); /* you have had your turn */ const best = this.m.stats; best.run = Math.max(best.run || 0, this.hits); best.links = Math.max(best.links || 0, this.links); this.m.w.ev('runend', this.m, { hits: this.hits, links: this.links, dmg: this.dmg, rank: this.rank, cash: this.cash, hurt }); this.clear(); }
+  stop(hurt) { if (!this.hits) return; if (!hurt && this.hits >= 4) this.foe?.brain?.mine?.(); /* you have had your turn */ const best = this.m.stats; best.run = Math.max(best.run || 0, this.hits); best.links = Math.max(best.links || 0, this.links); this.m.w.ev('runend', this.m, { hits: this.hits, links: this.links, dmg: this.dmg, rank: this.rank, cash: this.cash, hurt }); this.clear(); }
   tick(dt) { if (this.hits && (this.t += dt) > this.gap) this.stop(); }
 }
