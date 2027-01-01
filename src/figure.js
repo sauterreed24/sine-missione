@@ -51,7 +51,7 @@ export class Figure {
   }
   attach(obj, bone) { obj.userData.bone = this.D.bi[bone]; obj.userData.local = null; obj.updateMatrix(); obj.userData.local = obj.matrix.clone(); obj.matrixAutoUpdate = false; this.group.add(obj); this.att.push(obj); this.grasp(); obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } }); return obj; }
   detach(obj) { this.group.remove(obj); this.att = this.att.filter(x => x !== obj); this.grasp(); }
-  grasp() { for (const s of 'lr') { const g = this.att.filter(o => o.userData.bone === this.D.bi['grip_' + s]); this.held[s] = !g.length ? 0 : g.some(o => o.userData.sheet) ? 2 : 1; } } // 0 an empty hand, 1 a handle, 2 a shield
+  grasp() { for (const s of 'lr') { const g = this.att.filter(o => o.userData.bone === this.D.bi['grip_' + s] || o.userData.tube === s); this.held[s] = !g.length ? 0 : g.some(o => o.userData.sheet) ? 2 : 1; } } // 0 an empty hand, 1 a handle, 2 a shield
   bind() {
     const j = this.shape.j, J = this.J = [...this.D.bones, 'hand_l', 'hand_r'].map(n => j[n]); this.B = {};
     for (const s of 'lr') { const S = j['upperarm_' + s], E = j['lowerarm_' + s], W = j['hand_' + s], a = E.clone().sub(S), b = W.clone().sub(E), ax = a.clone().cross(b).normalize();
@@ -190,6 +190,9 @@ export class Figure {
   keepClear(dt) {
     const cw = this.clearW = damp(this.clearW || 0, this.clear ? 1 : 0, 14, dt); if (cw < .02) { this.give = 0; return; }
     const bi = this.D.bi, W = this.wp, Q = this.wq, fl = .010 + this.elev;
+    for (const o of this.att) { const s = o.userData.tube; if (!s || !o.userData.sup) continue; const h = bi['hand_' + s], tw = bi['lowerarm_tw_' + s], e = bi['lowerarm_' + s]; // a blade strapped to the forearm: the whole forearm comes up, from the elbow
+      for (let it = 0; it < 4; it++) { let c = 0, lo = 0; t5.set(0, 0, 0); for (const p of o.userData.sup) { t1.copy(p).applyQuaternion(Q[tw]).add(W[h]); const d = fl - t1.y; if (d > 0) { t5.addScaledVector(t1.sub(W[e]), d); c += d; lo = Math.max(lo, d); } } if (lo < .004) break; t5.multiplyScalar(1 / c); const L = t5.length(); if (L < .05) break; t2.set(t5.x, 0, t5.z); if (t2.lengthSq() < .0016) break; t2.cross(UP).normalize(); q1.setFromAxisAngle(t2, (Math.asin(clamp((t5.y + lo) / L, -1, 1)) - Math.asin(clamp(t5.y / L, -1, 1))) * cw);
+        for (const i of [e, tw, h, bi['grip_' + s], ...this.fingers[s].flat()]) { if (i !== e) W[i].sub(W[e]).applyQuaternion(q1).add(W[e]); Q[i].premultiply(q1); } } }
     for (const s of ['l', 'r']) { const h = bi['hand_' + s], gr = bi['grip_' + s];
       for (let it = 0; it < 4; it++) { let c = 0, lo = 0; t5.set(0, 0, 0); for (const o of this.att) if (o.userData.bone === gr && o.userData.sup) for (const p of o.userData.sup) { t1.copy(p).applyQuaternion(Q[gr]).add(W[gr]).sub(W[h]); const d = fl - W[h].y - t1.y; if (d > 0) { t5.addScaledVector(t1, d); c += d; lo = Math.max(lo, d); } }
         if (lo < .004) break; t5.multiplyScalar(1 / c); const L = t5.length(); if (L < .05) break; t2.set(t5.x, 0, t5.z); if (t2.lengthSq() < .0016) t2.set(t5.x + Math.sin(this.yaw) * .05, 0, t5.z + Math.cos(this.yaw) * .05); t2.cross(UP).normalize(); q1.setFromAxisAngle(t2, (Math.asin(clamp((t5.y + lo) / L, -1, 1)) - Math.asin(clamp(t5.y / L, -1, 1))) * cw);

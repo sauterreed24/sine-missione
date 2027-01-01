@@ -68,7 +68,7 @@ export class Beast {
     if (this.next <= 0 && Math.abs(this.angTo(f.pos)) < .8) { const o = this.sp.moves.filter(n => { const m = MV[n]; return D < m.range && D > (m.min || 0); }); if (o.length) { this.next = rand(.6, 1.5) * lerp(1.3, .7, k) * (this.hp < this.maxHp * .4 ? .7 : 1); this.attack(pick(o)); } else if (D < 1.2) { this.next = .1; this.attack('swipe'); } }
   }
   update(dt) {
-    if (this.dragT > 0) this.dragT -= dt; if (this.bleed > 0 && this.hp > 1 && this.w.live) { this.bleed -= dt; this.hp = Math.max(1, this.hp - dt * 2.1 * clamp(this.maxHp / 230, 1, 2)); }
+    if (this.dragT > 0) this.dragT -= dt; if (this.bleed > 0 && this.hp > 1 && this.w.live) { this.bleed -= dt; this.hp = Math.max(1, this.hp - dt * 2.5 * clamp(this.maxHp / 274, 1, 2)); }
     this.t += dt; this.comboT += dt; this.inv = Math.max(0, this.inv - dt); this.riposteT = Math.max(0, this.riposteT - dt); this.poise = Math.max(0, this.poise - dt * .35); this.open = Math.max(0, (this.open || 0) - dt); this.flinch = Math.max(0, (this.flinch || 0) - dt * 3.5); this.ghost = this.ghost > this.hp ? Math.max(this.hp, this.ghost - dt * 40) : this.hp; const p = this.pose, T = { drop: 0, rise: 0, pitch: 0, roll: 0, neck: 0, head: 0, hYaw: 0, jaw: .05, bend: 0, flex: 0, reach: 0, air: 0, pl: ZERO, pr: ZERO }, f = this.foe; let rate = 9, turnK = 3.6, v = null; this.rateTurn = 0;
     if (this.script) { this.script(dt); this.motion(dt, T, 6); return; }
     if (f && this.hp > 0) { T.hYaw = clamp(this.angTo(f.pos), -.9, .9); }

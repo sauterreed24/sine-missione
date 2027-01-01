@@ -38,7 +38,7 @@ export function ownStep(M, B, dt, go, h) { // h: hit (the blow that goes through
   const { a, b, d } = B, { sd, fr, full, bone, chest } = h, y = B.y, back = y + Math.PI, face = (x = 0, v = -.02, z = .11) => bone('head', x, v, z);
   const bleed = (at, v, k) => { if (full) M.fx.blood(at, v, k); }, cut = (at, dir, l, w = .010) => { if (full) { b.fig.gash(at, dir, l, w); b.fig.wound(at, .05); } }, spurt = (name, p, dir, t, k) => { if (!full) return; const o = V(); M.fx.spurt(() => b.fig.pointOn(name, p, o), () => dir.clone().applyQuaternion(b.fig.wq[b.fig.D.bi[name]]), t, k); };
   const smash = (at, k, spray) => { M.sfx('bash', at, 1); M.sfx('crack', at, 1); M.sfx('crunch', at, .9); M.impact(k, at, d); b.fig.pain = 1; if (b.gear.helm) M.fx.sparks(at, d, 22); else if (full) { M.fx.blood(at, spray, .6); b.fig.wound(face(0, .02), .03); b.fig.splash(at, .08, 14, .006); } };
-  const helmOff = v => { if (b.gear.helm && b.helmHp < 40 && !b.boss) { b.helmHp = 0; b.flyOff('helm', v); M.ev('helmoff', b); } };
+  const helmOff = v => { if (b.gear.helm && b.helmHp < 47 && !b.boss) { b.helmHp = 0; b.flyOff('helm', v); M.ev('helmoff', b); } };
   if (B.cls === 'murmillo') { // the rim of the big shield comes up under his jaw, and the short sword goes in where his guard was
     if (go(0, .22)) { B.R = .74; M.pose(a, HANDS.rimUp, 30, y); M.sfx('swing', a.pos, .9); M.sfx('yell', a.pos, .9, a); }
     if (go(1, .30)) { const at = face(0, -.08); smash(at, .8, V(d.x * .2, 1.1, d.z * .2)); M.sfx('wood', at, 1); M.pose(b, { ...REACT.headB, ...OFF, hy: -.02, cPitch: -.42, nPitch: -.6 }, 22, back); helmOff(V(d.x * .4, 1, d.z * .4)); audio.crowd('ooh', .9); }
