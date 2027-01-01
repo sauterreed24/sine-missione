@@ -1,4 +1,4 @@
-// How each champion comes on to the sand. No two do it the same way: the first seconds belong to him alone, then his music starts and the town sees his face.
+// How each champion comes on to the sand. No two do it the same way: the first seconds belong to him alone, then the low brass comes up and the town sees his face. His own music waits for the fight.
 import { V, rand } from './util.js';
 import { POSES } from './moves.js';
 import { audio } from './audio.js';

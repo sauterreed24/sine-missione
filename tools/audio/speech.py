@@ -145,6 +145,7 @@ def main():
                 s,x,B=best; g=want/max(B['sd'],.8)
                 if g>1.1 and len(x)>.5*SR: x=act(x,up=0,wide=min(1.65,g),force=0,rasp=0,stretch=1,fall=0,top=top*1.3); B['sd2']=round(tune(x)[1],1)        # still too flat: the same words, the same breath, a wider tune
                 B['s']=round(s,2); np.save(cache+'.npy',x.astype(np.float16)); json.dump(B,open(cache+'.json','w'))
+            if B['f']>top*.88: x=act(x,up=12*np.log2(top*.84/B['f']),wide=1,force=0,rasp=0,stretch=1,fall=0,top=top*1.5)       # a big man's roar cracks before it squeals
             y=trim(treat(trim(x),loud,grit)); d=len(y)/SR; f=f'{work}/{n}.{os.getpid()}.mp3'
             subprocess.run(['ffmpeg','-v','error','-y','-f','s16le','-ar',str(SR),'-ac','1','-i','-','-c:a','libmp3lame','-b:a','40k','-id3v2_version','0',f],input=(np.clip(y,-1,1)*32767).astype('<i2').tobytes(),check=True); z=open(f,'rb').read(); os.remove(f)
             tab[key]=[len(sheet),len(z),round(d,2),mouth(y)]; sheet+=z; at+=d; book.append({**B,'t':t})     # every line is a small mp3 of its own, one after another in the file
