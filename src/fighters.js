@@ -6,14 +6,14 @@
 // proud: poses after he lands one. circle: keeps walking round you. runs: keeps his distance. tire: spends himself early. learn: reads what you repeat sooner. skillful: uses his class's skill more often.
 // the frames men are born with; look.frame or look.build picks one
 export const BODIES = {
-  athlete: { sh: .020, ch: 1.05, wa: .96, ne: 1.15, ar: 1.08, fo: 1.06, th: 1.05, ca: 1.09, hd: .98 },
-  bull: { sh: .034, ch: 1.11, wa: 1.0, ne: 1.28, ar: 1.18, fo: 1.13, th: 1.11, ca: 1.14, hd: .97, lg: .98 },
-  barrel: { sh: .022, ch: 1.13, wa: 1.14, be: .055, hp: 1.05, ne: 1.24, ar: 1.13, fo: 1.08, th: 1.06, ca: 1.12, lg: .955 },
-  long: { sh: .022, wa: .93, ch: 1.02, ar: 1.02, fo: 1.04, th: 1.0, ca: 1.05, lg: 1.05, al: 1.04, ne: 1.12, hd: .98 },
-  wiry: { sh: .010, wa: .89, ch: .99, ar: .95, fo: 1.01, th: .95, ca: 1.01, ne: 1.04, lg: 1.02 },
-  wedge: { sh: .038, ch: 1.10, wa: .92, hp: .96, ar: 1.14, fo: 1.10, th: 1.04, ca: 1.10, ne: 1.20, hd: .98 },
-  giant: { sh: .040, ch: 1.13, wa: 1.02, ar: 1.19, fo: 1.16, th: 1.09, ca: 1.14, ne: 1.26, lg: 1.05, al: 1.04, hd: .99 },
-  squat: { sh: .032, ch: 1.12, wa: 1.06, ar: 1.16, fo: 1.14, th: 1.10, ca: 1.14, ne: 1.24, lg: .92, al: .98 },
+  athlete: { sh: .030, ch: 1.10, wa: .95, ne: 1.22, ar: 1.17, fo: 1.11, th: 1.09, ca: 1.11, hd: .97 },
+  bull: { sh: .044, ch: 1.16, wa: 1.0, ne: 1.36, ar: 1.27, fo: 1.17, th: 1.15, ca: 1.16, hd: .96, lg: .97 },
+  barrel: { sh: .032, ch: 1.17, wa: 1.13, be: .050, hp: 1.05, ne: 1.32, ar: 1.21, fo: 1.13, th: 1.11, ca: 1.14, hd: .97, lg: .95 },
+  long: { sh: .031, wa: .93, ch: 1.07, ar: 1.11, fo: 1.08, th: 1.05, ca: 1.07, lg: 1.03, al: 1.03, ne: 1.19, hd: .96 },
+  wiry: { sh: .020, wa: .89, ch: 1.04, ar: 1.04, fo: 1.06, th: 1.0, ca: 1.04, ne: 1.12, lg: 1.0, hd: .97 },
+  wedge: { sh: .048, ch: 1.15, wa: .92, hp: .96, ar: 1.23, fo: 1.14, th: 1.09, ca: 1.12, ne: 1.28, hd: .96 },
+  giant: { sh: .050, ch: 1.18, wa: 1.02, ar: 1.28, fo: 1.20, th: 1.14, ca: 1.16, ne: 1.34, lg: 1.03, al: 1.03, hd: .97 },
+  squat: { sh: .041, ch: 1.17, wa: 1.05, ar: 1.24, fo: 1.18, th: 1.14, ca: 1.16, ne: 1.32, lg: .92, al: .98, hd: .97 },
 };
 const bl = '#1c1a19', rd = '#8e1f16', or = '#c4472a', ye = '#d39b2c', sand = '#e3c878', wh = '#efe4cc', ol = '#6d7f3a', gn = '#2f5a3c', tl = '#2a6f78', bu = '#28527a', nv = '#1d2f4f', pu = '#5a2f5c', tan = '#8a6a4a', br = '#3b2618';
 import { LEGS } from './legends.js';
