@@ -34,7 +34,7 @@ const ALL = {
     Not one step closer|D J K|c5_*|push|Two thrusts that put him back where he belongs.
     Shield and shaft|K K I|c6_*|turn|The shield hides the spear. He finds it with his thigh.
     Needlework|J J J ! J !|flo_*|wind|High, low, high: three thrusts before he can move his shield.
-    Lifted off the sand|J . J . K|c8_*|up|Slow, slower, and then the whole of your back behind it.`),
+    Lifted off the sand|K . K|c8_*|up|One slow push, a breath, and then the whole of your back behind it.`),
   secutor: L('secutor', `
     Helmet and gut|J J K|buttGut|hard|The smooth helmet in his face, the sword under his ribs.
     Brow to brow|J K J|c2_*|wind|You kick him off, then meet him with your head.
@@ -52,7 +52,7 @@ const ALL = {
     Cast on the third beat|J J I|c5_*|net|He guards against the trident. He should have watched the other hand.
     The undertow|D J K|c6_*|turn|Forward, and then his legs go sideways.
     Whirling trident|J J J ! J !|flo_*|push|The shaft goes round once, then the points go in.
-    Out of the water|J J . K|c8_*|up|Wait until he thinks it is over, then lift.`),
+    Out of the water|K . K|c8_*|up|Wait until he thinks it is over, then lift.`),
   dimachaerus: L('dimachaerus', `
     Scissor cut|J J K|crossCut|cut|Both blades close on him, and open again.
     Cross step|J K J|c2_*|cut|Kick, step, and both swords cross where he stands.
@@ -70,7 +70,7 @@ const ALL = {
     Hold, step, strike|G J K|c6_*|push|You take his blow, and he takes your next two.
     Paid twice|P J J K|c5_*|down|He gave you one opening. You use it three times.
     Rim, boss, point|J J J ! J !|flo_*|wind|Two blows of the shield and a thrust over the top.
-    The long count|J . K|c8_*|up|One. Two. Wait for his guard to drop. Now.`),
+    The long count|K . K|c8_*|up|One, hard. Wait for his guard to drop. Now.`),
   scissor: L('scissor', `
     Stab and rip|J J K|gutRip|cut|In with the sword, out with the hook.
     Under the knee|J K J|c2_*|cut|The kick lifts his shield and the hook goes under it.
