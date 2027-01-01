@@ -91,6 +91,8 @@ Every class has four long combo slots, and three combos to choose from for each:
 
 **Link your combos.** Press on as the last blow lands and he stays on his feet for your next combo. Each one you link ends harder than the one before, and the screen counts every hit, from Brutal at 6 to God of the sand at 28. Stop pressing and he goes down for it.
 
+**Or end it there.** If the combo ends on K, hold that last K down: he winds up, puts everything into it, and throws the man off his feet. Every combo you linked before it makes that blow heavier. So every ending is a choice: keep him standing and go on, or put him down now. Expect him to come straight back at you when he gets up.
+
 Dodge or parry in the middle of a long combo and you can go straight on where you stopped, harder than before. Land three different combos without being hit and your class power is ready at once.
 
 Start a heavy attack and tap L before it lands to pull it. A man who has already reacted stands there wide open. He falls for it less each time.
@@ -159,6 +161,7 @@ python3 -m http.server 8000 -d sine-missione
 | `src/hide.js` | Their bodies, heads and coats, sculpted in code when the game starts |
 | `src/career.js` | Special shows, bets, events, rivals, mastery, trophies |
 | `src/figure.js`, `src/body.js`, `src/gear.js` | Bodies, faces, armour |
+| `src/plates.js` | Arm and knee plates that slide, and come off; shirts of real scales |
 | `src/arena.js`, `src/ludus.js`, `src/map.js` | Places |
 | `src/fighters.js` | The 40 opponents: body, face, gear, voice and fighting habit, one entry each |
 | `src/voices.js` | Whose voice each fighter has, and what each weapon sounds like in flesh, bronze, mail and wood |
