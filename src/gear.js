@@ -173,19 +173,19 @@ function extras(fig, k, add, G) {
 export function dress(fig, kit) { // kit: {helm, shield, weapon, off, manica:'r'|'l'|'lr', greaves:{l,r}, pads, body, galerus, colours...}
   undress(fig); const sh = fig.shape, j = sh.j, G = fig.gear = { list: [], garments: [] }, D = bodyData(), k = kit;
   const add = (fn, mat, puff) => { const g = garment(sh, fn), m = fig.addSkinned(puff ? seams(g) : g, mat); G.garments.push(m); return m; };
-  const iron = (A, metal) => { for (const [g, mt] of [[A.plates, metalMat(metal)], [A.rims, metalMat(k.trim || 'bronze')]]) { curve(g); G.garments.push(fig.addSkinned(g, mt)); } }; const cloth = k.cloth || '#8e2a1c';
+  const iron = (A, metal, at) => { const q = [[A.plates, metalMat(metal)], [A.rims, metalMat(k.trim || 'bronze')]].map(([g, mt]) => { curve(g); const m = fig.addSkinned(g, mt); G.garments.push(m); return m; }); (G.irons ||= []).push({ at, plates: q[0], rims: q[1], gone: {}, n: A.plates.userData.lames.length }); }; const cloth = k.cloth || '#8e2a1c';
   add(GARMENTS.briefs(sh, { off: .0035, leg: .12 }), garmentMaterial('linen', { col: new THREE.Color(cloth).multiplyScalar(.52) }));
   if (fig.look.sex === 'f') add(GARMENTS.chest(sh, {}), garmentMaterial('wrap', { col: k.linen || '#cdbf9f', f: 34 }));
   if (k.body === 'mail') { const arms = []; add(torsoMail(sh, 1), garmentMaterial('mail', { col: METALS[k.metalB || 'iron'].c })); }
   if (k.body === 'tunic') { const m = fig.addSkinned(hang(sh, garment(sh, torsoMail(sh))), garmentMaterial('tunic', { col: k.linen || '#efe8d8' })); m.material.userData.u.uDirt.value = k.dirt ?? .78; G.tunic = m; G.garments.push(m); }
   { const bg = garment(sh, GARMENTS.waist(sh, G.tunic ? { y0: .052, y1: .104, off: .014 } : { y0: .045, y1: .118, off: k.body === 'mail' ? .031 : .014 })), bm = fig.addSkinned(G.tunic ? over(fig, bg, .013) : bg, garmentMaterial(G.tunic ? 'leather' : 'belt', { col: G.tunic ? k.leather || '#4a2d16' : METALS[k.trim || 'bronze'].c, c2: k.leather || '#40260f' })); G.garments.push(bm); }
   for (const s of 'lr') {
-    if ((k.manica || '').includes(s)) { const K = k.manicaType || 'quilt'; if (K === 'quilt') add(GARMENTS.manica(sh, s, { from: -.10, to: .98, off: .0065, roll: 26 }), garmentMaterial('quilt', { col: k.linen || '#cdbf9f', f: 26 }), 1); else { add(GARMENTS.manica(sh, s, { from: -.10, to: .99, off: .0055 }), garmentMaterial('leather', { col: k.leather || '#3a2413' })); iron(armGuard(sh, s, surf, tube), k.metalA || 'iron'); } }
+    if ((k.manica || '').includes(s)) { const K = k.manicaType || 'quilt'; if (K === 'quilt') add(GARMENTS.manica(sh, s, { from: -.10, to: .98, off: .0065, roll: 26 }), garmentMaterial('quilt', { col: k.linen || '#cdbf9f', f: 26 }), 1); else { add(GARMENTS.manica(sh, s, { from: -.10, to: .99, off: .0055 }), garmentMaterial('leather', { col: k.leather || '#3a2413' })); iron(armGuard(sh, s, surf, tube), k.metalA || 'iron', 'arm' + s.toUpperCase()); } }
     if ((k.manica || '').includes(s) && !['mail', 'tunic', 'plate'].includes(k.body)) add(GARMENTS.sling(sh, s), garmentMaterial('leather', { col: k.leather || '#4a2d16' }));
     const gr = k.greaves?.[s], pads = k.pads;
     if (pads) add(GARMENTS.shin(sh, s, { from: -.62, to: .55, off: .0075, roll: 20 }), garmentMaterial('quilt', { col: k.linen || '#cdbf9f', f: 20 }), 1);
     add(GARMENTS.shin(sh, s, gr ? { from: .06, to: .98, off: .008 } : { from: .62, to: 1.0, off: .006 }), garmentMaterial('wrap', { col: k.linen || '#cdbf9f', f: 30 }));
-    if (gr) { const hi = gr === 'high', q = greave(sh, s, false, { metal: k.metalG || 'bronze', trim: k.trim || 'bronze', orn: k.ornG || 0, pad: k.pads || hi ? .0165 : .0145 }); if (hi) iron(kneeGuard(sh, s, surf, tube, { pad: .0155 }), k.metalG || 'bronze'); (G.greaves ||= []).push(fig.attach(q.g, 'calf_' + s)); add(straps(sh, s, hi ? [.17, .72] : [.16, .74]), garmentMaterial('leather', { col: k.leather || '#4a2d16' })); }
+    if (gr) { const hi = gr === 'high', q = greave(sh, s, false, { metal: k.metalG || 'bronze', trim: k.trim || 'bronze', orn: k.ornG || 0, pad: k.pads || hi ? .0165 : .0145 }); if (hi) iron(kneeGuard(sh, s, surf, tube, { pad: .0155 }), k.metalG || 'bronze', 'leg' + s.toUpperCase()); (G.greaves ||= []).push(fig.attach(q.g, 'calf_' + s)); add(straps(sh, s, hi ? [.17, .72] : [.16, .74]), garmentMaterial('leather', { col: k.leather || '#4a2d16' })); }
   }
   extras(fig, k, add, G);
   const C = V().addVectors(j.eye_l, j.eye_r).multiplyScalar(.5), H = HELMETS[k.helm || 'none']; const hw = headWidth(sh, C.y);
