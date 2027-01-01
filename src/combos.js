@@ -13,7 +13,7 @@ const ALL = {
     Boot and blade|J K J|c2_*|cut|Your heel drives him back. You go after him.
     Turning shield|D K|slip_*|push|You spin out of the dodge and swat him across the sand.
     Flying shield|R K|run_*|down|You leave the ground and land on him shield first.
-    Slam the gate|J J I|c5_*|guard|Shield, and shield again before he has his feet.
+    Slam the gate|J K K|c5_*|guard|Shield, and shield again before he has his feet.
     Answer in iron|P J K|c6_*|up|You catch his blow and give it back under his chin.
     Rim and blade|J J J ! J !|flo_*|push|The rim under his jaw, then the sword on his head.
     Down on him|J J K K !|c8_*|down|He is still reeling when you come down on him from above.`),
@@ -32,18 +32,18 @@ const ALL = {
     Butt and point|D K|slip_*|push|The back end of the spear, then the front.
     The lance|R K|run_*|push|You run him down behind the point.
     Not one step closer|D J K|c5_*|push|Two thrusts that put him back where he belongs.
-    Shield and shaft|J J I|c6_*|turn|The shield hides the spear. He finds it with his thigh.
+    Shield and shaft|K K I|c6_*|turn|The shield hides the spear. He finds it with his thigh.
     Needlework|J J J ! J !|flo_*|wind|High, low, high: three thrusts before he can move his shield.
-    Lifted off the sand|J . J . K|c8_*|up|Slow, slower, and then the whole of your back behind it.`),
+    Lifted off the sand|J J J . K|c8_*|up|Three thrusts, a breath, and then the whole of your back behind it.`),
   secutor: L('secutor', `
     Helmet and gut|J J K|buttGut|hard|The smooth helmet in his face, the sword under his ribs.
     Brow to brow|J K J|c2_*|wind|You kick him off, then meet him with your head.
     Inside his guard|D K|slip_*|cut|Your shoulder moves his shield and the sword goes in under it.
     The tackle|R K|run_*|down|Head down, shield first. He goes over backwards.
-    Twice with the helmet|J J I|c5_*|turn|Once to stop him. Once to turn him round.
+    Twice with the helmet|K J I|c5_*|turn|Once to stop him. Once to turn him round.
     Run to ground|R J K|c6_*|down|A lunge, the helmet, the shield. He has nowhere left to run.
     Three knocks|J J J ! J !|flo_*|cut|Shield, helmet, sword, with nothing in between.
-    Never let go|J J K K !|c8_*|cut|Four short stabs from so close that he cannot lift his arm.`),
+    Never let go|K J J !|c8_*|cut|Four short stabs from so close that he cannot lift his arm.`),
   retiarius: L('retiarius', `
     Hook and stab|J J K|hookStab|hard|You pull his front leg away and stab where he falls.
     Butt and prongs|J K J|c2_*|wind|The wooden end of the trident, straight across his belly.
@@ -52,7 +52,7 @@ const ALL = {
     Cast on the third beat|J J I|c5_*|net|He guards against the trident. He should have watched the other hand.
     The undertow|D J K|c6_*|turn|Forward, and then his legs go sideways.
     Whirling trident|J J J ! J !|flo_*|push|The shaft goes round once, then the points go in.
-    Out of the water|J J . K|c8_*|up|Wait until he thinks it is over, then lift.`),
+    Out of the water|K . K|c8_*|up|Wait until he thinks it is over, then lift.`),
   dimachaerus: L('dimachaerus', `
     Scissor cut|J J K|crossCut|cut|Both blades close on him, and open again.
     Cross step|J K J|c2_*|cut|Kick, step, and both swords cross where he stands.
@@ -61,7 +61,7 @@ const ALL = {
     Both sides of him|J J D J|c6_*|turn|Round him on one side and out on the other.
     The windmill|J J J ! J !|c5_*|push|Two blades going round, and then both of them stop in him.
     Scissors and wheel|J J J ! J ! J !|flo_*|push|Both blades cross, spin, and fall.
-    The five gates|J K J K !|c8_*|down|Right, left, and then the sky.`),
+    The five gates|K K J !|c8_*|down|Right, left, and then the sky.`),
   provocator: L('provocator', `
     Shield and turn|J J K|turnStrike|push|The shield stops him. You turn all the way round behind it.
     The drill|J K J|c2_*|wind|Boot, boss, point. They teach it in every fort on the Rhine.
@@ -70,16 +70,16 @@ const ALL = {
     Hold, step, strike|G J K|c6_*|push|You take his blow, and he takes your next two.
     Paid twice|P J J K|c5_*|down|He gave you one opening. You use it three times.
     Rim, boss, point|J J J ! J !|flo_*|wind|Two blows of the shield and a thrust over the top.
-    The long count|J J . K|c8_*|up|One. Two. Wait for his guard to drop. Now.`),
+    The long count|K . K|c8_*|up|One, hard. Wait for his guard to drop. Now.`),
   scissor: L('scissor', `
     Stab and rip|J J K|gutRip|cut|In with the sword, out with the hook.
     Under the knee|J K J|c2_*|cut|The kick lifts his shield and the hook goes under it.
     The rip|D K|slip_*|cut|The hook goes in and comes back out.
     The reaper|R K|run_*|down|You slide in low and the hook takes his ankle.
-    Reeled in|J J I|c5_*|turn|You hook him, pull, and let him run onto the point.
-    Carved|K J K|c6_*|cut|Sword, hook, sword. He will need a great deal of thread.
+    Reeled in|J K I|c5_*|turn|You hook him, pull, and let him run onto the point.
+    Carved|K K J|c6_*|cut|Sword, hook, sword. He will need a great deal of thread.
     Threshing|J J J ! J !|flo_*|cut|Hook, sword, hook, sword.
-    Takes the shield|J J K K !|c8_*|rip|The hook closes on the rim and does not come back empty.`),
+    Takes the shield|J K J J !|c8_*|rip|The hook closes on the rim and does not come back empty.`),
 };
 // what a man without a list of his own borrows from his class
 export const lentTo = cls => (ALL[cls] || []).filter(c => /^[JK]/.test(c.p) && !/[DI]/.test(c.p)).slice(0, 4);

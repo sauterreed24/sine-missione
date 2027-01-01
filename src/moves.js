@@ -349,12 +349,16 @@ export const HOLD = { a0: { hYaw: .20, cYaw: .20, hy: -.14, cPitch: .12, two: 0,
 for (const k in E) { const m = E[k]; if (m.hit.some(h => h[4]?.down || h[4]?.open) || k === 'netThrow') m.red = 1; if (m.hit.some(h => ['shield', 'head', 'foot'].includes(h[2]))) m.close = 1; }
 export const MOVES = E;
 // ---- playback: Hermite through the keys, from wherever the body is to wherever the stance is
+const BLEND = new Float32Array(NF);
 export class Player {
   constructor() { this.a = new Float32Array(NF); this.t = 0; this.on = false; this.v = new Float32Array(NF); }
-  play(keys, dur, from, stance, speed = 1, spun = 0, v0) { this.spun = spun; if (v0) this.v.set(v0); else this.v.fill(0); this.end = new Float32Array(NF); this.from = Float32Array.from(from); this.keys = keys.map(([t, o]) => ({ t, p: pose(stance, o) })); this.dur = dur; this.t = 0; this.speed = speed; this.on = true; }
+  // the swing that is still going on carries through while the next one is already taking over
+  carry(d, pose, st) { if (this.end && this.t < this.dur + .1) { const o = this.old || (this.old = new Player()); Object.assign(o, { keys: this.keys, dur: this.dur, t: this.t, from: this.from, spun: this.spun, v: Float32Array.from(this.v), end: new Float32Array(NF), old: null, mix: 0 }); const D = this.gap || (this.gap = new Float32Array(NF)); o.sample(st, D); for (let k = 0; k < NF; k++) D[k] = pose[k] - D[k]; this.mixing = d; } }
+  play(keys, dur, from, stance, speed = 1, spun = 0, v0) { this.mix = this.mixing || 0; this.mixing = 0; this.spun = spun; if (v0) this.v.set(v0); else this.v.fill(0); this.end = new Float32Array(NF); this.from = Float32Array.from(from); this.keys = keys.map(([t, o]) => ({ t, p: pose(stance, o) })); this.dur = dur; this.t = 0; this.speed = speed; this.on = true; }
   sample(st0, out) {
     const stance = this.end; stance.set(st0); stance[F.spin] += this.spun;
     const K = this.keys, n = K.length, t = this.t; let i = 0; while (i < n && K[i].t <= t) i++; const P = j => j < 0 ? this.from : j >= n ? stance : K[j].p, T = j => j < 0 ? 0 : j >= n ? this.dur : K[j].t; const a = i - 1, b = i, ta = T(a), tb = T(b), u = clamp((t - ta) / Math.max(1e-4, tb - ta)), h = tb - ta, u2 = u * u, u3 = u2 * u, h0 = 2 * u3 - 3 * u2 + 1, h1 = u3 - 2 * u2 + u, h2 = -2 * u3 + 3 * u2, h3 = u3 - u2; const pa = P(a), pb = P(b), pp = P(a - 1), pn = P(b + 1), tp = T(a - 1), tn = T(b + 1);
     for (let k = 0; k < NF; k++) { const x = pa[k], y = pb[k]; let ma = a < 0 ? 0 : (y - pp[k]) / Math.max(.02, tb - tp), mb = b >= n ? 0 : (pn[k] - x) / Math.max(.02, tn - ta); const s = (y - x) / Math.max(.02, h); if (s * ma <= 0) ma = 0; else ma = Math.sign(ma) * Math.min(Math.abs(ma), 2.6 * Math.abs(s)); if (s * mb <= 0) mb = 0; else mb = Math.sign(mb) * Math.min(Math.abs(mb), 2.6 * Math.abs(s)); if (a < 0) { const c = .9 / Math.max(.04, h); ma = clamp(this.v[k], -c, c); } /* an arm already moving keeps moving */ out[k] = h0 * x + h1 * h * ma + h2 * y + h3 * h * mb; }
+    if (this.mix > 0 && this.t < this.mix) { const o = this.old, w = clamp(this.t / this.mix), e = w * w * w * (w * (w * 6 - 15) + 10), t0 = o.t, B = BLEND; o.t = t0 + this.t; o.sample(st0, B); o.t = t0; for (let k = 0; k < NF; k++) if (k !== F.spin) { const b = B[k] + this.gap[k]; out[k] = b + (out[k] - b) * e; } }
   }
 }
